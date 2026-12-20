@@ -2,7 +2,14 @@ name: evalbot-regression
 kind: regression
 tracker_url: http://127.0.0.1:8080/tracker
 questions: ${RUN_ROOT}/questions/evalbot_regression.jsonl
-dispatch_per_min: 70
+dispatch_per_min: 600
+routing: any
 max_tool_calls: 8
 export: false
 out_dir: ${RUN_ROOT}/sessions
+gate:
+  tolerance: 0.02
+  smooth: 5
+  min_points: 8
+  every: 50
+  stall_frac: 0.35

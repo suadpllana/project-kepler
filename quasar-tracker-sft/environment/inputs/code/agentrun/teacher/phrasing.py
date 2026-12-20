@@ -3,19 +3,7 @@ from __future__ import annotations
 import random
 from typing import Any
 
-
-def _f(x: float | None) -> str:
-    if x is None:
-        return "n/a"
-    if abs(x) >= 100:
-        return f"{x:,.1f}"
-    if abs(x) >= 1:
-        return f"{x:.3f}"
-    return f"{x:.4f}"
-
-
-def _steps(n: int | None) -> str:
-    return "n/a" if n is None else f"{int(n):,}"
+from .numeric import best_point, first_within, fmt_steps as _steps, fmt_value as _f, lower_is_better, plateau_step
 
 
 def _pick(rng: random.Random, options: list[str]) -> str:
@@ -130,10 +118,10 @@ def run_config(rng, run, info):
 def curve_summary(rng, run, key, info, points):
     first = points[0]
     last = points[-1]
-    lower_better = not key.endswith("acc")
-    best = min(points, key=lambda p: p[1]) if lower_better else max(points, key=lambda p: p[1])
+    lower_better = lower_is_better(key)
+    best = best_point(points, lower_better)
     span = abs(first[1] - best[1]) or 1e-9
-    reach = next((p for p in points if abs(p[1] - best[1]) <= 0.1 * span), best)
+    reach = first_within(points, best[1], 0.1 * span) or best
     word = "minimum" if lower_better else "maximum"
     state = info.get("state")
     tail = " The run is still going, so the end of the curve isn't final." if state == "running" else ""
@@ -170,20 +158,12 @@ def compare_two(rng, a, b, key, agg, ia, ib, ma, mb):
 
 
 def plateau(rng, run, key, points):
-    lower_better = not key.endswith("acc")
-    vals = [v for _, v in points]
-    best = min(vals) if lower_better else max(vals)
-    start = vals[0]
-    total = abs(start - best) or 1e-9
-    plateau_step = points[-1][0]
-    for i, (step, v) in enumerate(points):
-        rest_best = min(vals[i:]) if lower_better else max(vals[i:])
-        if abs(v - rest_best) <= 0.02 * total:
-            plateau_step = step
-            break
+    lower_better = lower_is_better(key)
+    best = best_point(points, lower_better)[1]
+    at = plateau_step(points, lower_better, 0.02)
     return _pick(rng, [
-        f"{key} for `{run}` stops improving meaningfully around step {_steps(plateau_step)}: after that it stays within 2% of the total improvement of its best value ({_f(best)}).",
-        f"The {key} curve for `{run}` flattens out at about step {_steps(plateau_step)} (best {_f(best)}).",
+        f"{key} for `{run}` stops improving meaningfully around step {_steps(at)}: after that it stays within 2% of the total improvement of its best value ({_f(best)}).",
+        f"The {key} curve for `{run}` flattens out at about step {_steps(at)} (best {_f(best)}).",
     ])
 
 

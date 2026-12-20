@@ -1,396 +1,509 @@
-{"id": "cb46b357166e", "session": "qa-00001", "project": "asr-conformer", "template": "metric_at_step", "hits": 1, "retried": 0, "results": 3, "wrong": []}
-{"id": "951faee57c49", "session": "qa-00002", "project": "asr-conformer", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "7f08fe243cc7", "session": "qa-00003", "project": "asr-conformer", "template": "plateau", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "81f1f2c91194", "session": "qa-00004", "project": "asr-conformer", "template": "compare_two", "hits": 1, "retried": 2, "results": 4, "wrong": [{"rid": "qa-00004.5", "url": "http://127.0.0.1:8080/tracker/v2/runs/seed-1/metrics/val_loss?agg=min", "status": 200, "data_project": "nightly-code", "sent_project": "nightly-code", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "3d2249afa848", "session": "qa-00005", "project": "mup-transfer", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
-{"id": "702a80a7999d", "session": "qa-00006", "project": "mup-transfer", "template": "config_diff", "hits": 2, "retried": 1, "results": 3, "wrong": []}
-{"id": "7fa901696df3", "session": "qa-00007", "project": "mup-transfer", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "612b43547343", "session": "qa-00008", "project": "mup-transfer", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
-{"id": "4eaa6b030e08", "session": "qa-00009", "project": "agent-sft", "template": "metric_at_step", "hits": 0, "retried": 2, "results": 3, "wrong": [{"rid": "qa-00009.5", "url": "http://127.0.0.1:8080/tracker/v2/runs/lr-1e-4", "status": 200, "data_project": "rc-rm-1-0", "sent_project": "rc-rm-1-0", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "f74ed6651278", "session": "qa-00010", "project": "agent-sft", "template": "compare_two", "hits": 0, "retried": 1, "results": 4, "wrong": []}
-{"id": "17561abec371", "session": "qa-00011", "project": "agent-sft", "template": "metric_at_step", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "31da2e0141ac", "session": "qa-00012", "project": "agent-sft", "template": "curve_summary", "hits": 0, "retried": 3, "results": 2, "wrong": [{"rid": "qa-00012.5", "url": "http://127.0.0.1:8080/tracker/v2/runs/lr-1e-4/history/val_loss?every=250", "status": 200, "data_project": "long-sft", "sent_project": "long-sft", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "3ab27b0b22de", "session": "qa-00013", "project": "long-sft", "template": "curve_summary", "hits": 1, "retried": 0, "results": 3, "wrong": []}
-{"id": "81bce8c0cf91", "session": "qa-00014", "project": "long-sft", "template": "compare_two", "hits": 0, "retried": 1, "results": 2, "wrong": [{"rid": "qa-00014.3", "url": "http://127.0.0.1:8080/tracker/v2/runs/long-ctx-8k", "status": 404, "data_project": "rc-rm-1-0", "sent_project": "rc-rm-1-0", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "7a3ce19cea15", "session": "qa-00015", "project": "long-sft", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "04d560cf4b63", "session": "qa-00016", "project": "long-sft", "template": "curve_summary", "hits": 1, "retried": 1, "results": 3, "wrong": []}
-{"id": "2bb216af3137", "session": "qa-00017", "project": "tokenizer-bpe", "template": "compare_two", "hits": 0, "retried": 1, "results": 4, "wrong": []}
-{"id": "f0900620ca03", "session": "qa-00018", "project": "tokenizer-bpe", "template": "curve_summary", "hits": 2, "retried": 0, "results": 3, "wrong": []}
-{"id": "d51b737792e2", "session": "qa-00019", "project": "tokenizer-bpe", "template": "best_of_tag", "hits": 0, "retried": 4, "results": 5, "wrong": []}
-{"id": "eaaa86eb72c4", "session": "qa-00020", "project": "tokenizer-bpe", "template": "curve_summary", "hits": 1, "retried": 2, "results": 3, "wrong": []}
-{"id": "3852f27e35d6", "session": "qa-00021", "project": "sparse-attn", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "b1333a5ac256", "session": "qa-00022", "project": "sparse-attn", "template": "curve_summary", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "cf2f92699a75", "session": "qa-00023", "project": "sparse-attn", "template": "compare_two", "hits": 0, "retried": 2, "results": 4, "wrong": []}
-{"id": "34a6bc2d5278", "session": "qa-00024", "project": "sparse-attn", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "ba0589527cc6", "session": "qa-00025", "project": "longctx-rope", "template": "curve_summary", "hits": 1, "retried": 0, "results": 3, "wrong": []}
-{"id": "194b3e7868bc", "session": "qa-00026", "project": "longctx-rope", "template": "config_diff", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "8291eb04c6f3", "session": "qa-00027", "project": "longctx-rope", "template": "run_config", "hits": 1, "retried": 0, "results": 1, "wrong": []}
-{"id": "8ff8a9d7107b", "session": "qa-00028", "project": "longctx-rope", "template": "metric_at_step", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "58c22247a367", "session": "qa-00029", "project": "spec-decode", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
-{"id": "82ed79901fec", "session": "qa-00030", "project": "spec-decode", "template": "config_diff", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "c87f4d825ce2", "session": "qa-00031", "project": "spec-decode", "template": "config_diff", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "bcf752c9e176", "session": "qa-00032", "project": "spec-decode", "template": "curve_summary", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "42bac27782a2", "session": "qa-00033", "project": "pretrain-350m", "template": "plateau", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "f46436b74ac0", "session": "qa-00034", "project": "pretrain-350m", "template": "plateau", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "98d9d97f72e3", "session": "qa-00035", "project": "pretrain-350m", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "0814704d5b79", "session": "qa-00036", "project": "pretrain-350m", "template": "compare_two", "hits": 1, "retried": 3, "results": 2, "wrong": [{"rid": "qa-00036.5", "url": "http://127.0.0.1:8080/tracker/v2/runs/cosine", "status": 404, "data_project": "regress-safety", "sent_project": "regress-safety", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "42f11bffffe6", "session": "qa-00037", "project": "code-sft-v3", "template": "run_config", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "d7354d608a82", "session": "qa-00038", "project": "code-sft-v3", "template": "plateau", "hits": 0, "retried": 1, "results": 1, "wrong": [{"rid": "qa-00038.2", "url": "http://127.0.0.1:8080/tracker/v2/runs/code-rope-500k", "status": 404, "data_project": "rc-retrieval", "sent_project": "rc-retrieval", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "a291d67e2abd", "session": "qa-00039", "project": "code-sft-v3", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "3980174fb242", "session": "qa-00040", "project": "code-sft-v3", "template": "curve_summary", "hits": 0, "retried": 1, "results": 1, "wrong": []}
-{"id": "957d54bd316b", "session": "qa-00041", "project": "nightly-small", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
-{"id": "5383e95e26c8", "session": "qa-00042", "project": "nightly-small", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "30d73d135fcb", "session": "qa-00043", "project": "nightly-small", "template": "config_diff", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "54206deae46e", "session": "qa-00044", "project": "nightly-small", "template": "compare_two", "hits": 0, "retried": 2, "results": 4, "wrong": []}
-{"id": "42a665af3eb3", "session": "qa-00045", "project": "code-sft-v3", "template": "best_of_tag", "hits": 0, "retried": 2, "results": 4, "wrong": []}
-{"id": "39bc0830a5f6", "session": "qa-00046", "project": "code-sft-v3", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
-{"id": "e3e4465d5b51", "session": "qa-00047", "project": "code-sft-v3", "template": "best_of_tag", "hits": 0, "retried": 0, "results": 3, "wrong": []}
-{"id": "8492e2f9461c", "session": "qa-00048", "project": "code-sft-v3", "template": "curve_summary", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "c36cdf8396c5", "session": "qa-00049", "project": "optim-lion", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "259495780c29", "session": "qa-00050", "project": "optim-lion", "template": "curve_summary", "hits": 0, "retried": 2, "results": 2, "wrong": []}
-{"id": "4380dc24d265", "session": "qa-00051", "project": "optim-lion", "template": "compare_two", "hits": 0, "retried": 1, "results": 2, "wrong": [{"rid": "qa-00051.3", "url": "http://127.0.0.1:8080/tracker/v2/runs/optim-filter-hq", "status": 404, "data_project": "rc-rm-1-0", "sent_project": "rc-rm-1-0", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "d9cfd9c4e667", "session": "qa-00052", "project": "optim-lion", "template": "metric_at_step", "hits": 1, "retried": 1, "results": 3, "wrong": []}
-{"id": "7c81d04b291b", "session": "qa-00053", "project": "embed-contrastive", "template": "config_diff", "hits": 0, "retried": 2, "results": 2, "wrong": [{"rid": "qa-00053.4", "url": "http://127.0.0.1:8080/tracker/v2/runs/lr-1e-4", "status": 404, "data_project": "regress-safety", "sent_project": "regress-safety", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "cb3d32ac217e", "session": "qa-00054", "project": "embed-contrastive", "template": "config_diff", "hits": 1, "retried": 0, "results": 3, "wrong": []}
-{"id": "0470688704b4", "session": "qa-00055", "project": "embed-contrastive", "template": "curve_summary", "hits": 1, "retried": 2, "results": 3, "wrong": []}
-{"id": "e2059275db57", "session": "qa-00056", "project": "embed-contrastive", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "44a602c6471e", "session": "qa-00057", "project": "embed-contrastive", "template": "curve_summary", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "f85bd7e21c69", "session": "qa-00058", "project": "embed-contrastive", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
-{"id": "e25d8a85b1b1", "session": "qa-00059", "project": "embed-contrastive", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 3, "wrong": []}
-{"id": "0108f008205a", "session": "qa-00060", "project": "embed-contrastive", "template": "run_config", "hits": 0, "retried": 1, "results": 1, "wrong": []}
-{"id": "3f87cf383b1c", "session": "qa-00061", "project": "data-mix-q3", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "092446a53b42", "session": "qa-00062", "project": "data-mix-q3", "template": "curve_summary", "hits": 1, "retried": 0, "results": 3, "wrong": []}
-{"id": "e52c435bf2a6", "session": "qa-00063", "project": "data-mix-q3", "template": "metric_at_step", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "10f60cd39329", "session": "qa-00064", "project": "data-mix-q3", "template": "curve_summary", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "44b199a68aeb", "session": "qa-00065", "project": "retrieval-ft", "template": "curve_summary", "hits": 1, "retried": 1, "results": 3, "wrong": []}
-{"id": "6cceecd96b39", "session": "qa-00066", "project": "retrieval-ft", "template": "plateau", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "14ea2a9cea5f", "session": "qa-00067", "project": "retrieval-ft", "template": "compare_two", "hits": 0, "retried": 4, "results": 4, "wrong": []}
-{"id": "e9914d43ddca", "session": "qa-00068", "project": "retrieval-ft", "template": "compare_two", "hits": 1, "retried": 2, "results": 4, "wrong": [{"rid": "qa-00068.1", "url": "http://127.0.0.1:8080/tracker/v2/runs/retrieval-mlp-4x", "status": 200, "data_project": "regress-safety", "sent_project": "retrieval-ft", "hit": true, "origin_rid": "eb-00087.1", "how": "cache"}]}
-{"id": "bb1beae18b51", "session": "qa-00069", "project": "optim-lion", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
-{"id": "c9deec23edcc", "session": "qa-00070", "project": "optim-lion", "template": "plateau", "hits": 0, "retried": 1, "results": 1, "wrong": []}
-{"id": "f935a79a18c8", "session": "qa-00071", "project": "optim-lion", "template": "config_diff", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "2fa6d27420ab", "session": "qa-00072", "project": "optim-lion", "template": "best_of_tag", "hits": 0, "retried": 0, "results": 4, "wrong": []}
-{"id": "4c5b61949158", "session": "qa-00073", "project": "embed-contrastive", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "d59645bf3f02", "session": "qa-00074", "project": "embed-contrastive", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "fa4a3370cff5", "session": "qa-00075", "project": "embed-contrastive", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "c5ed88d24398", "session": "qa-00076", "project": "embed-contrastive", "template": "config_diff", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "e8c7f076f6c4", "session": "qa-00077", "project": "multilingual-mt", "template": "plateau", "hits": 0, "retried": 0, "results": 3, "wrong": []}
-{"id": "05741ea05e8f", "session": "qa-00078", "project": "multilingual-mt", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "44b99f917ccb", "session": "qa-00079", "project": "multilingual-mt", "template": "curve_summary", "hits": 2, "retried": 0, "results": 3, "wrong": []}
-{"id": "358397c3dedf", "session": "qa-00080", "project": "multilingual-mt", "template": "run_config", "hits": 1, "retried": 0, "results": 1, "wrong": []}
-{"id": "53022399290e", "session": "qa-00081", "project": "moe-routing", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "c0aec24171e6", "session": "qa-00082", "project": "moe-routing", "template": "config_diff", "hits": 0, "retried": 1, "results": 3, "wrong": [{"rid": "qa-00082.4", "url": "http://127.0.0.1:8080/tracker/v2/runs/seed-1", "status": 200, "data_project": "nightly-code", "sent_project": "nightly-code", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "03112dc346de", "session": "qa-00083", "project": "moe-routing", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "d9974fccbe33", "session": "qa-00084", "project": "moe-routing", "template": "config_diff", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "72fba1ecc474", "session": "qa-00085", "project": "longctx-rope", "template": "compare_two", "hits": 0, "retried": 2, "results": 4, "wrong": []}
-{"id": "a159d6d7672e", "session": "qa-00086", "project": "longctx-rope", "template": "best_of_tag", "hits": 0, "retried": 1, "results": 3, "wrong": []}
-{"id": "820fee101a11", "session": "qa-00087", "project": "longctx-rope", "template": "compare_two", "hits": 0, "retried": 2, "results": 4, "wrong": []}
-{"id": "3b821a4f58a1", "session": "qa-00088", "project": "longctx-rope", "template": "run_config", "hits": 2, "retried": 0, "results": 2, "wrong": []}
-{"id": "85e14dd582b3", "session": "qa-00089", "project": "dpo-sweep", "template": "curve_summary", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "5d5052187377", "session": "qa-00090", "project": "dpo-sweep", "template": "best_of_tag", "hits": 0, "retried": 2, "results": 6, "wrong": [{"rid": "qa-00090.3", "url": "http://127.0.0.1:8080/tracker/v2/runs/wd-0.1/metrics/val_loss?agg=last", "status": 200, "data_project": "rc-code-1-1", "sent_project": "rc-code-1-1", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "136c6e3ea63b", "session": "qa-00091", "project": "dpo-sweep", "template": "best_of_tag", "hits": 0, "retried": 1, "results": 6, "wrong": []}
-{"id": "9cbf28e9f13c", "session": "qa-00092", "project": "dpo-sweep", "template": "curve_summary", "hits": 1, "retried": 1, "results": 3, "wrong": []}
-{"id": "53e50c16dc4d", "session": "qa-00093", "project": "moe-routing", "template": "run_config", "hits": 1, "retried": 1, "results": 2, "wrong": []}
-{"id": "dc787520fe29", "session": "qa-00094", "project": "moe-routing", "template": "curve_summary", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "80d4a880795b", "session": "qa-00095", "project": "moe-routing", "template": "run_config", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "d07ba0f5ac7a", "session": "qa-00096", "project": "moe-routing", "template": "metric_at_step", "hits": 1, "retried": 1, "results": 3, "wrong": []}
-{"id": "c670757917b5", "session": "qa-00097", "project": "longctx-rope", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "22212510b2d6", "session": "qa-00098", "project": "longctx-rope", "template": "config_diff", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "c06b1fc5a1d0", "session": "qa-00099", "project": "longctx-rope", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 3, "wrong": []}
-{"id": "5dc2b5f1d1b6", "session": "qa-00100", "project": "longctx-rope", "template": "config_diff", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "eb0a99eda036", "session": "qa-00101", "project": "dpo-sweep", "template": "curve_summary", "hits": 0, "retried": 2, "results": 2, "wrong": [{"rid": "qa-00101.4", "url": "http://127.0.0.1:8080/tracker/v2/runs/seed-2/history/train_loss?every=250", "status": 200, "data_project": "rc-chat-2-3", "sent_project": "rc-chat-2-3", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "78edb9d01624", "session": "qa-00102", "project": "dpo-sweep", "template": "compare_two", "hits": 1, "retried": 2, "results": 4, "wrong": []}
-{"id": "a25a3ea585e3", "session": "qa-00103", "project": "dpo-sweep", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "98b2f3e57180", "session": "qa-00104", "project": "dpo-sweep", "template": "curve_summary", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "f36763314cf0", "session": "qa-00105", "project": "dpo-sweep", "template": "best_of_tag", "hits": 1, "retried": 1, "results": 4, "wrong": []}
-{"id": "9fecb6ce3035", "session": "qa-00106", "project": "dpo-sweep", "template": "curve_summary", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "f920cf80abd4", "session": "qa-00107", "project": "dpo-sweep", "template": "config_diff", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "0a0a11c1ce6c", "session": "qa-00108", "project": "dpo-sweep", "template": "compare_two", "hits": 1, "retried": 1, "results": 4, "wrong": []}
-{"id": "1be34b131484", "session": "qa-00110", "project": "sparse-attn", "template": "best_of_tag", "hits": 0, "retried": 3, "results": 7, "wrong": []}
-{"id": "381ecb28a958", "session": "qa-00111", "project": "sparse-attn", "template": "compare_two", "hits": 0, "retried": 2, "results": 4, "wrong": []}
-{"id": "c8c23bf52d60", "session": "qa-00112", "project": "sparse-attn", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "02d5a6b6ed13", "session": "qa-00113", "project": "grpo-math", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "adc50b6a59b9", "session": "qa-00114", "project": "grpo-math", "template": "best_of_tag", "hits": 0, "retried": 1, "results": 5, "wrong": []}
-{"id": "06e39b5d0168", "session": "qa-00115", "project": "grpo-math", "template": "config_diff", "hits": 1, "retried": 0, "results": 3, "wrong": []}
-{"id": "e0b3a6e84645", "session": "qa-00116", "project": "grpo-math", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "b41dabf2d696", "session": "qa-00117", "project": "curriculum-len", "template": "config_diff", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "5f49e2da3d2a", "session": "qa-00118", "project": "curriculum-len", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "cb75189e0d48", "session": "qa-00119", "project": "curriculum-len", "template": "metric_at_step", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "b30a632af3b5", "session": "qa-00120", "project": "curriculum-len", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "7acb9586f3ff", "session": "qa-00121", "project": "distill-1b", "template": "curve_summary", "hits": 2, "retried": 0, "results": 3, "wrong": [{"rid": "qa-00121.1", "url": "http://127.0.0.1:8080/tracker/v2/runs/distill-len-4k", "status": 200, "data_project": "nightly-chat", "sent_project": "distill-1b", "hit": true, "origin_rid": "eb-00013.1", "how": "cache"}, {"rid": "qa-00121.3", "url": "http://127.0.0.1:8080/tracker/v2/runs/distill-len-4k", "status": 200, "data_project": "nightly-chat", "sent_project": "distill-1b", "hit": true, "origin_rid": "eb-00013.1", "how": "cache"}]}
-{"id": "11adf2e479d7", "session": "qa-00122", "project": "distill-1b", "template": "curve_summary", "hits": 1, "retried": 0, "results": 3, "wrong": []}
-{"id": "4b202804aa77", "session": "qa-00123", "project": "distill-1b", "template": "config_diff", "hits": 2, "retried": 0, "results": 3, "wrong": []}
-{"id": "89ce89c6e986", "session": "qa-00124", "project": "distill-1b", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "0033780f9f1f", "session": "qa-00125", "project": "optim-lion", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "10bd2f2eb937", "session": "qa-00126", "project": "optim-lion", "template": "run_config", "hits": 2, "retried": 0, "results": 2, "wrong": [{"rid": "qa-00126.1", "url": "http://127.0.0.1:8080/tracker/v2/runs/optim-swiglu", "status": 200, "data_project": "nightly-code", "sent_project": "optim-lion", "hit": true, "origin_rid": "eb-00030.1", "how": "cache"}, {"rid": "qa-00126.2", "url": "http://127.0.0.1:8080/tracker/v2/runs/optim-swiglu", "status": 200, "data_project": "nightly-code", "sent_project": "optim-lion", "hit": true, "origin_rid": "eb-00030.1", "how": "cache"}]}
-{"id": "4b9a1794388c", "session": "qa-00127", "project": "optim-lion", "template": "compare_two", "hits": 1, "retried": 1, "results": 4, "wrong": [{"rid": "qa-00127.1", "url": "http://127.0.0.1:8080/tracker/v2/runs/optim-swiglu", "status": 200, "data_project": "nightly-code", "sent_project": "optim-lion", "hit": true, "origin_rid": "eb-00030.1", "how": "cache"}]}
-{"id": "fe84cd762850", "session": "qa-00128", "project": "optim-lion", "template": "plateau", "hits": 1, "retried": 1, "results": 2, "wrong": [{"rid": "qa-00128.1", "url": "http://127.0.0.1:8080/tracker/v2/runs/optim-swiglu", "status": 200, "data_project": "nightly-code", "sent_project": "optim-lion", "hit": true, "origin_rid": "eb-00030.1", "how": "cache"}, {"rid": "qa-00128.3", "url": "http://127.0.0.1:8080/tracker/v2/runs/optim-swiglu/history/train_loss?every=250", "status": 404, "data_project": "regress-vision", "sent_project": "regress-vision", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "d6ab32126157", "session": "qa-00129", "project": "tokenizer-bpe", "template": "compare_two", "hits": 0, "retried": 2, "results": 2, "wrong": []}
-{"id": "36b430500fed", "session": "qa-00130", "project": "tokenizer-bpe", "template": "metric_at_step", "hits": 2, "retried": 3, "results": 3, "wrong": []}
-{"id": "5f6bfbcfeaad", "session": "qa-00131", "project": "tokenizer-bpe", "template": "metric_at_step", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "47c4e053d4b4", "session": "qa-00132", "project": "tokenizer-bpe", "template": "compare_two", "hits": 0, "retried": 1, "results": 4, "wrong": []}
-{"id": "f8a88ae4cdae", "session": "qa-00133", "project": "pretrain-350m", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "f1e17eb268ca", "session": "qa-00134", "project": "pretrain-350m", "template": "compare_two", "hits": 0, "retried": 2, "results": 4, "wrong": []}
-{"id": "6bae819a965d", "session": "qa-00135", "project": "pretrain-350m", "template": "run_config", "hits": 0, "retried": 1, "results": 1, "wrong": [{"rid": "qa-00135.2", "url": "http://127.0.0.1:8080/tracker/v2/runs/pretrain-len-4k", "status": 404, "data_project": "rc-chat-2-4", "sent_project": "rc-chat-2-4", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "d7f2e0d95270", "session": "qa-00136", "project": "pretrain-350m", "template": "best_of_tag", "hits": 0, "retried": 0, "results": 5, "wrong": []}
-{"id": "579c1513f095", "session": "qa-00137", "project": "nightly-small", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "45854815015f", "session": "qa-00138", "project": "nightly-small", "template": "compare_two", "hits": 1, "retried": 0, "results": 4, "wrong": []}
-{"id": "51e68e577a33", "session": "qa-00139", "project": "nightly-small", "template": "plateau", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "c196e65e5d5e", "session": "qa-00140", "project": "nightly-small", "template": "config_diff", "hits": 1, "retried": 0, "results": 3, "wrong": []}
-{"id": "6c6eb53d6de0", "session": "qa-00141", "project": "nightly-small", "template": "config_diff", "hits": 2, "retried": 1, "results": 3, "wrong": [{"rid": "qa-00141.1", "url": "http://127.0.0.1:8080/tracker/v2/runs/nightly-kl-0.05", "status": 200, "data_project": "rc-code-1-1", "sent_project": "nightly-small", "hit": true, "origin_rid": "eb-00249.1", "how": "cache"}, {"rid": "qa-00141.4", "url": "http://127.0.0.1:8080/tracker/v2/runs/nightly-kl-0.05", "status": 200, "data_project": "rc-code-1-1", "sent_project": "nightly-small", "hit": true, "origin_rid": "eb-00249.1", "how": "cache"}]}
-{"id": "e28e91f744dd", "session": "qa-00142", "project": "nightly-small", "template": "metric_at_step", "hits": 1, "retried": 0, "results": 2, "wrong": [{"rid": "qa-00142.1", "url": "http://127.0.0.1:8080/tracker/v2/runs/nightly-kl-0.05", "status": 200, "data_project": "rc-code-1-1", "sent_project": "nightly-small", "hit": true, "origin_rid": "eb-00249.1", "how": "cache"}]}
-{"id": "e5115b7d73fd", "session": "qa-00143", "project": "nightly-small", "template": "plateau", "hits": 1, "retried": 0, "results": 2, "wrong": [{"rid": "qa-00143.1", "url": "http://127.0.0.1:8080/tracker/v2/runs/nightly-kl-0.05", "status": 200, "data_project": "rc-code-1-1", "sent_project": "nightly-small", "hit": true, "origin_rid": "eb-00249.1", "how": "cache"}]}
-{"id": "ca3d35dbd089", "session": "qa-00144", "project": "nightly-small", "template": "config_diff", "hits": 2, "retried": 2, "results": 3, "wrong": [{"rid": "qa-00144.1", "url": "http://127.0.0.1:8080/tracker/v2/runs/nightly-kl-0.05", "status": 200, "data_project": "rc-code-1-1", "sent_project": "nightly-small", "hit": true, "origin_rid": "eb-00249.1", "how": "cache"}, {"rid": "qa-00144.5", "url": "http://127.0.0.1:8080/tracker/v2/runs/nightly-kl-0.05", "status": 200, "data_project": "rc-code-1-1", "sent_project": "nightly-small", "hit": true, "origin_rid": "eb-00249.1", "how": "cache"}]}
-{"id": "9a715f557fc3", "session": "qa-00145", "project": "vision-ablate", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "bada9721f583", "session": "qa-00146", "project": "vision-ablate", "template": "metric_at_step", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "e3af72a45bd5", "session": "qa-00147", "project": "vision-ablate", "template": "run_config", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "10a44e741bfc", "session": "qa-00148", "project": "vision-ablate", "template": "plateau", "hits": 0, "retried": 1, "results": 2, "wrong": [{"rid": "qa-00148.2", "url": "http://127.0.0.1:8080/tracker/v2/runs/baseline", "status": 200, "data_project": "nightly-moe", "sent_project": "nightly-moe", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "a51023ea3b72", "session": "qa-00149", "project": "warmup-study", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "fe6c6f14c1c9", "session": "qa-00150", "project": "warmup-study", "template": "config_diff", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "ceba4fb6e464", "session": "qa-00151", "project": "warmup-study", "template": "metric_at_step", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "786701464584", "session": "qa-00152", "project": "warmup-study", "template": "curve_summary", "hits": 0, "retried": 2, "results": 1, "wrong": [{"rid": "qa-00152.3", "url": "http://127.0.0.1:8080/tracker/v2/runs/warmup-ctx-8k", "status": 404, "data_project": "nightly-base", "sent_project": "nightly-base", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "3102433f1493", "session": "qa-00153", "project": "tok-32k", "template": "best_of_tag", "hits": 0, "retried": 1, "results": 4, "wrong": []}
-{"id": "f19fba583c8c", "session": "qa-00154", "project": "tok-32k", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "e4a9286a96f9", "session": "qa-00155", "project": "tok-32k", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "c1de93ed40fd", "session": "qa-00156", "project": "tok-32k", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "7dcee7cf1eed", "session": "qa-00157", "project": "kv-quant", "template": "curve_summary", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "ec44ee8a9978", "session": "qa-00158", "project": "kv-quant", "template": "curve_summary", "hits": 1, "retried": 1, "results": 3, "wrong": []}
-{"id": "94e087ad01d5", "session": "qa-00159", "project": "kv-quant", "template": "compare_two", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "fe566751e498", "session": "qa-00160", "project": "kv-quant", "template": "metric_at_step", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "aebc3c6103ed", "session": "qa-00161", "project": "data-mix-q3", "template": "config_diff", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "6317b8dbb024", "session": "qa-00162", "project": "data-mix-q3", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "a5d4472798ea", "session": "qa-00163", "project": "data-mix-q3", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "31f05bc88384", "session": "qa-00164", "project": "data-mix-q3", "template": "curve_summary", "hits": 2, "retried": 0, "results": 3, "wrong": []}
-{"id": "62bd1b5f76a0", "session": "qa-00165", "project": "kv-quant", "template": "curve_summary", "hits": 1, "retried": 0, "results": 3, "wrong": []}
-{"id": "0281a6912a97", "session": "qa-00166", "project": "kv-quant", "template": "metric_at_step", "hits": 1, "retried": 1, "results": 3, "wrong": []}
-{"id": "4192272816b4", "session": "qa-00167", "project": "kv-quant", "template": "best_of_tag", "hits": 0, "retried": 2, "results": 4, "wrong": []}
-{"id": "996507416e20", "session": "qa-00168", "project": "kv-quant", "template": "compare_two", "hits": 0, "retried": 3, "results": 2, "wrong": [{"rid": "qa-00168.3", "url": "http://127.0.0.1:8080/tracker/v2/runs/wd-0.1", "status": 404, "data_project": "nightly-base", "sent_project": "nightly-base", "hit": false, "origin_rid": null, "how": "header"}, {"rid": "qa-00168.5", "url": "http://127.0.0.1:8080/tracker/v2/runs/kv-int8-ptq", "status": 404, "data_project": "dedup-ablate", "sent_project": "dedup-ablate", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "723ed896de60", "session": "qa-00169", "project": "dedup-ablate", "template": "best_of_tag", "hits": 0, "retried": 0, "results": 7, "wrong": []}
-{"id": "77b87133aa48", "session": "qa-00170", "project": "dedup-ablate", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "bf78cf33b021", "session": "qa-00171", "project": "dedup-ablate", "template": "curve_summary", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "8eee6aa2fa71", "session": "qa-00172", "project": "dedup-ablate", "template": "config_diff", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "f92b1771e7dd", "session": "qa-00173", "project": "sparse-attn", "template": "best_of_tag", "hits": 0, "retried": 4, "results": 6, "wrong": []}
-{"id": "c1a9f356a257", "session": "qa-00174", "project": "sparse-attn", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "ee54d91cc2e6", "session": "qa-00175", "project": "sparse-attn", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "74436d96aa75", "session": "qa-00176", "project": "sparse-attn", "template": "compare_two", "hits": 1, "retried": 0, "results": 4, "wrong": []}
-{"id": "ec8a86411990", "session": "qa-00177", "project": "long-sft", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
-{"id": "bc6b2b8f9a0e", "session": "qa-00178", "project": "long-sft", "template": "curve_summary", "hits": 0, "retried": 1, "results": 2, "wrong": [{"rid": "qa-00178.3", "url": "http://127.0.0.1:8080/tracker/v2/runs/bs-256/history/val_loss?every=1000", "status": 404, "data_project": "rc-embed-0-9", "sent_project": "rc-embed-0-9", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "f6996eb6aa6f", "session": "qa-00179", "project": "long-sft", "template": "plateau", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "1ef5e9f14086", "session": "qa-00180", "project": "long-sft", "template": "config_diff", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "ca011e759f44", "session": "qa-00181", "project": "code-sft-v3", "template": "best_of_tag", "hits": 0, "retried": 4, "results": 7, "wrong": []}
-{"id": "da8b24dea5ba", "session": "qa-00182", "project": "code-sft-v3", "template": "plateau", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "b9fc221f3f63", "session": "qa-00183", "project": "code-sft-v3", "template": "run_config", "hits": 1, "retried": 0, "results": 1, "wrong": []}
-{"id": "d400470239be", "session": "qa-00184", "project": "code-sft-v3", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "0435ba5dbb44", "session": "qa-00185", "project": "reward-ens", "template": "curve_summary", "hits": 1, "retried": 0, "results": 3, "wrong": []}
-{"id": "fc3fd8cdb0a8", "session": "qa-00186", "project": "reward-ens", "template": "config_diff", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "52393916b83e", "session": "qa-00187", "project": "reward-ens", "template": "compare_two", "hits": 0, "retried": 4, "results": 4, "wrong": []}
-{"id": "d96f68f091f4", "session": "qa-00188", "project": "reward-ens", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "7214f328e3c9", "session": "qa-00189", "project": "instr-mix", "template": "run_config", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "62c6b2a95eb1", "session": "qa-00190", "project": "instr-mix", "template": "config_diff", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "b02d89544f97", "session": "qa-00191", "project": "instr-mix", "template": "curve_summary", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "757798d20ee2", "session": "qa-00192", "project": "instr-mix", "template": "curve_summary", "hits": 1, "retried": 1, "results": 2, "wrong": [{"rid": "qa-00192.2", "url": "http://127.0.0.1:8080/tracker/v2/runs/lr-6e-4", "status": 200, "data_project": "rc-chat-2-4", "sent_project": "rc-chat-2-4", "hit": true, "origin_rid": "eb-00092.1", "how": "header+cache"}]}
-{"id": "c7b0fca41627", "session": "qa-00193", "project": "asr-conformer", "template": "run_config", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "b51504c1c6de", "session": "qa-00194", "project": "asr-conformer", "template": "curve_summary", "hits": 1, "retried": 0, "results": 3, "wrong": []}
-{"id": "7a3c81f9f47b", "session": "qa-00195", "project": "asr-conformer", "template": "plateau", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "8bd837ba4cde", "session": "qa-00196", "project": "asr-conformer", "template": "curve_summary", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "371c4e8d3c7a", "session": "qa-00197", "project": "moe-routing", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "c592ac5e3741", "session": "qa-00198", "project": "moe-routing", "template": "compare_two", "hits": 1, "retried": 2, "results": 4, "wrong": [{"rid": "qa-00198.5", "url": "http://127.0.0.1:8080/tracker/v2/runs/warmup-500/metrics/val_loss?agg=min", "status": 200, "data_project": "rc-embed-0-9", "sent_project": "rc-embed-0-9", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "370603682e16", "session": "qa-00199", "project": "moe-routing", "template": "config_diff", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "ba0c1808c261", "session": "qa-00200", "project": "moe-routing", "template": "metric_at_step", "hits": 0, "retried": 1, "results": 2, "wrong": [{"rid": "qa-00200.3", "url": "http://127.0.0.1:8080/tracker/v2/runs/moe-rope-500k/metrics/val_loss?step=19250", "status": 404, "data_project": "rc-embed-0-9", "sent_project": "rc-embed-0-9", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "ade525350de7", "session": "qa-00201", "project": "reward-ens", "template": "compare_two", "hits": 0, "retried": 2, "results": 4, "wrong": []}
-{"id": "a280ed8c0b86", "session": "qa-00202", "project": "reward-ens", "template": "plateau", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "1672a512bdb9", "session": "qa-00203", "project": "reward-ens", "template": "metric_at_step", "hits": 2, "retried": 1, "results": 3, "wrong": []}
-{"id": "16a0716c656a", "session": "qa-00204", "project": "reward-ens", "template": "run_config", "hits": 2, "retried": 0, "results": 2, "wrong": []}
-{"id": "2921c12c77ad", "session": "qa-00205", "project": "batch-scaling", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "b4b6b0427f7f", "session": "qa-00206", "project": "batch-scaling", "template": "plateau", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "78558d2806d7", "session": "qa-00207", "project": "batch-scaling", "template": "run_config", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "349428de4466", "session": "qa-00208", "project": "batch-scaling", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "e863f6f57a70", "session": "qa-00209", "project": "kd-ce-mix", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "73a94e63fe0a", "session": "qa-00210", "project": "kd-ce-mix", "template": "config_diff", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "2eeb26e54f14", "session": "qa-00211", "project": "kd-ce-mix", "template": "curve_summary", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "83ac30b12340", "session": "qa-00212", "project": "kd-ce-mix", "template": "compare_two", "hits": 0, "retried": 2, "results": 4, "wrong": []}
-{"id": "9248489581a7", "session": "qa-00213", "project": "kv-quant", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "3f6dc1fdadac", "session": "qa-00214", "project": "kv-quant", "template": "curve_summary", "hits": 2, "retried": 0, "results": 3, "wrong": []}
-{"id": "ee3edc8b88f1", "session": "qa-00215", "project": "kv-quant", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
-{"id": "020ff665dde1", "session": "qa-00216", "project": "kv-quant", "template": "curve_summary", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "3af994fc6c4c", "session": "qa-00217", "project": "lora-rank", "template": "config_diff", "hits": 0, "retried": 2, "results": 2, "wrong": []}
-{"id": "e0eb307a17a8", "session": "qa-00218", "project": "lora-rank", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "c1ff81f548c3", "session": "qa-00219", "project": "lora-rank", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "2ce4ff4851c3", "session": "qa-00220", "project": "lora-rank", "template": "compare_two", "hits": 0, "retried": 1, "results": 4, "wrong": []}
-{"id": "9ad9ef12f232", "session": "qa-00221", "project": "safety-rm", "template": "best_of_tag", "hits": 0, "retried": 1, "results": 6, "wrong": []}
-{"id": "51f22628ad2f", "session": "qa-00222", "project": "safety-rm", "template": "best_of_tag", "hits": 0, "retried": 0, "results": 4, "wrong": []}
-{"id": "2312fd2e2b18", "session": "qa-00223", "project": "safety-rm", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
-{"id": "f82081be09cd", "session": "qa-00224", "project": "safety-rm", "template": "compare_two", "hits": 0, "retried": 1, "results": 2, "wrong": [{"rid": "qa-00224.2", "url": "http://127.0.0.1:8080/tracker/v2/runs/safety-n-gram-13", "status": 404, "data_project": "rc-rm-1-0", "sent_project": "rc-rm-1-0", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "c3c0ff53e3ed", "session": "qa-00225", "project": "dedup-ablate", "template": "config_diff", "hits": 1, "retried": 2, "results": 3, "wrong": []}
-{"id": "12c1cc4dc0b3", "session": "qa-00226", "project": "dedup-ablate", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "2f15b1f1f945", "session": "qa-00227", "project": "dedup-ablate", "template": "best_of_tag", "hits": 0, "retried": 1, "results": 6, "wrong": []}
-{"id": "e5219a628100", "session": "qa-00228", "project": "dedup-ablate", "template": "config_diff", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "54e13e69d053", "session": "qa-00229", "project": "warmup-study", "template": "metric_at_step", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "122202616963", "session": "qa-00230", "project": "warmup-study", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "55d5fa816656", "session": "qa-00231", "project": "warmup-study", "template": "compare_two", "hits": 1, "retried": 2, "results": 2, "wrong": [{"rid": "qa-00231.4", "url": "http://127.0.0.1:8080/tracker/v2/runs/warmup-mlp-4x", "status": 404, "data_project": "nightly-base", "sent_project": "nightly-base", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "351682701226", "session": "qa-00232", "project": "warmup-study", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "f770d9e7b015", "session": "qa-00233", "project": "dedup-ablate", "template": "best_of_tag", "hits": 2, "retried": 0, "results": 7, "wrong": []}
-{"id": "70de2d11d647", "session": "qa-00234", "project": "dedup-ablate", "template": "curve_summary", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "c2eba59f8f32", "session": "qa-00235", "project": "dedup-ablate", "template": "config_diff", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "07a736c55611", "session": "qa-00236", "project": "dedup-ablate", "template": "plateau", "hits": 0, "retried": 2, "results": 2, "wrong": [{"rid": "qa-00236.4", "url": "http://127.0.0.1:8080/tracker/v2/runs/dedup-kl-0.05/history/val_loss?every=500", "status": 404, "data_project": "nightly-base", "sent_project": "nightly-base", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "c51b91706615", "session": "qa-00237", "project": "spec-decode", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "cd1c9d0745a7", "session": "qa-00238", "project": "spec-decode", "template": "run_config", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "17dcacfe0927", "session": "qa-00239", "project": "spec-decode", "template": "metric_at_step", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "554f1a0e463a", "session": "qa-00240", "project": "spec-decode", "template": "plateau", "hits": 2, "retried": 0, "results": 2, "wrong": [{"rid": "qa-00240.2", "url": "http://127.0.0.1:8080/tracker/v2/runs/baseline/history/train_loss?every=500", "status": 200, "data_project": "rc-math-0-4", "sent_project": "spec-decode", "hit": true, "origin_rid": "eb-00447.4", "how": "cache"}]}
-{"id": "c0b0f2a425a7", "session": "qa-00241", "project": "vision-ablate", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "f15b5b8f042a", "session": "qa-00242", "project": "vision-ablate", "template": "curve_summary", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "4aba4050bcc7", "session": "qa-00243", "project": "vision-ablate", "template": "run_config", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "6ec6e7198e85", "session": "qa-00244", "project": "vision-ablate", "template": "run_config", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "47493c4e1678", "session": "qa-00245", "project": "distill-1b", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "214fd5e556e3", "session": "qa-00246", "project": "distill-1b", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "bd9ba56478c9", "session": "qa-00247", "project": "distill-1b", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "0c6058941260", "session": "qa-00248", "project": "distill-1b", "template": "config_diff", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "28bd9cbbcb8a", "session": "qa-00249", "project": "qat-int8", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "0caecf4f185e", "session": "qa-00250", "project": "qat-int8", "template": "metric_at_step", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "df6977cc7e22", "session": "qa-00251", "project": "qat-int8", "template": "run_config", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "d69171a88e99", "session": "qa-00252", "project": "qat-int8", "template": "compare_two", "hits": 1, "retried": 1, "results": 4, "wrong": []}
-{"id": "b5449421ea2c", "session": "qa-00253", "project": "multilingual-mt", "template": "run_config", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "6b3bfbd66631", "session": "qa-00254", "project": "multilingual-mt", "template": "metric_at_step", "hits": 2, "retried": 0, "results": 3, "wrong": []}
-{"id": "1e77b5d6cdee", "session": "qa-00255", "project": "multilingual-mt", "template": "config_diff", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "d3d106a4b4d4", "session": "qa-00256", "project": "multilingual-mt", "template": "best_of_tag", "hits": 0, "retried": 1, "results": 4, "wrong": []}
-{"id": "407964700dbb", "session": "qa-00257", "project": "instr-mix", "template": "best_of_tag", "hits": 0, "retried": 2, "results": 4, "wrong": []}
-{"id": "547499dab86d", "session": "qa-00258", "project": "instr-mix", "template": "compare_two", "hits": 0, "retried": 2, "results": 4, "wrong": []}
-{"id": "ced33a4143e7", "session": "qa-00259", "project": "instr-mix", "template": "run_config", "hits": 1, "retried": 0, "results": 1, "wrong": []}
-{"id": "77ea41bbe4ee", "session": "qa-00260", "project": "instr-mix", "template": "metric_at_step", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "3cf388975052", "session": "qa-00261", "project": "curriculum-len", "template": "metric_at_step", "hits": 0, "retried": 2, "results": 2, "wrong": []}
-{"id": "d15282d775ec", "session": "qa-00262", "project": "curriculum-len", "template": "config_diff", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "6c11a76b7b7d", "session": "qa-00263", "project": "curriculum-len", "template": "plateau", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "c65a5a83a682", "session": "qa-00264", "project": "curriculum-len", "template": "compare_two", "hits": 1, "retried": 0, "results": 4, "wrong": []}
-{"id": "fd1adbe00030", "session": "qa-00265", "project": "rm-pairwise", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
-{"id": "bc1dfd6f6470", "session": "qa-00266", "project": "rm-pairwise", "template": "run_config", "hits": 1, "retried": 0, "results": 1, "wrong": []}
-{"id": "a7db15b1cf30", "session": "qa-00284", "project": "lora-rank", "template": "plateau", "hits": 0, "retried": 1, "results": 1, "wrong": [{"rid": "qa-00284.2", "url": "http://127.0.0.1:8080/tracker/v2/runs/lora-top2", "status": 404, "data_project": "nightly-code", "sent_project": "nightly-code", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "cb33e7ce0b69", "session": "qa-00302", "project": "mup-transfer", "template": "curve_summary", "hits": 0, "retried": 4, "results": 2, "wrong": [{"rid": "qa-00302.5", "url": "http://127.0.0.1:8080/tracker/v2/runs/seed-2", "status": 200, "data_project": "nightly-base", "sent_project": "nightly-base", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "58cd2a7e144a", "session": "qa-00303", "project": "mup-transfer", "template": "compare_two", "hits": 0, "retried": 4, "results": 2, "wrong": []}
-{"id": "88975a42a506", "session": "qa-00304", "project": "mup-transfer", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "b0f347cf0f49", "session": "qa-00305", "project": "grpo-math", "template": "curve_summary", "hits": 1, "retried": 5, "results": 2, "wrong": [{"rid": "qa-00305.5", "url": "http://127.0.0.1:8080/tracker/v2/runs/wd-0.1", "status": 200, "data_project": "rc-math-0-4", "sent_project": "rc-math-0-4", "hit": true, "origin_rid": "eb-00561.1", "how": "header+cache"}]}
-{"id": "e78d0dc18d53", "session": "qa-00306", "project": "grpo-math", "template": "compare_two", "hits": 0, "retried": 3, "results": 2, "wrong": [{"rid": "qa-00306.4", "url": "http://127.0.0.1:8080/tracker/v2/runs/grpo-curr-rev", "status": 404, "data_project": "nightly-chat", "sent_project": "nightly-chat", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "0223bac00d3f", "session": "qa-00307", "project": "grpo-math", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "a2d4172f7d01", "session": "qa-00308", "project": "grpo-math", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
-{"id": "9f5ec093b0b8", "session": "qa-00309", "project": "batch-scaling", "template": "config_diff", "hits": 1, "retried": 0, "results": 3, "wrong": []}
-{"id": "29a0ba40bba3", "session": "qa-00310", "project": "batch-scaling", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "7ee1e0a233f6", "session": "qa-00311", "project": "batch-scaling", "template": "metric_at_step", "hits": 0, "retried": 1, "results": 1, "wrong": [{"rid": "qa-00311.2", "url": "http://127.0.0.1:8080/tracker/v2/runs/batch-kl-0.05", "status": 404, "data_project": "regress-vision", "sent_project": "regress-vision", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "923ffff62ef0", "session": "qa-00312", "project": "batch-scaling", "template": "config_diff", "hits": 1, "retried": 1, "results": 2, "wrong": [{"rid": "qa-00312.2", "url": "http://127.0.0.1:8080/tracker/v2/runs/batch-kl-0.05", "status": 404, "data_project": "regress-vision", "sent_project": "regress-vision", "hit": true, "origin_rid": "qa-00311.2", "how": "header+cache"}]}
-{"id": "86db2ff2c709", "session": "qa-00313", "project": "qat-int8", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "385afeb67a2c", "session": "qa-00314", "project": "qat-int8", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "531660b6b8b5", "session": "qa-00315", "project": "qat-int8", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "2b95b0961bf5", "session": "qa-00316", "project": "qat-int8", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "5f37e5d2618b", "session": "qa-00317", "project": "grpo-math", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
-{"id": "2ce478bbd5be", "session": "qa-00318", "project": "grpo-math", "template": "plateau", "hits": 0, "retried": 2, "results": 2, "wrong": [{"rid": "qa-00318.4", "url": "http://127.0.0.1:8080/tracker/v2/runs/grad-clip-0.5/history/val_loss?every=500", "status": 404, "data_project": "nightly-chat", "sent_project": "nightly-chat", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "c1c620fb4b9a", "session": "qa-00319", "project": "grpo-math", "template": "config_diff", "hits": 1, "retried": 1, "results": 2, "wrong": []}
-{"id": "14476c20a353", "session": "qa-00320", "project": "grpo-math", "template": "curve_summary", "hits": 1, "retried": 1, "results": 2, "wrong": []}
-{"id": "3aa7f9e6a311", "session": "qa-00321", "project": "kd-ce-mix", "template": "compare_two", "hits": 0, "retried": 4, "results": 4, "wrong": [{"rid": "qa-00321.2", "url": "http://127.0.0.1:8080/tracker/v2/runs/baseline", "status": 200, "data_project": "rc-code-1-1", "sent_project": "rc-code-1-1", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "92e9b6549e56", "session": "qa-00322", "project": "kd-ce-mix", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "1593c9d8bcb3", "session": "qa-00323", "project": "kd-ce-mix", "template": "config_diff", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "0df220bdf4b7", "session": "qa-00324", "project": "kd-ce-mix", "template": "plateau", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "6072aca39dd8", "session": "qa-00325", "project": "math-sft", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "3dbae1a98a8d", "session": "qa-00326", "project": "math-sft", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "060937ce83c0", "session": "qa-00327", "project": "math-sft", "template": "compare_two", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "0456ec75b287", "session": "qa-00328", "project": "math-sft", "template": "run_config", "hits": 1, "retried": 0, "results": 1, "wrong": []}
-{"id": "506a55db90f4", "session": "qa-00329", "project": "kd-ce-mix", "template": "plateau", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "fe4ef32c7f11", "session": "qa-00330", "project": "kd-ce-mix", "template": "best_of_tag", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "13e379c1aa3b", "session": "qa-00331", "project": "kd-ce-mix", "template": "curve_summary", "hits": 0, "retried": 0, "results": 3, "wrong": []}
-{"id": "d5333cb1db16", "session": "qa-00332", "project": "kd-ce-mix", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
-{"id": "5e2e6ab4cad3", "session": "qa-00333", "project": "safety-rm", "template": "run_config", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "a7bf21b143c4", "session": "qa-00334", "project": "safety-rm", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "5980f1cdbc5a", "session": "qa-00335", "project": "safety-rm", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
-{"id": "ca82893e5fbf", "session": "qa-00336", "project": "safety-rm", "template": "run_config", "hits": 1, "retried": 0, "results": 1, "wrong": []}
-{"id": "b5f584369f61", "session": "qa-00337", "project": "math-sft", "template": "curve_summary", "hits": 0, "retried": 0, "results": 3, "wrong": []}
-{"id": "a7bd49b56e88", "session": "qa-00338", "project": "math-sft", "template": "best_of_tag", "hits": 0, "retried": 2, "results": 6, "wrong": []}
-{"id": "01de0d48a699", "session": "qa-00340", "project": "math-sft", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "2893da1a564e", "session": "qa-00341", "project": "batch-scaling", "template": "config_diff", "hits": 0, "retried": 1, "results": 3, "wrong": []}
-{"id": "b1468945d4be", "session": "qa-00342", "project": "batch-scaling", "template": "compare_two", "hits": 0, "retried": 3, "results": 4, "wrong": [{"rid": "qa-00342.6", "url": "http://127.0.0.1:8080/tracker/v2/runs/batch-alibi/metrics/train_loss?agg=min", "status": 404, "data_project": "regress-vision", "sent_project": "regress-vision", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "5a37669d30cb", "session": "qa-00343", "project": "batch-scaling", "template": "run_config", "hits": 1, "retried": 0, "results": 1, "wrong": []}
-{"id": "ee3e4e749f3d", "session": "qa-00344", "project": "batch-scaling", "template": "curve_summary", "hits": 0, "retried": 1, "results": 1, "wrong": []}
-{"id": "476b95c1af3e", "session": "qa-00345", "project": "warmup-study", "template": "plateau", "hits": 0, "retried": 1, "results": 1, "wrong": []}
-{"id": "9fc10e857907", "session": "qa-00346", "project": "warmup-study", "template": "best_of_tag", "hits": 0, "retried": 0, "results": 7, "wrong": []}
-{"id": "dc0c36feff5a", "session": "qa-00347", "project": "warmup-study", "template": "best_of_tag", "hits": 0, "retried": 2, "results": 4, "wrong": []}
-{"id": "4a45b6d0e276", "session": "qa-00348", "project": "warmup-study", "template": "config_diff", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "0d63f85a7b6d", "session": "qa-00349", "project": "agent-sft", "template": "curve_summary", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "fed70bf9f729", "session": "qa-00350", "project": "agent-sft", "template": "plateau", "hits": 0, "retried": 2, "results": 1, "wrong": []}
-{"id": "6535de2ae734", "session": "qa-00351", "project": "agent-sft", "template": "best_of_tag", "hits": 0, "retried": 0, "results": 6, "wrong": []}
-{"id": "df49c8366157", "session": "qa-00352", "project": "agent-sft", "template": "metric_at_step", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "fbe838de98b2", "session": "qa-00353", "project": "distill-1b", "template": "plateau", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "08c4b7a226ab", "session": "qa-00354", "project": "distill-1b", "template": "curve_summary", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "93e7530ec232", "session": "qa-00355", "project": "distill-1b", "template": "best_of_tag", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "3c705c1afed3", "session": "qa-00356", "project": "distill-1b", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "407099f40b5b", "session": "qa-00357", "project": "vit-pretrain", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "d166ccddcf33", "session": "qa-00358", "project": "vit-pretrain", "template": "config_diff", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "9d69b2698d12", "session": "qa-00359", "project": "vit-pretrain", "template": "curve_summary", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "fd24f1b0b0b7", "session": "qa-00360", "project": "vit-pretrain", "template": "best_of_tag", "hits": 0, "retried": 1, "results": 7, "wrong": [{"rid": "qa-00360.6", "url": "http://127.0.0.1:8080/tracker/v2/runs/vit-top2/metrics/val_loss?agg=last", "status": 404, "data_project": "rc-chat-2-3", "sent_project": "rc-chat-2-3", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "7e7aa92f8fb5", "session": "qa-00361", "project": "vision-ablate", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "e84ff3826db3", "session": "qa-00362", "project": "vision-ablate", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "b9ef31d16500", "session": "qa-00363", "project": "vision-ablate", "template": "best_of_tag", "hits": 0, "retried": 2, "results": 4, "wrong": [{"rid": "qa-00363.6", "url": "http://127.0.0.1:8080/tracker/v2/runs/baseline/metrics/train_loss?agg=last", "status": 200, "data_project": "nightly-moe", "sent_project": "nightly-moe", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "1918666cf9e1", "session": "qa-00364", "project": "vision-ablate", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "cd21bccf5e32", "session": "qa-00365", "project": "vit-pretrain", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "e2a19751e589", "session": "qa-00366", "project": "vit-pretrain", "template": "best_of_tag", "hits": 0, "retried": 2, "results": 7, "wrong": []}
-{"id": "95cab27fa710", "session": "qa-00367", "project": "vit-pretrain", "template": "config_diff", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "0372817eb001", "session": "qa-00368", "project": "vit-pretrain", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "9322282461b7", "session": "qa-00369", "project": "retrieval-ft", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "ad5f52642cb8", "session": "qa-00370", "project": "retrieval-ft", "template": "run_config", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "537e2b98e780", "session": "qa-00371", "project": "retrieval-ft", "template": "curve_summary", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "6a66d840dffa", "session": "qa-00372", "project": "retrieval-ft", "template": "metric_at_step", "hits": 2, "retried": 0, "results": 3, "wrong": []}
-{"id": "72a0d5ebae02", "session": "qa-00373", "project": "reward-ens", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "5d2e73e5ffe8", "session": "qa-00374", "project": "reward-ens", "template": "curve_summary", "hits": 1, "retried": 0, "results": 3, "wrong": []}
-{"id": "bad9c6fc950c", "session": "qa-00375", "project": "reward-ens", "template": "config_diff", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "d501b6e19ab5", "session": "qa-00376", "project": "reward-ens", "template": "curve_summary", "hits": 1, "retried": 0, "results": 3, "wrong": []}
-{"id": "c90e215e2f5f", "session": "qa-00377", "project": "curriculum-len", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "45421a47b165", "session": "qa-00378", "project": "curriculum-len", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "67e457733d86", "session": "qa-00379", "project": "curriculum-len", "template": "metric_at_step", "hits": 1, "retried": 0, "results": 3, "wrong": []}
-{"id": "3db6a77690d8", "session": "qa-00380", "project": "curriculum-len", "template": "plateau", "hits": 1, "retried": 1, "results": 2, "wrong": []}
-{"id": "42aa7ac40a9b", "session": "qa-00381", "project": "lora-rank", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "d303e11fdd06", "session": "qa-00382", "project": "lora-rank", "template": "config_diff", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "cb769c4e0e4e", "session": "qa-00383", "project": "lora-rank", "template": "compare_two", "hits": 0, "retried": 1, "results": 4, "wrong": []}
-{"id": "ee033b1a1d6a", "session": "qa-00384", "project": "lora-rank", "template": "best_of_tag", "hits": 0, "retried": 2, "results": 7, "wrong": []}
-{"id": "2101f12ee9aa", "session": "qa-00385", "project": "tok-32k", "template": "best_of_tag", "hits": 0, "retried": 0, "results": 4, "wrong": []}
-{"id": "04f23b7e5948", "session": "qa-00386", "project": "tok-32k", "template": "curve_summary", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "f64a1ab262a3", "session": "qa-00387", "project": "tok-32k", "template": "best_of_tag", "hits": 0, "retried": 1, "results": 5, "wrong": []}
-{"id": "7359d9d82cf2", "session": "qa-00388", "project": "tok-32k", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "45ecafdd26aa", "session": "qa-00389", "project": "rm-pairwise", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "06f783ae8944", "session": "qa-00390", "project": "rm-pairwise", "template": "compare_two", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "99121af63a20", "session": "qa-00391", "project": "rm-pairwise", "template": "plateau", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "1fedbc103517", "session": "qa-00392", "project": "rm-pairwise", "template": "run_config", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "7795ee762d10", "session": "qa-00393", "project": "long-sft", "template": "metric_at_step", "hits": 0, "retried": 1, "results": 3, "wrong": []}
-{"id": "123f576dc329", "session": "qa-00394", "project": "long-sft", "template": "config_diff", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "75e5eccf3da5", "session": "qa-00395", "project": "long-sft", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "277b9eb72b26", "session": "qa-00396", "project": "long-sft", "template": "config_diff", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "9fcfb22ce446", "session": "qa-00397", "project": "vit-pretrain", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "936ca5efc389", "session": "qa-00398", "project": "vit-pretrain", "template": "best_of_tag", "hits": 1, "retried": 0, "results": 4, "wrong": []}
-{"id": "64cc3a6016ee", "session": "qa-00399", "project": "vit-pretrain", "template": "best_of_tag", "hits": 4, "retried": 2, "results": 7, "wrong": []}
-{"id": "d380a7a92400", "session": "qa-00400", "project": "vit-pretrain", "template": "best_of_tag", "hits": 2, "retried": 0, "results": 5, "wrong": []}
-{"id": "83cfa905cb5d", "session": "qa-00401", "project": "pretrain-350m", "template": "compare_two", "hits": 0, "retried": 3, "results": 4, "wrong": []}
-{"id": "a5adec75e3fa", "session": "qa-00402", "project": "pretrain-350m", "template": "curve_summary", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "713157728522", "session": "qa-00403", "project": "pretrain-350m", "template": "compare_two", "hits": 2, "retried": 4, "results": 4, "wrong": []}
-{"id": "8fa1f1dfddcd", "session": "qa-00404", "project": "pretrain-350m", "template": "best_of_tag", "hits": 0, "retried": 2, "results": 6, "wrong": []}
-{"id": "60274c85a979", "session": "qa-00405", "project": "agent-sft", "template": "best_of_tag", "hits": 0, "retried": 2, "results": 4, "wrong": []}
-{"id": "79b45ad651e1", "session": "qa-00406", "project": "agent-sft", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "72dc03e24d99", "session": "qa-00407", "project": "agent-sft", "template": "compare_two", "hits": 1, "retried": 1, "results": 4, "wrong": []}
-{"id": "bb591e3970ed", "session": "qa-00408", "project": "agent-sft", "template": "metric_at_step", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "c6300dceec3d", "session": "qa-00409", "project": "asr-conformer", "template": "best_of_tag", "hits": 0, "retried": 3, "results": 4, "wrong": []}
-{"id": "5f599a5081a5", "session": "qa-00410", "project": "asr-conformer", "template": "compare_two", "hits": 0, "retried": 2, "results": 4, "wrong": []}
-{"id": "b0b78a245158", "session": "qa-00411", "project": "asr-conformer", "template": "run_config", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "0e8ad509273f", "session": "qa-00412", "project": "asr-conformer", "template": "compare_two", "hits": 0, "retried": 3, "results": 2, "wrong": [{"rid": "qa-00412.4", "url": "http://127.0.0.1:8080/tracker/v2/runs/asr-rank-16", "status": 404, "data_project": "rm-pairwise", "sent_project": "rm-pairwise", "hit": false, "origin_rid": null, "how": "header"}]}
-{"id": "28c51e84d69f", "session": "qa-00413", "project": "rm-pairwise", "template": "best_of_tag", "hits": 0, "retried": 0, "results": 4, "wrong": []}
-{"id": "90ba03f547ac", "session": "qa-00414", "project": "rm-pairwise", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
-{"id": "9f41fc0614b3", "session": "qa-00415", "project": "rm-pairwise", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "c921909177ce", "session": "qa-00416", "project": "rm-pairwise", "template": "curve_summary", "hits": 0, "retried": 2, "results": 3, "wrong": []}
-{"id": "68791a0fccf0", "session": "qa-00417", "project": "tok-32k", "template": "plateau", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "e64654028d00", "session": "qa-00418", "project": "tok-32k", "template": "run_config", "hits": 1, "retried": 1, "results": 1, "wrong": [{"rid": "qa-00418.2", "url": "http://127.0.0.1:8080/tracker/v2/runs/lr-3e-4", "status": 200, "data_project": "rc-math-0-4", "sent_project": "rc-math-0-4", "hit": true, "origin_rid": "eb-00756.1", "how": "header+cache"}]}
-{"id": "432fca34d98c", "session": "qa-00419", "project": "tok-32k", "template": "compare_two", "hits": 0, "retried": 3, "results": 4, "wrong": []}
-{"id": "dc342afa4331", "session": "qa-00420", "project": "tok-32k", "template": "metric_at_step", "hits": 1, "retried": 1, "results": 3, "wrong": []}
-{"id": "598c71924444", "session": "qa-00421", "project": "qat-int8", "template": "curve_summary", "hits": 1, "retried": 0, "results": 3, "wrong": []}
-{"id": "edbfaead5522", "session": "qa-00422", "project": "qat-int8", "template": "run_config", "hits": 1, "retried": 0, "results": 1, "wrong": []}
-{"id": "bb53886dd5a3", "session": "qa-00423", "project": "qat-int8", "template": "best_of_tag", "hits": 0, "retried": 1, "results": 3, "wrong": []}
-{"id": "1de539c657fa", "session": "qa-00424", "project": "qat-int8", "template": "curve_summary", "hits": 1, "retried": 0, "results": 3, "wrong": []}
-{"id": "9ab1111e9f8f", "session": "qa-00425", "project": "tokenizer-bpe", "template": "best_of_tag", "hits": 0, "retried": 0, "results": 3, "wrong": []}
-{"id": "80757d917e67", "session": "qa-00426", "project": "tokenizer-bpe", "template": "config_diff", "hits": 0, "retried": 1, "results": 2, "wrong": []}
-{"id": "366feaeede29", "session": "qa-00427", "project": "tokenizer-bpe", "template": "run_config", "hits": 1, "retried": 1, "results": 2, "wrong": []}
-{"id": "e4d54cff63da", "session": "qa-00428", "project": "tokenizer-bpe", "template": "curve_summary", "hits": 1, "retried": 0, "results": 2, "wrong": []}
-{"id": "93542340870a", "session": "qa-00429", "project": "spec-decode", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
-{"id": "ea0b1c90fab1", "session": "qa-00430", "project": "spec-decode", "template": "run_config", "hits": 0, "retried": 2, "results": 1, "wrong": []}
-{"id": "5eb9665ad259", "session": "qa-00431", "project": "spec-decode", "template": "compare_two", "hits": 0, "retried": 4, "results": 4, "wrong": []}
-{"id": "ddb1c61799aa", "session": "qa-00432", "project": "spec-decode", "template": "config_diff", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "db378ae17ac1", "session": "qa-00001", "project": "optim-lion", "template": "best_of_tag", "worker": 0, "bad": false, "wrong": []}
+{"id": "74c571789473", "session": "qa-00002", "project": "optim-lion", "template": "best_of_tag", "worker": 0, "bad": false, "wrong": []}
+{"id": "6d8fcee64831", "session": "qa-00003", "project": "optim-lion", "template": "plateau", "worker": 0, "bad": false, "wrong": []}
+{"id": "b403d7f451b8", "session": "qa-00004", "project": "optim-lion", "template": "compare_two", "worker": 0, "bad": false, "wrong": []}
+{"id": "31380ddff18f", "session": "qa-00005", "project": "qat-int8", "template": "metric_at_step", "worker": 3, "bad": false, "wrong": []}
+{"id": "878024835da7", "session": "qa-00006", "project": "qat-int8", "template": "plateau", "worker": 3, "bad": false, "wrong": []}
+{"id": "37ba27970615", "session": "qa-00007", "project": "qat-int8", "template": "curve_summary", "worker": 3, "bad": false, "wrong": []}
+{"id": "8a4dbc1e45fa", "session": "qa-00008", "project": "qat-int8", "template": "curve_summary", "worker": 3, "bad": false, "wrong": []}
+{"id": "823f8ce0caa6", "session": "qa-00009", "project": "reward-ens", "template": "curve_summary", "worker": 0, "bad": false, "wrong": []}
+{"id": "5b382eb4c6bb", "session": "qa-00010", "project": "reward-ens", "template": "best_of_tag", "worker": 0, "bad": false, "wrong": []}
+{"id": "ed1577da6d2e", "session": "qa-00011", "project": "reward-ens", "template": "curve_summary", "worker": 0, "bad": false, "wrong": []}
+{"id": "a514b2642b47", "session": "qa-00012", "project": "reward-ens", "template": "config_diff", "worker": 0, "bad": false, "wrong": []}
+{"id": "08b2737b6812", "session": "qa-00013", "project": "nightly-small", "template": "metric_at_step", "worker": 1, "bad": false, "wrong": []}
+{"id": "e47d234d29fa", "session": "qa-00014", "project": "multilingual-mt", "template": "curve_summary", "worker": 0, "bad": false, "wrong": []}
+{"id": "39c1da7845ec", "session": "qa-00015", "project": "multilingual-mt", "template": "plateau", "worker": 0, "bad": false, "wrong": []}
+{"id": "333d290d2dc0", "session": "qa-00016", "project": "multilingual-mt", "template": "compare_two", "worker": 0, "bad": false, "wrong": []}
+{"id": "614fe822689a", "session": "qa-00017", "project": "multilingual-mt", "template": "config_diff", "worker": 0, "bad": false, "wrong": []}
+{"id": "127afae90ff8", "session": "qa-00018", "project": "math-sft", "template": "config_diff", "worker": 7, "bad": false, "wrong": []}
+{"id": "7c278a8dcd02", "session": "qa-00019", "project": "math-sft", "template": "metric_at_step", "worker": 7, "bad": false, "wrong": []}
+{"id": "8b2b91687c24", "session": "qa-00020", "project": "math-sft", "template": "metric_at_step", "worker": 7, "bad": false, "wrong": []}
+{"id": "c755b05f82f7", "session": "qa-00021", "project": "math-sft", "template": "plateau", "worker": 7, "bad": false, "wrong": []}
+{"id": "32ae82b59610", "session": "qa-00022", "project": "sparse-attn", "template": "metric_at_step", "worker": 1, "bad": false, "wrong": []}
+{"id": "ddfb3fddd11c", "session": "qa-00023", "project": "sparse-attn", "template": "plateau", "worker": 1, "bad": false, "wrong": []}
+{"id": "251c8c5d4dd6", "session": "qa-00024", "project": "sparse-attn", "template": "metric_at_step", "worker": 1, "bad": false, "wrong": []}
+{"id": "734a0779958a", "session": "qa-00025", "project": "sparse-attn", "template": "metric_at_step", "worker": 1, "bad": false, "wrong": []}
+{"id": "18191502115a", "session": "qa-00026", "project": "vit-pretrain", "template": "best_of_tag", "worker": 5, "bad": false, "wrong": []}
+{"id": "d9f68b2098aa", "session": "qa-00027", "project": "vit-pretrain", "template": "plateau", "worker": 5, "bad": false, "wrong": []}
+{"id": "0b1d992591dc", "session": "qa-00028", "project": "vit-pretrain", "template": "metric_at_step", "worker": 5, "bad": false, "wrong": []}
+{"id": "b2cb8d920028", "session": "qa-00029", "project": "vit-pretrain", "template": "config_diff", "worker": 5, "bad": false, "wrong": []}
+{"id": "e49fcfe64d92", "session": "qa-00030", "project": "spec-decode", "template": "curve_summary", "worker": 4, "bad": false, "wrong": []}
+{"id": "284c232b74eb", "session": "qa-00031", "project": "spec-decode", "template": "plateau", "worker": 4, "bad": false, "wrong": []}
+{"id": "11e26b0580b8", "session": "qa-00032", "project": "spec-decode", "template": "compare_two", "worker": 4, "bad": false, "wrong": []}
+{"id": "26633705610b", "session": "qa-00033", "project": "spec-decode", "template": "best_of_tag", "worker": 4, "bad": false, "wrong": []}
+{"id": "f5e5bb9294da", "session": "qa-00034", "project": "qat-int8", "template": "compare_two", "worker": 3, "bad": false, "wrong": []}
+{"id": "7de9a4e32328", "session": "qa-00035", "project": "qat-int8", "template": "curve_summary", "worker": 3, "bad": false, "wrong": []}
+{"id": "2e6eab4dfae7", "session": "qa-00036", "project": "qat-int8", "template": "compare_two", "worker": 3, "bad": false, "wrong": []}
+{"id": "39c2210f8f1c", "session": "qa-00037", "project": "qat-int8", "template": "curve_summary", "worker": 3, "bad": false, "wrong": []}
+{"id": "6c5276e64bc0", "session": "qa-00038", "project": "reward-ens", "template": "plateau", "worker": 0, "bad": false, "wrong": []}
+{"id": "318a1aba770d", "session": "qa-00039", "project": "reward-ens", "template": "compare_two", "worker": 0, "bad": false, "wrong": []}
+{"id": "33658e99f380", "session": "qa-00040", "project": "reward-ens", "template": "curve_summary", "worker": 0, "bad": false, "wrong": []}
+{"id": "e26497b14389", "session": "qa-00041", "project": "reward-ens", "template": "compare_two", "worker": 0, "bad": false, "wrong": []}
+{"id": "34b8476464e4", "session": "qa-00042", "project": "asr-conformer", "template": "curve_summary", "worker": 4, "bad": false, "wrong": []}
+{"id": "07d1cd9e0b4a", "session": "qa-00043", "project": "asr-conformer", "template": "metric_at_step", "worker": 4, "bad": false, "wrong": []}
+{"id": "c90c51c748e6", "session": "qa-00044", "project": "asr-conformer", "template": "best_of_tag", "worker": 4, "bad": false, "wrong": []}
+{"id": "063ebd4b0b77", "session": "qa-00045", "project": "asr-conformer", "template": "best_of_tag", "worker": 4, "bad": false, "wrong": []}
+{"id": "7baeb6fb43e0", "session": "qa-00046", "project": "dedup-ablate", "template": "curve_summary", "worker": 5, "bad": false, "wrong": []}
+{"id": "ced5a53caf90", "session": "qa-00047", "project": "dedup-ablate", "template": "compare_two", "worker": 5, "bad": false, "wrong": []}
+{"id": "8fdde34957f2", "session": "qa-00048", "project": "dedup-ablate", "template": "curve_summary", "worker": 5, "bad": false, "wrong": []}
+{"id": "bea986782a0f", "session": "qa-00049", "project": "dedup-ablate", "template": "plateau", "worker": 5, "bad": false, "wrong": []}
+{"id": "7425f64b1d70", "session": "qa-00050", "project": "dedup-ablate", "template": "metric_at_step", "worker": 5, "bad": false, "wrong": []}
+{"id": "3c15cbe0cda7", "session": "qa-00051", "project": "dedup-ablate", "template": "best_of_tag", "worker": 5, "bad": false, "wrong": []}
+{"id": "dd5c4a725de1", "session": "qa-00052", "project": "dedup-ablate", "template": "run_config", "worker": 5, "bad": false, "wrong": []}
+{"id": "ab3f6959382e", "session": "qa-00053", "project": "dedup-ablate", "template": "config_diff", "worker": 5, "bad": false, "wrong": []}
+{"id": "f22f7972ef5f", "session": "qa-00054", "project": "data-mix-q3", "template": "best_of_tag", "worker": 1, "bad": false, "wrong": []}
+{"id": "3f8f4f7c33b2", "session": "qa-00055", "project": "data-mix-q3", "template": "curve_summary", "worker": 1, "bad": false, "wrong": []}
+{"id": "8fe71f1a3808", "session": "qa-00056", "project": "data-mix-q3", "template": "metric_at_step", "worker": 1, "bad": false, "wrong": []}
+{"id": "4cf101cbaf92", "session": "qa-00057", "project": "data-mix-q3", "template": "compare_two", "worker": 1, "bad": false, "wrong": []}
+{"id": "3e29b127f2e2", "session": "qa-00058", "project": "embed-contrastive", "template": "best_of_tag", "worker": 0, "bad": false, "wrong": []}
+{"id": "87b627f2d216", "session": "qa-00059", "project": "embed-contrastive", "template": "curve_summary", "worker": 0, "bad": false, "wrong": []}
+{"id": "67230bfffe1e", "session": "qa-00060", "project": "embed-contrastive", "template": "config_diff", "worker": 0, "bad": false, "wrong": []}
+{"id": "950fa58b989d", "session": "qa-00061", "project": "embed-contrastive", "template": "compare_two", "worker": 0, "bad": false, "wrong": []}
+{"id": "a1de9cbf4adf", "session": "qa-00066", "project": "vision-ablate", "template": "run_config", "worker": 1, "bad": true, "wrong": [{"rid": "qa-00066.1", "tool": "get_run", "args": {"run": "curriculum-mix-code-30"}, "src": "eb-01050.1", "src_project": "rc-code-1-1", "src_path": "/v2/runs/baseline-v2", "src_status": 200, "how": "shifted_read"}]}
+{"id": "d8d1b8e41883", "session": "qa-00068", "project": "grpo-math", "template": "config_diff", "worker": 6, "bad": true, "wrong": [{"rid": "qa-00068.2", "tool": "get_run", "args": {"run": "grpo-mlp-4x"}, "src": "eb-01079.1", "src_project": "regress-safety", "src_path": "/v2/runs/ablate-1", "src_status": 200, "how": "shifted_read"}]}
+{"id": "3c5617bafe8b", "session": "qa-00069", "project": "grpo-math", "template": "run_config", "worker": 6, "bad": false, "wrong": []}
+{"id": "21e14fda5ff5", "session": "qa-00071", "project": "grpo-math", "template": "compare_two", "worker": 6, "bad": true, "wrong": [{"rid": "qa-00071.3", "tool": "get_metric", "args": {"run": "grpo-ctx-8k", "key": "val_loss", "agg": "min"}, "src": "eb-01119.3", "src_project": "regress-vision", "src_path": "/v2/runs/repro-2/metrics/val_loss?agg=min", "src_status": 200, "how": "shifted_read"}]}
+{"id": "e267b4f9ec9b", "session": "qa-00072", "project": "sparse-attn", "template": "curve_summary", "worker": 1, "bad": true, "wrong": [{"rid": "qa-00072.1", "tool": "get_run", "args": {"run": "sweep-c"}, "src": "eb-01098.1", "src_project": "regress-asr", "src_path": "/v2/runs/sweep-c", "src_status": 200, "how": "shifted_read"}]}
+{"id": "68c0888c54b2", "session": "qa-00073", "project": "sparse-attn", "template": "metric_at_step", "worker": 1, "bad": true, "wrong": [{"rid": "qa-00073.1", "tool": "get_run", "args": {"run": "sweep-c"}, "src": "eb-01098.1", "src_project": "regress-asr", "src_path": "/v2/runs/sweep-c", "src_status": 200, "how": "cache_vary"}]}
+{"id": "832cda939481", "session": "qa-00074", "project": "sparse-attn", "template": "plateau", "worker": 1, "bad": true, "wrong": [{"rid": "qa-00074.1", "tool": "get_run", "args": {"run": "sparse-rope-500k"}, "src": "eb-01154.1", "src_project": "rc-rm-1-0", "src_path": "/v2/runs/repro-0", "src_status": 200, "how": "shifted_read"}]}
+{"id": "3c6363ed5ce5", "session": "qa-00076", "project": "distill-1b", "template": "metric_at_step", "worker": 0, "bad": false, "wrong": []}
+{"id": "ddf33c239835", "session": "qa-00077", "project": "distill-1b", "template": "metric_at_step", "worker": 0, "bad": true, "wrong": [{"rid": "qa-00077.2", "tool": "get_metric", "args": {"run": "ema", "key": "val_loss", "step": 2000}, "src": "eb-01201.4", "src_project": "regress-vision", "src_path": "/v2/runs/regress-clip-0.2/metrics/val_loss?agg=min", "src_status": 200, "how": "shifted_read"}]}
+{"id": "f96a9a13807f", "session": "qa-00079", "project": "distill-1b", "template": "metric_at_step", "worker": 0, "bad": false, "wrong": []}
+{"id": "39b71fed19b4", "session": "qa-00083", "project": "retrieval-ft", "template": "config_diff", "worker": 0, "bad": false, "wrong": []}
+{"id": "cc9014d7ab2b", "session": "qa-00084", "project": "retrieval-ft", "template": "plateau", "worker": 0, "bad": false, "wrong": []}
+{"id": "362d12809cd2", "session": "qa-00085", "project": "vision-ablate", "template": "metric_at_step", "worker": 1, "bad": true, "wrong": [{"rid": "qa-00085.1", "tool": "get_run", "args": {"run": "repro-0-old"}, "src": "eb-01298.1", "src_project": "nightly-chat", "src_path": "/v2/runs/control", "src_status": 200, "how": "shifted_read"}]}
+{"id": "0e23085d287d", "session": "qa-00089", "project": "kv-quant", "template": "curve_summary", "worker": 7, "bad": false, "wrong": []}
+{"id": "500f6dadef8f", "session": "qa-00093", "project": "warmup-study", "template": "plateau", "worker": 1, "bad": false, "wrong": []}
+{"id": "cf4f13c8cf72", "session": "qa-00094", "project": "warmup-study", "template": "metric_at_step", "worker": 1, "bad": false, "wrong": []}
+{"id": "f8b4da2092f3", "session": "qa-00095", "project": "warmup-study", "template": "metric_at_step", "worker": 1, "bad": true, "wrong": [{"rid": "qa-00095.1", "tool": "get_run", "args": {"run": "warmup_mix-code-30"}, "src": "eb-01474.1", "src_project": "rc-math-0-4", "src_path": "/v2/runs/final", "src_status": 200, "how": "shifted_read"}]}
+{"id": "c7a6f6f7d4bc", "session": "qa-00098", "project": "code-sft-v3", "template": "config_diff", "worker": 7, "bad": true, "wrong": [{"rid": "qa-00098.1", "tool": "get_run", "args": {"run": "code-mix-code-30"}, "src": "eb-01056.1", "src_project": "nightly-moe", "src_path": "/v2/runs/code-mix-code-30", "src_status": 200, "how": "cache_vary"}]}
+{"id": "40e1822b70cd", "session": "qa-00099", "project": "code-sft-v3", "template": "run_config", "worker": 7, "bad": false, "wrong": []}
+{"id": "c72e9eb6c8b8", "session": "qa-00100", "project": "code-sft-v3", "template": "plateau", "worker": 7, "bad": false, "wrong": []}
+{"id": "078362e75448", "session": "qa-00102", "project": "asr-conformer", "template": "plateau", "worker": 4, "bad": true, "wrong": [{"rid": "qa-00102.1", "tool": "get_run", "args": {"run": "sweep-e"}, "src": "qa-00101.1", "src_project": "asr-conformer", "src_path": "/v2/runs/long-sched", "src_status": 200, "how": "shifted_read"}]}
+{"id": "0fdc94df4e4a", "session": "qa-00103", "project": "asr-conformer", "template": "metric_at_step", "worker": 4, "bad": true, "wrong": [{"rid": "qa-00103.2", "tool": "get_metric", "args": {"run": "ablate-2", "key": "val_acc", "step": 35250}, "src": "eb-01653.3", "src_project": "rc-retrieval", "src_path": "/v2/runs/ablate-3/metrics/val_loss?agg=min", "src_status": 200, "how": "shifted_read"}]}
+{"id": "b5d7f3cb7787", "session": "qa-00105", "project": "grpo-math", "template": "compare_two", "worker": 6, "bad": false, "wrong": []}
+{"id": "6ebc31cca903", "session": "qa-00106", "project": "grpo-math", "template": "compare_two", "worker": 6, "bad": false, "wrong": []}
+{"id": "52a44255995a", "session": "qa-00107", "project": "grpo-math", "template": "plateau", "worker": 6, "bad": false, "wrong": []}
+{"id": "147c169e359c", "session": "qa-00108", "project": "grpo-math", "template": "metric_at_step", "worker": 6, "bad": false, "wrong": []}
+{"id": "e058291c0bda", "session": "qa-00109", "project": "moe-routing", "template": "curve_summary", "worker": 6, "bad": false, "wrong": []}
+{"id": "70d382a2ae47", "session": "qa-00110", "project": "moe-routing", "template": "plateau", "worker": 6, "bad": false, "wrong": []}
+{"id": "26b4e8e45823", "session": "qa-00111", "project": "moe-routing", "template": "config_diff", "worker": 6, "bad": false, "wrong": []}
+{"id": "b12267ecee09", "session": "qa-00112", "project": "moe-routing", "template": "plateau", "worker": 6, "bad": false, "wrong": []}
+{"id": "2f86d5454972", "session": "qa-00113", "project": "distill-1b", "template": "curve_summary", "worker": 0, "bad": false, "wrong": []}
+{"id": "b779c343aad2", "session": "qa-00114", "project": "agent-sft", "template": "curve_summary", "worker": 2, "bad": false, "wrong": []}
+{"id": "f67f087aa95d", "session": "qa-00115", "project": "agent-sft", "template": "config_diff", "worker": 2, "bad": false, "wrong": []}
+{"id": "763cbbfda5d5", "session": "qa-00116", "project": "agent-sft", "template": "run_config", "worker": 2, "bad": false, "wrong": []}
+{"id": "d706b8bd6e44", "session": "qa-00117", "project": "agent-sft", "template": "config_diff", "worker": 2, "bad": false, "wrong": []}
+{"id": "6ae9cab3c4cd", "session": "qa-00118", "project": "sparse-attn", "template": "best_of_tag", "worker": 1, "bad": false, "wrong": []}
+{"id": "b03d9daa60e9", "session": "qa-00119", "project": "sparse-attn", "template": "curve_summary", "worker": 1, "bad": false, "wrong": []}
+{"id": "556b5e78fad0", "session": "qa-00120", "project": "sparse-attn", "template": "curve_summary", "worker": 1, "bad": false, "wrong": []}
+{"id": "1d1290f1b221", "session": "qa-00122", "project": "curriculum-len", "template": "curve_summary", "worker": 1, "bad": false, "wrong": []}
+{"id": "fcca225a0f32", "session": "qa-00123", "project": "curriculum-len", "template": "run_config", "worker": 1, "bad": false, "wrong": []}
+{"id": "cad7d02c91d6", "session": "qa-00124", "project": "curriculum-len", "template": "best_of_tag", "worker": 1, "bad": false, "wrong": []}
+{"id": "e34dd69fc529", "session": "qa-00125", "project": "curriculum-len", "template": "config_diff", "worker": 1, "bad": false, "wrong": []}
+{"id": "dee200d58013", "session": "qa-00127", "project": "nightly-small", "template": "curve_summary", "worker": 1, "bad": false, "wrong": []}
+{"id": "998b715ef084", "session": "qa-00128", "project": "nightly-small", "template": "best_of_tag", "worker": 1, "bad": false, "wrong": []}
+{"id": "771ae8af5631", "session": "qa-00129", "project": "nightly-small", "template": "curve_summary", "worker": 1, "bad": false, "wrong": []}
+{"id": "6bf998f25f6a", "session": "qa-00130", "project": "tokenizer-bpe", "template": "run_config", "worker": 0, "bad": false, "wrong": []}
+{"id": "2ae3481b7671", "session": "qa-00131", "project": "tokenizer-bpe", "template": "curve_summary", "worker": 0, "bad": false, "wrong": []}
+{"id": "e2deb0451b22", "session": "qa-00132", "project": "tokenizer-bpe", "template": "metric_at_step", "worker": 0, "bad": false, "wrong": []}
+{"id": "11dcf63eb037", "session": "qa-00133", "project": "tokenizer-bpe", "template": "run_config", "worker": 0, "bad": false, "wrong": []}
+{"id": "c21421284881", "session": "qa-00134", "project": "vision-ablate", "template": "best_of_tag", "worker": 1, "bad": false, "wrong": []}
+{"id": "23ecf28187e0", "session": "qa-00135", "project": "pretrain-350m", "template": "plateau", "worker": 0, "bad": false, "wrong": []}
+{"id": "5faf5703afca", "session": "qa-00136", "project": "pretrain-350m", "template": "compare_two", "worker": 0, "bad": false, "wrong": []}
+{"id": "2ff0f233c985", "session": "qa-00137", "project": "pretrain-350m", "template": "metric_at_step", "worker": 0, "bad": false, "wrong": []}
+{"id": "cbf477323324", "session": "qa-00138", "project": "pretrain-350m", "template": "compare_two", "worker": 0, "bad": false, "wrong": []}
+{"id": "ce82ff34a75f", "session": "qa-00139", "project": "distill-1b", "template": "curve_summary", "worker": 0, "bad": false, "wrong": []}
+{"id": "815b3cade290", "session": "qa-00140", "project": "distill-1b", "template": "best_of_tag", "worker": 0, "bad": false, "wrong": []}
+{"id": "2aaff6293623", "session": "qa-00141", "project": "distill-1b", "template": "metric_at_step", "worker": 0, "bad": false, "wrong": []}
+{"id": "42562cffa51b", "session": "qa-00143", "project": "pretrain-350m", "template": "config_diff", "worker": 0, "bad": true, "wrong": [{"rid": "qa-00143.2", "tool": "get_run", "args": {"run": "pretrain-n-gram-13"}, "src": "eb-00585.2", "src_project": "rc-chat-2-4", "src_path": "/v2/runs/pretrain-n-gram-13", "src_status": 200, "how": "cache_vary"}]}
+{"id": "96d882382eb1", "session": "qa-00144", "project": "pretrain-350m", "template": "plateau", "worker": 0, "bad": false, "wrong": []}
+{"id": "b43b5f095e64", "session": "qa-00145", "project": "pretrain-350m", "template": "plateau", "worker": 0, "bad": false, "wrong": []}
+{"id": "ca8d9d43864f", "session": "qa-00146", "project": "pretrain-350m", "template": "best_of_tag", "worker": 0, "bad": false, "wrong": []}
+{"id": "b2bf46cae30b", "session": "qa-00147", "project": "moe-routing", "template": "run_config", "worker": 6, "bad": false, "wrong": []}
+{"id": "50b83388bae1", "session": "qa-00148", "project": "curriculum-len", "template": "curve_summary", "worker": 1, "bad": false, "wrong": []}
+{"id": "455cb011e0e9", "session": "qa-00149", "project": "curriculum-len", "template": "compare_two", "worker": 1, "bad": false, "wrong": []}
+{"id": "77e79cf043d4", "session": "qa-00150", "project": "curriculum-len", "template": "compare_two", "worker": 1, "bad": false, "wrong": []}
+{"id": "308ab872216d", "session": "qa-00151", "project": "curriculum-len", "template": "curve_summary", "worker": 1, "bad": false, "wrong": []}
+{"id": "c7512bff7c1a", "session": "qa-00152", "project": "curriculum-len", "template": "curve_summary", "worker": 1, "bad": false, "wrong": []}
+{"id": "08c7658f98cf", "session": "qa-00153", "project": "curriculum-len", "template": "curve_summary", "worker": 1, "bad": false, "wrong": []}
+{"id": "9348c28b17d4", "session": "qa-00154", "project": "curriculum-len", "template": "config_diff", "worker": 1, "bad": false, "wrong": []}
+{"id": "da6ac8a47c8f", "session": "qa-00155", "project": "curriculum-len", "template": "compare_two", "worker": 1, "bad": false, "wrong": []}
+{"id": "e8d059b9ae15", "session": "qa-00156", "project": "data-mix-q3", "template": "best_of_tag", "worker": 1, "bad": false, "wrong": []}
+{"id": "3e0a35ae305f", "session": "qa-00157", "project": "data-mix-q3", "template": "config_diff", "worker": 1, "bad": false, "wrong": []}
+{"id": "0c762188d968", "session": "qa-00158", "project": "data-mix-q3", "template": "metric_at_step", "worker": 1, "bad": false, "wrong": []}
+{"id": "b9046356b952", "session": "qa-00159", "project": "data-mix-q3", "template": "run_config", "worker": 1, "bad": false, "wrong": []}
+{"id": "aeafd7cf7ae5", "session": "qa-00160", "project": "mup-transfer", "template": "run_config", "worker": 5, "bad": false, "wrong": []}
+{"id": "a849545cd7a8", "session": "qa-00161", "project": "kd-ce-mix", "template": "best_of_tag", "worker": 3, "bad": false, "wrong": []}
+{"id": "6e4c9f625647", "session": "qa-00162", "project": "kd-ce-mix", "template": "run_config", "worker": 3, "bad": false, "wrong": []}
+{"id": "0503403718d3", "session": "qa-00163", "project": "kd-ce-mix", "template": "run_config", "worker": 3, "bad": false, "wrong": []}
+{"id": "b183729c2175", "session": "qa-00164", "project": "kd-ce-mix", "template": "config_diff", "worker": 3, "bad": false, "wrong": []}
+{"id": "058789d31c1e", "session": "qa-00165", "project": "kv-quant", "template": "curve_summary", "worker": 7, "bad": false, "wrong": []}
+{"id": "2221e1a3051c", "session": "qa-00166", "project": "kv-quant", "template": "config_diff", "worker": 7, "bad": false, "wrong": []}
+{"id": "95a9906d4cec", "session": "qa-00167", "project": "kv-quant", "template": "run_config", "worker": 7, "bad": false, "wrong": []}
+{"id": "6438d979bd5d", "session": "qa-00168", "project": "kv-quant", "template": "best_of_tag", "worker": 7, "bad": false, "wrong": []}
+{"id": "629ce821ad8e", "session": "qa-00169", "project": "instr-mix", "template": "metric_at_step", "worker": 6, "bad": false, "wrong": []}
+{"id": "91f113c2e004", "session": "qa-00170", "project": "instr-mix", "template": "run_config", "worker": 6, "bad": false, "wrong": []}
+{"id": "b80a2288a50b", "session": "qa-00171", "project": "instr-mix", "template": "compare_two", "worker": 6, "bad": false, "wrong": []}
+{"id": "deed91e76d97", "session": "qa-00172", "project": "instr-mix", "template": "metric_at_step", "worker": 6, "bad": false, "wrong": []}
+{"id": "3e4ffeeff11e", "session": "qa-00173", "project": "qat-int8", "template": "run_config", "worker": 3, "bad": false, "wrong": []}
+{"id": "5b607183526a", "session": "qa-00174", "project": "qat-int8", "template": "curve_summary", "worker": 3, "bad": false, "wrong": []}
+{"id": "fe66bc5b6007", "session": "qa-00175", "project": "qat-int8", "template": "config_diff", "worker": 3, "bad": false, "wrong": []}
+{"id": "b7af5c27b2c9", "session": "qa-00176", "project": "qat-int8", "template": "curve_summary", "worker": 3, "bad": false, "wrong": []}
+{"id": "0fba8f575360", "session": "qa-00177", "project": "nightly-small", "template": "metric_at_step", "worker": 1, "bad": false, "wrong": []}
+{"id": "70bd82253880", "session": "qa-00178", "project": "nightly-small", "template": "metric_at_step", "worker": 1, "bad": false, "wrong": []}
+{"id": "4dcdc0cce93d", "session": "qa-00179", "project": "nightly-small", "template": "plateau", "worker": 1, "bad": false, "wrong": []}
+{"id": "82d18ad5c2c3", "session": "qa-00180", "project": "nightly-small", "template": "metric_at_step", "worker": 1, "bad": false, "wrong": []}
+{"id": "83c35a1dc39d", "session": "qa-00181", "project": "nightly-small", "template": "config_diff", "worker": 1, "bad": false, "wrong": []}
+{"id": "d56c42a6b84c", "session": "qa-00182", "project": "nightly-small", "template": "plateau", "worker": 1, "bad": false, "wrong": []}
+{"id": "d85d25073cc5", "session": "qa-00183", "project": "nightly-small", "template": "compare_two", "worker": 1, "bad": false, "wrong": []}
+{"id": "b94d84eaac77", "session": "qa-00184", "project": "nightly-small", "template": "curve_summary", "worker": 1, "bad": false, "wrong": []}
+{"id": "2f5541a4d311", "session": "qa-00185", "project": "dedup-ablate", "template": "config_diff", "worker": 5, "bad": false, "wrong": []}
+{"id": "0b44965c891e", "session": "qa-00186", "project": "dedup-ablate", "template": "run_config", "worker": 5, "bad": false, "wrong": []}
+{"id": "c66ff9da06e8", "session": "qa-00187", "project": "dedup-ablate", "template": "best_of_tag", "worker": 5, "bad": false, "wrong": []}
+{"id": "517ddda94db5", "session": "qa-00188", "project": "dedup-ablate", "template": "config_diff", "worker": 5, "bad": false, "wrong": []}
+{"id": "1fb7b4b6e113", "session": "qa-00189", "project": "code-sft-v3", "template": "plateau", "worker": 7, "bad": true, "wrong": [{"rid": "qa-00189.1", "tool": "get_run", "args": {"run": "sweep-a"}, "src": "eb-01504.1", "src_project": "regress-asr", "src_path": "/v2/runs/sparse-n-gram-13", "src_status": 200, "how": "cache_poisoned"}]}
+{"id": "7aff8574fd8a", "session": "qa-00190", "project": "code-sft-v3", "template": "run_config", "worker": 7, "bad": false, "wrong": []}
+{"id": "b2a0b5cbeece", "session": "qa-00191", "project": "code-sft-v3", "template": "run_config", "worker": 7, "bad": false, "wrong": []}
+{"id": "3a81236b8d12", "session": "qa-00192", "project": "code-sft-v3", "template": "metric_at_step", "worker": 7, "bad": false, "wrong": []}
+{"id": "4501e333ef53", "session": "qa-00193", "project": "vision-ablate", "template": "curve_summary", "worker": 1, "bad": false, "wrong": []}
+{"id": "2dc808416fb1", "session": "qa-00194", "project": "vision-ablate", "template": "plateau", "worker": 1, "bad": false, "wrong": []}
+{"id": "5210198cb878", "session": "qa-00195", "project": "vision-ablate", "template": "compare_two", "worker": 1, "bad": false, "wrong": []}
+{"id": "ec13321ee162", "session": "qa-00196", "project": "vision-ablate", "template": "metric_at_step", "worker": 1, "bad": false, "wrong": []}
+{"id": "1b1474d7ba30", "session": "qa-00197", "project": "batch-scaling", "template": "curve_summary", "worker": 0, "bad": false, "wrong": []}
+{"id": "49966e172797", "session": "qa-00198", "project": "batch-scaling", "template": "run_config", "worker": 0, "bad": false, "wrong": []}
+{"id": "78b100fee60e", "session": "qa-00199", "project": "batch-scaling", "template": "curve_summary", "worker": 0, "bad": true, "wrong": [{"rid": "qa-00199.2", "tool": "get_history", "args": {"run": "sweep-e", "key": "val_loss", "every": 1000}, "src": "qa-00139.2", "src_project": "distill-1b", "src_path": "/v2/runs/sweep-e/history/val_loss?every=1000", "src_status": 200, "how": "cache_vary"}]}
+{"id": "ffe85339947c", "session": "qa-00200", "project": "batch-scaling", "template": "metric_at_step", "worker": 0, "bad": false, "wrong": []}
+{"id": "4e043a7ccdf8", "session": "qa-00201", "project": "math-sft", "template": "run_config", "worker": 7, "bad": false, "wrong": []}
+{"id": "c72cb2b7b676", "session": "qa-00202", "project": "rm-pairwise", "template": "run_config", "worker": 6, "bad": false, "wrong": []}
+{"id": "4583e3fb4e90", "session": "qa-00203", "project": "rm-pairwise", "template": "compare_two", "worker": 6, "bad": false, "wrong": []}
+{"id": "eb5bb472100d", "session": "qa-00204", "project": "rm-pairwise", "template": "plateau", "worker": 6, "bad": false, "wrong": []}
+{"id": "1ee59fd7743e", "session": "qa-00205", "project": "rm-pairwise", "template": "compare_two", "worker": 6, "bad": false, "wrong": []}
+{"id": "461d1a9b5224", "session": "qa-00206", "project": "multilingual-mt", "template": "run_config", "worker": 0, "bad": false, "wrong": []}
+{"id": "d19a9edac133", "session": "qa-00207", "project": "long-sft", "template": "plateau", "worker": 0, "bad": false, "wrong": []}
+{"id": "e04def1f42de", "session": "qa-00208", "project": "long-sft", "template": "compare_two", "worker": 0, "bad": false, "wrong": []}
+{"id": "7112fa120d42", "session": "qa-00209", "project": "long-sft", "template": "curve_summary", "worker": 0, "bad": false, "wrong": []}
+{"id": "f9a5f10d9c90", "session": "qa-00210", "project": "long-sft", "template": "compare_two", "worker": 0, "bad": true, "wrong": [{"rid": "qa-00210.3", "tool": "get_run", "args": {"run": "probe"}, "src": "eb-01249.2", "src_project": "nightly-chat", "src_path": "/v2/runs/tok-len-4k", "src_status": 200, "how": "cache_poisoned"}]}
+{"id": "81af515bfc4a", "session": "qa-00211", "project": "multilingual-mt", "template": "best_of_tag", "worker": 0, "bad": false, "wrong": []}
+{"id": "edad942ec22a", "session": "qa-00212", "project": "multilingual-mt", "template": "plateau", "worker": 0, "bad": false, "wrong": []}
+{"id": "39ba738c3c86", "session": "qa-00213", "project": "multilingual-mt", "template": "run_config", "worker": 0, "bad": false, "wrong": []}
+{"id": "2f7210440008", "session": "qa-00214", "project": "multilingual-mt", "template": "compare_two", "worker": 0, "bad": false, "wrong": []}
+{"id": "32a45eb709f9", "session": "qa-00215", "project": "pretrain-350m", "template": "plateau", "worker": 0, "bad": false, "wrong": []}
+{"id": "ddd1819e8a21", "session": "qa-00216", "project": "pretrain-350m", "template": "metric_at_step", "worker": 0, "bad": false, "wrong": []}
+{"id": "405b34ac71a6", "session": "qa-00217", "project": "pretrain-350m", "template": "curve_summary", "worker": 0, "bad": false, "wrong": []}
+{"id": "43ab78fbc1b5", "session": "qa-00218", "project": "pretrain-350m", "template": "run_config", "worker": 0, "bad": false, "wrong": []}
+{"id": "e41780c92fb7", "session": "qa-00219", "project": "vit-pretrain", "template": "curve_summary", "worker": 5, "bad": false, "wrong": []}
+{"id": "57623dbdad76", "session": "qa-00220", "project": "vit-pretrain", "template": "metric_at_step", "worker": 5, "bad": false, "wrong": []}
+{"id": "e8fb6cb41188", "session": "qa-00221", "project": "vit-pretrain", "template": "curve_summary", "worker": 5, "bad": false, "wrong": []}
+{"id": "06964054e276", "session": "qa-00222", "project": "vit-pretrain", "template": "compare_two", "worker": 5, "bad": false, "wrong": []}
+{"id": "a0ca4f8112b4", "session": "qa-00223", "project": "tok-32k", "template": "best_of_tag", "worker": 6, "bad": false, "wrong": []}
+{"id": "1b35b23d7568", "session": "qa-00224", "project": "tok-32k", "template": "curve_summary", "worker": 6, "bad": false, "wrong": []}
+{"id": "806721a69c04", "session": "qa-00225", "project": "tok-32k", "template": "best_of_tag", "worker": 6, "bad": false, "wrong": []}
+{"id": "83c65e81d426", "session": "qa-00226", "project": "tok-32k", "template": "run_config", "worker": 6, "bad": false, "wrong": []}
+{"id": "10be4e4435f0", "session": "qa-00231", "project": "agent-sft", "template": "plateau", "worker": 2, "bad": false, "wrong": []}
+{"id": "aca5b4b77f00", "session": "qa-00232", "project": "agent-sft", "template": "curve_summary", "worker": 2, "bad": false, "wrong": []}
+{"id": "d5a476ca100b", "session": "qa-00233", "project": "agent-sft", "template": "run_config", "worker": 2, "bad": false, "wrong": []}
+{"id": "af6f5ff36f7e", "session": "qa-00234", "project": "agent-sft", "template": "plateau", "worker": 2, "bad": false, "wrong": []}
+{"id": "2505f8ec0fca", "session": "qa-00237", "project": "warmup-study", "template": "plateau", "worker": 1, "bad": true, "wrong": [{"rid": "qa-00237.1", "tool": "get_run", "args": {"run": "warmup-clip-0.2"}, "src": "qa-00235.1", "src_project": "warmup-study", "src_path": "/v2/runs/long-sched", "src_status": 200, "how": "cache_poisoned"}]}
+{"id": "f7af30296c30", "session": "qa-00238", "project": "warmup-study", "template": "config_diff", "worker": 1, "bad": true, "wrong": [{"rid": "qa-00238.1", "tool": "get_run", "args": {"run": "warmup-clip-0.2"}, "src": "qa-00235.1", "src_project": "warmup-study", "src_path": "/v2/runs/long-sched", "src_status": 200, "how": "cache_poisoned"}, {"rid": "qa-00238.3", "tool": "get_run", "args": {"run": "warmup-clip-0.2"}, "src": "qa-00235.1", "src_project": "warmup-study", "src_path": "/v2/runs/long-sched", "src_status": 200, "how": "cache_poisoned"}]}
+{"id": "a6f66106b538", "session": "qa-00244", "project": "dpo-sweep", "template": "config_diff", "worker": 5, "bad": true, "wrong": [{"rid": "qa-00244.1", "tool": "get_run", "args": {"run": "probe"}, "src": "qa-00242.2", "src_project": "vit-pretrain", "src_path": "/v2/runs/vit-gqa-4", "src_status": 200, "how": "cache_poisoned"}, {"rid": "qa-00244.2", "tool": "get_run", "args": {"run": "sweep-a"}, "src": "qa-00242.1", "src_project": "vit-pretrain", "src_path": "/v2/runs/vit-gqa-4", "src_status": 200, "how": "cache_poisoned"}, {"rid": "qa-00244.3", "tool": "get_run", "args": {"run": "probe"}, "src": "qa-00242.2", "src_project": "vit-pretrain", "src_path": "/v2/runs/vit-gqa-4", "src_status": 200, "how": "cache_poisoned"}]}
+{"id": "27b8a91ee543", "session": "qa-00245", "project": "dpo-sweep", "template": "config_diff", "worker": 5, "bad": true, "wrong": [{"rid": "qa-00245.3", "tool": "get_run", "args": {"run": "dpo-len-4k"}, "src": "eb-03734.1", "src_project": "nightly-chat", "src_path": "/v2/runs/control", "src_status": 200, "how": "cache_poisoned"}]}
+{"id": "cbe2b9a77d0a", "session": "qa-00252", "project": "longctx-rope", "template": "plateau", "worker": 4, "bad": false, "wrong": []}
+{"id": "ddd8e42fe77b", "session": "qa-00253", "project": "longctx-rope", "template": "run_config", "worker": 4, "bad": false, "wrong": []}
+{"id": "5b8e3cd4e01b", "session": "qa-00254", "project": "longctx-rope", "template": "metric_at_step", "worker": 4, "bad": false, "wrong": []}
+{"id": "5581bdc83a81", "session": "qa-00255", "project": "longctx-rope", "template": "curve_summary", "worker": 4, "bad": false, "wrong": []}
+{"id": "510204390416", "session": "qa-00261", "project": "tokenizer-bpe", "template": "metric_at_step", "worker": 0, "bad": false, "wrong": []}
+{"id": "cd665c3ebe1f", "session": "qa-00264", "project": "math-sft", "template": "metric_at_step", "worker": 7, "bad": false, "wrong": []}
+{"id": "d4d3ef8051d0", "session": "qa-00267", "project": "math-sft", "template": "run_config", "worker": 7, "bad": false, "wrong": []}
+{"id": "d538eab03f32", "session": "qa-00268", "project": "retrieval-ft", "template": "metric_at_step", "worker": 0, "bad": false, "wrong": []}
+{"id": "56b95de1d816", "session": "qa-00270", "project": "retrieval-ft", "template": "plateau", "worker": 0, "bad": true, "wrong": [{"rid": "qa-00270.1", "tool": "get_run", "args": {"run": "sweep-d"}, "src": "eb-04081.1", "src_project": "rc-rm-1-0", "src_path": "/v2/runs/candidate", "src_status": 200, "how": "shifted_read"}]}
+{"id": "3c07c60cbc58", "session": "qa-00271", "project": "retrieval-ft", "template": "config_diff", "worker": 0, "bad": true, "wrong": [{"rid": "qa-00271.1", "tool": "get_run", "args": {"run": "sweep-d"}, "src": "eb-04081.1", "src_project": "rc-rm-1-0", "src_path": "/v2/runs/candidate", "src_status": 200, "how": "cache_poisoned"}]}
+{"id": "ba4e5c61de71", "session": "qa-00274", "project": "tokenizer-bpe", "template": "compare_two", "worker": 0, "bad": false, "wrong": []}
+{"id": "333291cceb5e", "session": "qa-00275", "project": "tokenizer-bpe", "template": "plateau", "worker": 0, "bad": false, "wrong": []}
+{"id": "83e7cf614c49", "session": "qa-00276", "project": "qat-int8", "template": "best_of_tag", "worker": 3, "bad": false, "wrong": []}
+{"id": "ecf2183b0095", "session": "qa-00277", "project": "qat-int8", "template": "metric_at_step", "worker": 3, "bad": true, "wrong": [{"rid": "qa-00277.1", "tool": "get_run", "args": {"run": "qat-kl-0.05"}, "src": "eb-01860.1", "src_project": "nightly-moe", "src_path": "/v2/runs/qat-kl-0.05", "src_status": 200, "how": "cache_vary"}]}
+{"id": "6cacbff496c3", "session": "qa-00278", "project": "qat-int8", "template": "plateau", "worker": 3, "bad": true, "wrong": [{"rid": "qa-00278.1", "tool": "get_run", "args": {"run": "qat-kl-0.05"}, "src": "eb-01860.1", "src_project": "nightly-moe", "src_path": "/v2/runs/qat-kl-0.05", "src_status": 200, "how": "cache_vary"}]}
+{"id": "f145d5d673fa", "session": "qa-00279", "project": "qat-int8", "template": "curve_summary", "worker": 3, "bad": false, "wrong": []}
+{"id": "e18ca30ea286", "session": "qa-00280", "project": "math-sft", "template": "best_of_tag", "worker": 7, "bad": false, "wrong": []}
+{"id": "415a57d3a772", "session": "qa-00281", "project": "math-sft", "template": "curve_summary", "worker": 7, "bad": false, "wrong": []}
+{"id": "2aa8bd07ab42", "session": "qa-00282", "project": "math-sft", "template": "config_diff", "worker": 7, "bad": false, "wrong": []}
+{"id": "13d9c4d62d67", "session": "qa-00283", "project": "math-sft", "template": "metric_at_step", "worker": 7, "bad": false, "wrong": []}
+{"id": "c1b49b76ee8b", "session": "qa-00284", "project": "safety-rm", "template": "metric_at_step", "worker": 6, "bad": false, "wrong": []}
+{"id": "94e13115dbe8", "session": "qa-00285", "project": "safety-rm", "template": "compare_two", "worker": 6, "bad": false, "wrong": []}
+{"id": "c1a18a38990f", "session": "qa-00287", "project": "safety-rm", "template": "plateau", "worker": 6, "bad": false, "wrong": []}
+{"id": "9d3e4eaa6be9", "session": "qa-00288", "project": "batch-scaling", "template": "metric_at_step", "worker": 0, "bad": false, "wrong": []}
+{"id": "15dd12ec45c8", "session": "qa-00289", "project": "batch-scaling", "template": "compare_two", "worker": 0, "bad": false, "wrong": []}
+{"id": "41ee61cae4a6", "session": "qa-00290", "project": "batch-scaling", "template": "metric_at_step", "worker": 0, "bad": false, "wrong": []}
+{"id": "fcd01c5f18a8", "session": "qa-00291", "project": "batch-scaling", "template": "best_of_tag", "worker": 0, "bad": false, "wrong": []}
+{"id": "436723f109f0", "session": "qa-00292", "project": "vit-pretrain", "template": "run_config", "worker": 5, "bad": false, "wrong": []}
+{"id": "03385ea385db", "session": "qa-00293", "project": "vit-pretrain", "template": "config_diff", "worker": 5, "bad": false, "wrong": []}
+{"id": "5b24844cc9c8", "session": "qa-00294", "project": "vit-pretrain", "template": "run_config", "worker": 5, "bad": false, "wrong": []}
+{"id": "26e1a8d1e1b6", "session": "qa-00295", "project": "vit-pretrain", "template": "plateau", "worker": 5, "bad": false, "wrong": []}
+{"id": "197a70226fa8", "session": "qa-00296", "project": "kd-ce-mix", "template": "plateau", "worker": 3, "bad": true, "wrong": [{"rid": "qa-00296.1", "tool": "get_run", "args": {"run": "kd-swiglu"}, "src": "eb-02388.2", "src_project": "rc-chat-2-3", "src_path": "/v2/runs/kd-swiglu", "src_status": 200, "how": "cache_vary"}]}
+{"id": "728c63dd6b2b", "session": "qa-00297", "project": "kd-ce-mix", "template": "metric_at_step", "worker": 3, "bad": true, "wrong": [{"rid": "qa-00297.1", "tool": "get_run", "args": {"run": "kd-swiglu"}, "src": "eb-02388.2", "src_project": "rc-chat-2-3", "src_path": "/v2/runs/kd-swiglu", "src_status": 200, "how": "cache_vary"}]}
+{"id": "e71363b7898a", "session": "qa-00298", "project": "kd-ce-mix", "template": "run_config", "worker": 3, "bad": false, "wrong": []}
+{"id": "3b04a6480ba5", "session": "qa-00300", "project": "spec-decode", "template": "config_diff", "worker": 4, "bad": false, "wrong": []}
+{"id": "087c936acc44", "session": "qa-00301", "project": "dpo-sweep", "template": "plateau", "worker": 5, "bad": false, "wrong": []}
+{"id": "e98b736440ee", "session": "qa-00302", "project": "dpo-sweep", "template": "run_config", "worker": 5, "bad": false, "wrong": []}
+{"id": "8638b7210bc2", "session": "qa-00303", "project": "dpo-sweep", "template": "compare_two", "worker": 5, "bad": false, "wrong": []}
+{"id": "e98760141f32", "session": "qa-00304", "project": "dpo-sweep", "template": "config_diff", "worker": 5, "bad": false, "wrong": []}
+{"id": "4306ce103103", "session": "qa-00305", "project": "spec-decode", "template": "best_of_tag", "worker": 4, "bad": false, "wrong": []}
+{"id": "630095d0a113", "session": "qa-00306", "project": "spec-decode", "template": "compare_two", "worker": 4, "bad": false, "wrong": []}
+{"id": "44bdd5afc029", "session": "qa-00307", "project": "spec-decode", "template": "plateau", "worker": 4, "bad": false, "wrong": []}
+{"id": "7ab1806d018b", "session": "qa-00308", "project": "spec-decode", "template": "run_config", "worker": 4, "bad": false, "wrong": []}
+{"id": "0539aba6299e", "session": "qa-00309", "project": "optim-lion", "template": "run_config", "worker": 0, "bad": false, "wrong": []}
+{"id": "e6da5f24da6f", "session": "qa-00310", "project": "optim-lion", "template": "curve_summary", "worker": 0, "bad": false, "wrong": []}
+{"id": "fd97398dcc27", "session": "qa-00312", "project": "optim-lion", "template": "plateau", "worker": 0, "bad": false, "wrong": []}
+{"id": "721dfd6f6ab2", "session": "qa-00313", "project": "mup-transfer", "template": "compare_two", "worker": 5, "bad": false, "wrong": []}
+{"id": "8ad97d3a0c0f", "session": "qa-00314", "project": "mup-transfer", "template": "plateau", "worker": 5, "bad": false, "wrong": []}
+{"id": "d2a060d15908", "session": "qa-00315", "project": "mup-transfer", "template": "metric_at_step", "worker": 5, "bad": false, "wrong": []}
+{"id": "cf5fe0a45aa9", "session": "qa-00316", "project": "mup-transfer", "template": "config_diff", "worker": 5, "bad": false, "wrong": []}
+{"id": "3fa015445fbb", "session": "qa-00317", "project": "kv-quant", "template": "run_config", "worker": 7, "bad": false, "wrong": []}
+{"id": "b4d981e8757e", "session": "qa-00318", "project": "kv-quant", "template": "config_diff", "worker": 7, "bad": false, "wrong": []}
+{"id": "7315cfe0ddf7", "session": "qa-00320", "project": "kv-quant", "template": "curve_summary", "worker": 7, "bad": false, "wrong": []}
+{"id": "dbebe67ca47b", "session": "qa-00321", "project": "code-sft-v3", "template": "best_of_tag", "worker": 7, "bad": false, "wrong": []}
+{"id": "360aa6ff869d", "session": "qa-00322", "project": "code-sft-v3", "template": "plateau", "worker": 7, "bad": false, "wrong": []}
+{"id": "969fd785c2b7", "session": "qa-00323", "project": "code-sft-v3", "template": "metric_at_step", "worker": 7, "bad": true, "wrong": [{"rid": "qa-00323.1", "tool": "get_run", "args": {"run": "code-kl-0.05"}, "src": "eb-04440.1", "src_project": "nightly-moe", "src_path": "/v2/runs/code-kl-0.05", "src_status": 200, "how": "cache_vary"}]}
+{"id": "199654d011a2", "session": "qa-00324", "project": "code-sft-v3", "template": "compare_two", "worker": 7, "bad": true, "wrong": [{"rid": "qa-00324.1", "tool": "get_run", "args": {"run": "code-kl-0.05"}, "src": "eb-04440.1", "src_project": "nightly-moe", "src_path": "/v2/runs/code-kl-0.05", "src_status": 200, "how": "cache_vary"}]}
+{"id": "5af43da34afe", "session": "qa-00325", "project": "safety-rm", "template": "run_config", "worker": 6, "bad": false, "wrong": []}
+{"id": "393dccf46d6a", "session": "qa-00326", "project": "safety-rm", "template": "curve_summary", "worker": 6, "bad": false, "wrong": []}
+{"id": "3514c2fd7416", "session": "qa-00327", "project": "safety-rm", "template": "config_diff", "worker": 6, "bad": false, "wrong": []}
+{"id": "19bda8a5614a", "session": "qa-00328", "project": "safety-rm", "template": "plateau", "worker": 6, "bad": false, "wrong": []}
+{"id": "a465cf3c62cb", "session": "qa-00329", "project": "tok-32k", "template": "compare_two", "worker": 6, "bad": false, "wrong": []}
+{"id": "5770df31250a", "session": "qa-00330", "project": "lora-rank", "template": "best_of_tag", "worker": 0, "bad": false, "wrong": []}
+{"id": "127b7c2780ee", "session": "qa-00331", "project": "lora-rank", "template": "compare_two", "worker": 0, "bad": false, "wrong": []}
+{"id": "aff3e50bf3fc", "session": "qa-00332", "project": "lora-rank", "template": "run_config", "worker": 0, "bad": false, "wrong": []}
+{"id": "87e880f84711", "session": "qa-00333", "project": "lora-rank", "template": "plateau", "worker": 0, "bad": false, "wrong": []}
+{"id": "f4b24261685b", "session": "qa-00334", "project": "distill-1b", "template": "best_of_tag", "worker": 0, "bad": false, "wrong": []}
+{"id": "4b1ce1924758", "session": "qa-00335", "project": "distill-1b", "template": "best_of_tag", "worker": 0, "bad": false, "wrong": []}
+{"id": "3aa24a77f243", "session": "qa-00336", "project": "distill-1b", "template": "best_of_tag", "worker": 0, "bad": false, "wrong": []}
+{"id": "ccac44e1672d", "session": "qa-00337", "project": "distill-1b", "template": "curve_summary", "worker": 0, "bad": false, "wrong": []}
+{"id": "0591ac1a316c", "session": "qa-00338", "project": "rm-pairwise", "template": "curve_summary", "worker": 6, "bad": false, "wrong": []}
+{"id": "ac7e611fc103", "session": "qa-00339", "project": "rm-pairwise", "template": "metric_at_step", "worker": 6, "bad": false, "wrong": []}
+{"id": "d8f913718f21", "session": "qa-00340", "project": "rm-pairwise", "template": "curve_summary", "worker": 6, "bad": false, "wrong": []}
+{"id": "0f06a297a49b", "session": "qa-00341", "project": "rm-pairwise", "template": "metric_at_step", "worker": 6, "bad": false, "wrong": []}
+{"id": "32d3523cd6de", "session": "qa-00342", "project": "dedup-ablate", "template": "best_of_tag", "worker": 5, "bad": false, "wrong": []}
+{"id": "79573b1cf1ec", "session": "qa-00343", "project": "dedup-ablate", "template": "metric_at_step", "worker": 5, "bad": false, "wrong": []}
+{"id": "fdaec7ef4cb5", "session": "qa-00344", "project": "dedup-ablate", "template": "compare_two", "worker": 5, "bad": true, "wrong": [{"rid": "qa-00344.2", "tool": "get_run", "args": {"run": "control"}, "src": "eb-03702.1", "src_project": "nightly-moe", "src_path": "/v2/runs/code-mix-code-30", "src_status": 200, "how": "cache_poisoned"}]}
+{"id": "d252df7e7772", "session": "qa-00345", "project": "dedup-ablate", "template": "plateau", "worker": 5, "bad": false, "wrong": []}
+{"id": "520d1a658cac", "session": "qa-00350", "project": "grpo-math", "template": "metric_at_step", "worker": 6, "bad": false, "wrong": []}
+{"id": "b402424e2026", "session": "qa-00351", "project": "grpo-math", "template": "config_diff", "worker": 6, "bad": false, "wrong": []}
+{"id": "9c3c4dd8e4dd", "session": "qa-00352", "project": "grpo-math", "template": "metric_at_step", "worker": 6, "bad": false, "wrong": []}
+{"id": "7351eaba551e", "session": "qa-00353", "project": "grpo-math", "template": "compare_two", "worker": 6, "bad": false, "wrong": []}
+{"id": "64c588a00579", "session": "qa-00354", "project": "multilingual-mt", "template": "config_diff", "worker": 0, "bad": false, "wrong": []}
+{"id": "e64585dd07da", "session": "qa-00355", "project": "multilingual-mt", "template": "curve_summary", "worker": 0, "bad": false, "wrong": []}
+{"id": "9713707dc5d4", "session": "qa-00356", "project": "multilingual-mt", "template": "metric_at_step", "worker": 0, "bad": false, "wrong": []}
+{"id": "43eae3c86f3f", "session": "qa-00357", "project": "multilingual-mt", "template": "curve_summary", "worker": 0, "bad": false, "wrong": []}
+{"id": "f79a9aa98200", "session": "qa-00358", "project": "long-sft", "template": "compare_two", "worker": 0, "bad": false, "wrong": []}
+{"id": "6b128d269cc2", "session": "qa-00359", "project": "long-sft", "template": "curve_summary", "worker": 0, "bad": true, "wrong": [{"rid": "qa-00359.1", "tool": "get_run", "args": {"run": "baseline-v2"}, "src": "eb-03785.1", "src_project": "nightly-base", "src_path": "/v2/runs/data-beta-0.1", "src_status": 200, "how": "cache_poisoned"}, {"rid": "qa-00359.3", "tool": "get_run", "args": {"run": "baseline-v2"}, "src": "eb-03785.1", "src_project": "nightly-base", "src_path": "/v2/runs/data-beta-0.1", "src_status": 200, "how": "cache_poisoned"}]}
+{"id": "01d1b163316c", "session": "qa-00360", "project": "long-sft", "template": "best_of_tag", "worker": 0, "bad": false, "wrong": []}
+{"id": "310c0f989cfb", "session": "qa-00361", "project": "long-sft", "template": "plateau", "worker": 0, "bad": false, "wrong": []}
+{"id": "de1bf4af5993", "session": "qa-00362", "project": "asr-conformer", "template": "best_of_tag", "worker": 4, "bad": false, "wrong": []}
+{"id": "cc59a4bdb6d0", "session": "qa-00363", "project": "asr-conformer", "template": "metric_at_step", "worker": 4, "bad": false, "wrong": []}
+{"id": "2e4fdf6ae67c", "session": "qa-00364", "project": "asr-conformer", "template": "compare_two", "worker": 4, "bad": false, "wrong": []}
+{"id": "a0b349fcf4a4", "session": "qa-00365", "project": "asr-conformer", "template": "plateau", "worker": 4, "bad": false, "wrong": []}
+{"id": "137c476d6007", "session": "qa-00366", "project": "grpo-math", "template": "compare_two", "worker": 6, "bad": false, "wrong": []}
+{"id": "ab6c3e978a08", "session": "qa-00367", "project": "grpo-math", "template": "config_diff", "worker": 6, "bad": false, "wrong": []}
+{"id": "27d23462df70", "session": "qa-00368", "project": "grpo-math", "template": "curve_summary", "worker": 6, "bad": false, "wrong": []}
+{"id": "f786fc8b7b21", "session": "qa-00369", "project": "grpo-math", "template": "metric_at_step", "worker": 6, "bad": false, "wrong": []}
+{"id": "bb6b004833a4", "session": "qa-00370", "project": "dedup-ablate", "template": "metric_at_step", "worker": 5, "bad": false, "wrong": []}
+{"id": "24348ab2dc7d", "session": "qa-00371", "project": "data-mix-q3", "template": "compare_two", "worker": 1, "bad": false, "wrong": []}
+{"id": "b246a1036d28", "session": "qa-00372", "project": "data-mix-q3", "template": "metric_at_step", "worker": 1, "bad": false, "wrong": []}
+{"id": "c0489553da1d", "session": "qa-00373", "project": "data-mix-q3", "template": "plateau", "worker": 1, "bad": false, "wrong": []}
+{"id": "732cd10f1942", "session": "qa-00374", "project": "data-mix-q3", "template": "run_config", "worker": 1, "bad": false, "wrong": []}
+{"id": "0804e7c1b2e8", "session": "qa-00375", "project": "curriculum-len", "template": "curve_summary", "worker": 1, "bad": false, "wrong": []}
+{"id": "294d242e6599", "session": "qa-00376", "project": "long-sft", "template": "plateau", "worker": 0, "bad": false, "wrong": []}
+{"id": "aa65eb88d913", "session": "qa-00377", "project": "long-sft", "template": "plateau", "worker": 0, "bad": false, "wrong": []}
+{"id": "28c62b5e6966", "session": "qa-00378", "project": "long-sft", "template": "compare_two", "worker": 0, "bad": false, "wrong": []}
+{"id": "ab4b4462dd5f", "session": "qa-00379", "project": "long-sft", "template": "compare_two", "worker": 0, "bad": false, "wrong": []}
+{"id": "9eee7fb696c0", "session": "qa-00380", "project": "dpo-sweep", "template": "best_of_tag", "worker": 5, "bad": false, "wrong": []}
+{"id": "1b27a0b2785b", "session": "qa-00381", "project": "instr-mix", "template": "metric_at_step", "worker": 6, "bad": false, "wrong": []}
+{"id": "2096ec3009d8", "session": "qa-00385", "project": "agent-sft", "template": "compare_two", "worker": 2, "bad": true, "wrong": [{"rid": "qa-00385.2", "tool": "get_run", "args": {"run": "agent-pack-off"}, "src": "eb-03867.1", "src_project": "regress-vision", "src_path": "/v2/runs/agent-pack-off", "src_status": 200, "how": "cache_vary"}]}
+{"id": "a224d458248c", "session": "qa-00386", "project": "agent-sft", "template": "best_of_tag", "worker": 2, "bad": false, "wrong": []}
+{"id": "390b26c697ad", "session": "qa-00387", "project": "agent-sft", "template": "curve_summary", "worker": 2, "bad": false, "wrong": []}
+{"id": "c37bbf05f89e", "session": "qa-00389", "project": "batch-scaling", "template": "curve_summary", "worker": 0, "bad": true, "wrong": [{"rid": "qa-00389.3", "tool": "get_history", "args": {"run": "sweep-a", "key": "train_loss", "every": 250}, "src": "eb-05897.2", "src_project": "regress-vision", "src_path": "/v2/runs/repro-0/history/val_loss?every=50", "src_status": 200, "how": "shifted_read"}]}
+{"id": "78b7d385f07d", "session": "qa-00392", "project": "lora-rank", "template": "run_config", "worker": 0, "bad": false, "wrong": []}
+{"id": "3dbbfc0a701e", "session": "qa-00412", "project": "moe-routing", "template": "run_config", "worker": 6, "bad": true, "wrong": [{"rid": "qa-00412.1", "tool": "get_run", "args": {"run": "repro-0"}, "src": "eb-03967.1", "src_project": "regress-asr", "src_path": "/v2/runs/sparse-n-gram-13", "src_status": 200, "how": "cache_poisoned"}]}
+{"id": "ea1dd9a7608b", "session": "qa-00414", "project": "moe-routing", "template": "run_config", "worker": 6, "bad": false, "wrong": []}
+{"id": "156d082b7b59", "session": "qa-00415", "project": "moe-routing", "template": "run_config", "worker": 6, "bad": false, "wrong": []}
+{"id": "6a7483d43a87", "session": "qa-00416", "project": "curriculum-len", "template": "curve_summary", "worker": 1, "bad": false, "wrong": []}
+{"id": "e0c3a7f1ea29", "session": "qa-00417", "project": "curriculum-len", "template": "config_diff", "worker": 1, "bad": false, "wrong": []}
+{"id": "b97fe9270a8d", "session": "qa-00418", "project": "curriculum-len", "template": "run_config", "worker": 1, "bad": false, "wrong": []}
+{"id": "56941084d2c3", "session": "qa-00419", "project": "curriculum-len", "template": "config_diff", "worker": 1, "bad": false, "wrong": []}
+{"id": "989a64fa0b62", "session": "qa-00420", "project": "lora-rank", "template": "run_config", "worker": 0, "bad": false, "wrong": []}
+{"id": "3eca9ff6ae99", "session": "qa-00421", "project": "lora-rank", "template": "metric_at_step", "worker": 0, "bad": false, "wrong": []}
+{"id": "43e55be20663", "session": "qa-00423", "project": "lora-rank", "template": "metric_at_step", "worker": 0, "bad": false, "wrong": []}
+{"id": "507dec6d9c87", "session": "qa-00424", "project": "warmup-study", "template": "curve_summary", "worker": 1, "bad": false, "wrong": []}
+{"id": "46c213d306ba", "session": "qa-00425", "project": "warmup-study", "template": "config_diff", "worker": 1, "bad": false, "wrong": []}
+{"id": "2e8e9c2fb5cc", "session": "qa-00426", "project": "warmup-study", "template": "best_of_tag", "worker": 1, "bad": false, "wrong": []}
+{"id": "06133b11c9cf", "session": "qa-00427", "project": "warmup-study", "template": "config_diff", "worker": 1, "bad": false, "wrong": []}
+{"id": "11407691d636", "session": "qa-00428", "project": "kd-ce-mix", "template": "compare_two", "worker": 3, "bad": false, "wrong": []}
+{"id": "f1e3b2f7e45f", "session": "qa-00429", "project": "kd-ce-mix", "template": "metric_at_step", "worker": 3, "bad": false, "wrong": []}
+{"id": "1b43f527336d", "session": "qa-00430", "project": "kd-ce-mix", "template": "plateau", "worker": 3, "bad": false, "wrong": []}
+{"id": "ff30dc781572", "session": "qa-00431", "project": "kd-ce-mix", "template": "config_diff", "worker": 3, "bad": false, "wrong": []}
+{"id": "c43a77ecd46b", "session": "qa-00432", "project": "code-sft-v3", "template": "best_of_tag", "worker": 7, "bad": false, "wrong": []}
+{"id": "564e85025971", "session": "qa-00433", "project": "math-sft", "template": "metric_at_step", "worker": 7, "bad": false, "wrong": []}
+{"id": "42facc5cd47d", "session": "qa-00434", "project": "math-sft", "template": "curve_summary", "worker": 7, "bad": false, "wrong": []}
+{"id": "6755b41dab2d", "session": "qa-00435", "project": "math-sft", "template": "compare_two", "worker": 7, "bad": false, "wrong": []}
+{"id": "144d8444ce8d", "session": "qa-00436", "project": "math-sft", "template": "compare_two", "worker": 7, "bad": false, "wrong": []}
+{"id": "330fa96ce902", "session": "qa-00437", "project": "long-sft", "template": "plateau", "worker": 0, "bad": false, "wrong": []}
+{"id": "6d3847632372", "session": "qa-00438", "project": "instr-mix", "template": "curve_summary", "worker": 6, "bad": false, "wrong": []}
+{"id": "178195ac15ab", "session": "qa-00439", "project": "embed-contrastive", "template": "metric_at_step", "worker": 0, "bad": false, "wrong": []}
+{"id": "00f508afc8fc", "session": "qa-00440", "project": "embed-contrastive", "template": "run_config", "worker": 0, "bad": false, "wrong": []}
+{"id": "2ab9e54c4ed2", "session": "qa-00441", "project": "embed-contrastive", "template": "metric_at_step", "worker": 0, "bad": false, "wrong": []}
+{"id": "e9a9702db02a", "session": "qa-00442", "project": "embed-contrastive", "template": "compare_two", "worker": 0, "bad": false, "wrong": []}
+{"id": "ea2191eb42e2", "session": "qa-00443", "project": "instr-mix", "template": "config_diff", "worker": 6, "bad": false, "wrong": []}
+{"id": "6ab94e5d628c", "session": "qa-00444", "project": "instr-mix", "template": "curve_summary", "worker": 6, "bad": false, "wrong": []}
+{"id": "8103fab9fa50", "session": "qa-00445", "project": "instr-mix", "template": "compare_two", "worker": 6, "bad": false, "wrong": []}
+{"id": "8b25ae98c9cd", "session": "qa-00446", "project": "instr-mix", "template": "curve_summary", "worker": 6, "bad": true, "wrong": [{"rid": "qa-00446.1", "tool": "get_run", "args": {"run": "repro-0"}, "src": "eb-03967.1", "src_project": "regress-asr", "src_path": "/v2/runs/sparse-n-gram-13", "src_status": 200, "how": "cache_poisoned"}]}
+{"id": "2bd748f107d7", "session": "qa-00447", "project": "warmup-study", "template": "plateau", "worker": 1, "bad": false, "wrong": []}
+{"id": "eb4c0f2d4563", "session": "qa-00448", "project": "warmup-study", "template": "metric_at_step", "worker": 1, "bad": false, "wrong": []}
+{"id": "df369d2ac50b", "session": "qa-00449", "project": "warmup-study", "template": "run_config", "worker": 1, "bad": false, "wrong": []}
+{"id": "46dce34813e6", "session": "qa-00450", "project": "warmup-study", "template": "curve_summary", "worker": 1, "bad": false, "wrong": []}
+{"id": "1f9c09004977", "session": "qa-00451", "project": "longctx-rope", "template": "config_diff", "worker": 4, "bad": false, "wrong": []}
+{"id": "bfa3225f2570", "session": "qa-00452", "project": "spec-decode", "template": "run_config", "worker": 4, "bad": false, "wrong": []}
+{"id": "38506c4efc97", "session": "qa-00453", "project": "spec-decode", "template": "curve_summary", "worker": 4, "bad": false, "wrong": []}
+{"id": "6cecdc2f5bb9", "session": "qa-00454", "project": "spec-decode", "template": "run_config", "worker": 4, "bad": false, "wrong": []}
+{"id": "067e7b1a1002", "session": "qa-00455", "project": "spec-decode", "template": "config_diff", "worker": 4, "bad": false, "wrong": []}
+{"id": "e17adebe163a", "session": "qa-00456", "project": "code-sft-v3", "template": "compare_two", "worker": 7, "bad": false, "wrong": []}
+{"id": "79c232bb45c3", "session": "qa-00457", "project": "code-sft-v3", "template": "config_diff", "worker": 7, "bad": false, "wrong": []}
+{"id": "d088b587e59a", "session": "qa-00458", "project": "code-sft-v3", "template": "config_diff", "worker": 7, "bad": false, "wrong": []}
+{"id": "8f8d1e35bda7", "session": "qa-00459", "project": "code-sft-v3", "template": "curve_summary", "worker": 7, "bad": false, "wrong": []}
+{"id": "b5aba3f07ef6", "session": "qa-00460", "project": "embed-contrastive", "template": "best_of_tag", "worker": 0, "bad": false, "wrong": []}
+{"id": "9165a87df26e", "session": "qa-00461", "project": "embed-contrastive", "template": "metric_at_step", "worker": 0, "bad": false, "wrong": []}
+{"id": "d3a47e196c4e", "session": "qa-00462", "project": "embed-contrastive", "template": "plateau", "worker": 0, "bad": false, "wrong": []}
+{"id": "46fb8e70a2ff", "session": "qa-00463", "project": "embed-contrastive", "template": "run_config", "worker": 0, "bad": false, "wrong": []}
+{"id": "f25439378c2b", "session": "qa-00464", "project": "safety-rm", "template": "best_of_tag", "worker": 6, "bad": false, "wrong": []}
+{"id": "f57977ce8d84", "session": "qa-00465", "project": "safety-rm", "template": "run_config", "worker": 6, "bad": false, "wrong": []}
+{"id": "06995e7fad60", "session": "qa-00466", "project": "safety-rm", "template": "curve_summary", "worker": 6, "bad": false, "wrong": []}
+{"id": "c473dcdaaa82", "session": "qa-00467", "project": "safety-rm", "template": "compare_two", "worker": 6, "bad": false, "wrong": []}
+{"id": "1f2e0483759a", "session": "qa-00468", "project": "safety-rm", "template": "config_diff", "worker": 6, "bad": false, "wrong": []}
+{"id": "4e2d5e1543b6", "session": "qa-00469", "project": "safety-rm", "template": "plateau", "worker": 6, "bad": false, "wrong": []}
+{"id": "ca95b27d44a7", "session": "qa-00470", "project": "safety-rm", "template": "config_diff", "worker": 6, "bad": false, "wrong": []}
+{"id": "4e3aa450fc83", "session": "qa-00471", "project": "safety-rm", "template": "plateau", "worker": 6, "bad": false, "wrong": []}
+{"id": "cdf172d5a766", "session": "qa-00472", "project": "tok-32k", "template": "plateau", "worker": 6, "bad": false, "wrong": []}
+{"id": "a4d90186d368", "session": "qa-00473", "project": "tok-32k", "template": "run_config", "worker": 6, "bad": true, "wrong": [{"rid": "qa-00473.1", "tool": "get_run", "args": {"run": "sweep-a"}, "src": "eb-05943.1", "src_project": "nightly-moe", "src_path": "/v2/runs/code-len-4k", "src_status": 200, "how": "cache_poisoned"}]}
+{"id": "d4e021f9da89", "session": "qa-00474", "project": "tok-32k", "template": "compare_two", "worker": 6, "bad": false, "wrong": []}
+{"id": "95b3c8369e39", "session": "qa-00475", "project": "tok-32k", "template": "metric_at_step", "worker": 6, "bad": false, "wrong": []}
+{"id": "92f9ea9aba31", "session": "qa-00476", "project": "kv-quant", "template": "config_diff", "worker": 7, "bad": false, "wrong": []}
+{"id": "e77dab2804e1", "session": "qa-00477", "project": "spec-decode", "template": "compare_two", "worker": 4, "bad": false, "wrong": []}
+{"id": "a03117154e5d", "session": "qa-00478", "project": "spec-decode", "template": "compare_two", "worker": 4, "bad": false, "wrong": []}
+{"id": "7508512f966d", "session": "qa-00479", "project": "spec-decode", "template": "config_diff", "worker": 4, "bad": false, "wrong": []}
+{"id": "926a09981b80", "session": "qa-00480", "project": "spec-decode", "template": "run_config", "worker": 4, "bad": false, "wrong": []}
+{"id": "df9d1a783122", "session": "qa-00481", "project": "optim-lion", "template": "config_diff", "worker": 0, "bad": false, "wrong": []}
+{"id": "37a82852ccf9", "session": "qa-00482", "project": "optim-lion", "template": "best_of_tag", "worker": 0, "bad": false, "wrong": []}
+{"id": "707ae633abb3", "session": "qa-00483", "project": "optim-lion", "template": "run_config", "worker": 0, "bad": false, "wrong": []}
+{"id": "1e2174d677d5", "session": "qa-00484", "project": "optim-lion", "template": "metric_at_step", "worker": 0, "bad": false, "wrong": []}
+{"id": "05e43310734d", "session": "qa-00485", "project": "mup-transfer", "template": "config_diff", "worker": 5, "bad": false, "wrong": []}
+{"id": "3b90ff518424", "session": "qa-00486", "project": "mup-transfer", "template": "run_config", "worker": 5, "bad": false, "wrong": []}
+{"id": "dc3e7e68bc23", "session": "qa-00487", "project": "mup-transfer", "template": "curve_summary", "worker": 5, "bad": false, "wrong": []}
+{"id": "f0c6d2eefabd", "session": "qa-00488", "project": "mup-transfer", "template": "config_diff", "worker": 5, "bad": true, "wrong": [{"rid": "qa-00488.2", "tool": "get_run", "args": {"run": "mup-ctx-8k"}, "src": "eb-06902.1", "src_project": "nightly-base", "src_path": "/v2/runs/mup-ctx-8k", "src_status": 200, "how": "cache_vary"}]}
+{"id": "2971dc7d5da7", "session": "qa-00489", "project": "agent-sft", "template": "curve_summary", "worker": 2, "bad": false, "wrong": []}
+{"id": "ff3aa5dc4cd0", "session": "qa-00490", "project": "agent-sft", "template": "metric_at_step", "worker": 2, "bad": false, "wrong": []}
+{"id": "9f6e3500e38c", "session": "qa-00491", "project": "agent-sft", "template": "plateau", "worker": 2, "bad": false, "wrong": []}
+{"id": "37e1a9951017", "session": "qa-00492", "project": "agent-sft", "template": "metric_at_step", "worker": 2, "bad": false, "wrong": []}
+{"id": "a6949a737039", "session": "qa-00493", "project": "agent-sft", "template": "run_config", "worker": 2, "bad": true, "wrong": [{"rid": "qa-00493.1", "tool": "get_run", "args": {"run": "agent-shard-v2"}, "src": "eb-05011.1", "src_project": "nightly-code", "src_path": "/v2/runs/agent-shard-v2", "src_status": 200, "how": "cache_vary"}]}
+{"id": "fc4697388b2d", "session": "qa-00494", "project": "embed-contrastive", "template": "run_config", "worker": 0, "bad": false, "wrong": []}
+{"id": "f10bbc5370d7", "session": "qa-00495", "project": "optim-lion", "template": "plateau", "worker": 0, "bad": false, "wrong": []}
+{"id": "0e09cd438476", "session": "qa-00496", "project": "optim-lion", "template": "metric_at_step", "worker": 0, "bad": false, "wrong": []}
+{"id": "077b0a44baa3", "session": "qa-00497", "project": "optim-lion", "template": "compare_two", "worker": 0, "bad": false, "wrong": []}
+{"id": "9a6937cdfe30", "session": "qa-00498", "project": "optim-lion", "template": "config_diff", "worker": 0, "bad": false, "wrong": []}
+{"id": "c5d263dea656", "session": "qa-00499", "project": "instr-mix", "template": "plateau", "worker": 6, "bad": true, "wrong": [{"rid": "qa-00499.1", "tool": "get_run", "args": {"run": "instr-mix-code-30"}, "src": "eb-06590.1", "src_project": "rc-chat-2-4", "src_path": "/v2/runs/instr-mix-code-30", "src_status": 200, "how": "cache_vary"}]}
+{"id": "24690b53a18f", "session": "qa-00500", "project": "instr-mix", "template": "run_config", "worker": 6, "bad": false, "wrong": []}
+{"id": "5bec4f2ad92d", "session": "qa-00501", "project": "instr-mix", "template": "curve_summary", "worker": 6, "bad": false, "wrong": []}
+{"id": "ac10667a0fe0", "session": "qa-00502", "project": "instr-mix", "template": "plateau", "worker": 6, "bad": false, "wrong": []}
+{"id": "10674f7bd526", "session": "qa-00503", "project": "kd-ce-mix", "template": "curve_summary", "worker": 3, "bad": false, "wrong": []}
+{"id": "453e1c7c8089", "session": "qa-00504", "project": "tokenizer-bpe", "template": "best_of_tag", "worker": 0, "bad": false, "wrong": []}
+{"id": "354c58de23a1", "session": "qa-00505", "project": "longctx-rope", "template": "compare_two", "worker": 4, "bad": false, "wrong": []}
+{"id": "181ff92a2444", "session": "qa-00506", "project": "longctx-rope", "template": "plateau", "worker": 4, "bad": false, "wrong": []}
+{"id": "7052d7ab23de", "session": "qa-00507", "project": "longctx-rope", "template": "run_config", "worker": 4, "bad": false, "wrong": []}
+{"id": "910f29d4cf6e", "session": "qa-00508", "project": "longctx-rope", "template": "curve_summary", "worker": 4, "bad": false, "wrong": []}
+{"id": "8c552af9712c", "session": "qa-00509", "project": "pretrain-350m", "template": "run_config", "worker": 0, "bad": false, "wrong": []}
+{"id": "931e8fd98de7", "session": "qa-00510", "project": "retrieval-ft", "template": "curve_summary", "worker": 0, "bad": false, "wrong": []}
+{"id": "d0f0d1227814", "session": "qa-00511", "project": "retrieval-ft", "template": "plateau", "worker": 0, "bad": false, "wrong": []}
+{"id": "eeacf06653c1", "session": "qa-00512", "project": "retrieval-ft", "template": "metric_at_step", "worker": 0, "bad": false, "wrong": []}
+{"id": "3bc4ae655559", "session": "qa-00513", "project": "retrieval-ft", "template": "compare_two", "worker": 0, "bad": false, "wrong": []}
+{"id": "c86564aa575d", "session": "qa-00514", "project": "safety-rm", "template": "config_diff", "worker": 6, "bad": false, "wrong": []}
+{"id": "86874cc85134", "session": "qa-00515", "project": "kd-ce-mix", "template": "curve_summary", "worker": 3, "bad": false, "wrong": []}
+{"id": "7a070f15f8ce", "session": "qa-00516", "project": "kd-ce-mix", "template": "compare_two", "worker": 3, "bad": false, "wrong": []}
+{"id": "76ae569cefb8", "session": "qa-00517", "project": "kd-ce-mix", "template": "curve_summary", "worker": 3, "bad": false, "wrong": []}
+{"id": "5a7a2c0cae9e", "session": "qa-00518", "project": "kd-ce-mix", "template": "compare_two", "worker": 3, "bad": false, "wrong": []}
+{"id": "7850fa0827c7", "session": "qa-00519", "project": "longctx-rope", "template": "config_diff", "worker": 4, "bad": false, "wrong": []}
+{"id": "04a698f310e7", "session": "qa-00520", "project": "longctx-rope", "template": "metric_at_step", "worker": 4, "bad": false, "wrong": []}
+{"id": "2c7c09b8d3a1", "session": "qa-00521", "project": "longctx-rope", "template": "config_diff", "worker": 4, "bad": false, "wrong": []}
+{"id": "93a4959dc8ef", "session": "qa-00522", "project": "longctx-rope", "template": "metric_at_step", "worker": 4, "bad": false, "wrong": []}
+{"id": "e1d56f36ce5d", "session": "qa-00523", "project": "tokenizer-bpe", "template": "plateau", "worker": 0, "bad": false, "wrong": []}
+{"id": "91b375aee243", "session": "qa-00524", "project": "tokenizer-bpe", "template": "compare_two", "worker": 0, "bad": false, "wrong": []}
+{"id": "48ddf4ffba08", "session": "qa-00525", "project": "tokenizer-bpe", "template": "config_diff", "worker": 0, "bad": false, "wrong": []}
+{"id": "fd62cebd9b74", "session": "qa-00526", "project": "tokenizer-bpe", "template": "curve_summary", "worker": 0, "bad": false, "wrong": []}
+{"id": "e1407c076d23", "session": "qa-00527", "project": "multilingual-mt", "template": "run_config", "worker": 0, "bad": false, "wrong": []}
+{"id": "da5a96590e18", "session": "qa-00528", "project": "multilingual-mt", "template": "metric_at_step", "worker": 0, "bad": true, "wrong": [{"rid": "qa-00528.1", "tool": "get_run", "args": {"run": "multilingual-top2"}, "src": "eb-05401.1", "src_project": "rc-math-0-4", "src_path": "/v2/runs/multilingual-top2", "src_status": 200, "how": "cache_vary"}, {"rid": "qa-00528.3", "tool": "get_run", "args": {"run": "multilingual-top2"}, "src": "eb-05401.1", "src_project": "rc-math-0-4", "src_path": "/v2/runs/multilingual-top2", "src_status": 200, "how": "cache_vary"}]}
+{"id": "5ee7e3657817", "session": "qa-00529", "project": "multilingual-mt", "template": "plateau", "worker": 0, "bad": false, "wrong": []}
+{"id": "08704e8294b4", "session": "qa-00530", "project": "multilingual-mt", "template": "compare_two", "worker": 0, "bad": false, "wrong": []}
+{"id": "c52679a51fef", "session": "qa-00531", "project": "tok-32k", "template": "best_of_tag", "worker": 6, "bad": false, "wrong": []}
+{"id": "de1731e4e6c1", "session": "qa-00532", "project": "tok-32k", "template": "run_config", "worker": 6, "bad": false, "wrong": []}
+{"id": "e1191e2d0bfc", "session": "qa-00533", "project": "tok-32k", "template": "run_config", "worker": 6, "bad": false, "wrong": []}
+{"id": "fb652239af7d", "session": "qa-00534", "project": "tok-32k", "template": "curve_summary", "worker": 6, "bad": false, "wrong": []}
+{"id": "68119acafa99", "session": "qa-00535", "project": "long-sft", "template": "best_of_tag", "worker": 0, "bad": false, "wrong": []}
+{"id": "4ad770d9b87a", "session": "qa-00536", "project": "long-sft", "template": "compare_two", "worker": 0, "bad": false, "wrong": []}
+{"id": "9321b00f74d1", "session": "qa-00537", "project": "long-sft", "template": "best_of_tag", "worker": 0, "bad": false, "wrong": []}
+{"id": "eb1cf7dd5cfc", "session": "qa-00538", "project": "long-sft", "template": "config_diff", "worker": 0, "bad": false, "wrong": []}
+{"id": "91b5be39de7c", "session": "qa-00539", "project": "tok-32k", "template": "curve_summary", "worker": 6, "bad": false, "wrong": []}
+{"id": "f46825aa9db1", "session": "qa-00540", "project": "tok-32k", "template": "config_diff", "worker": 6, "bad": false, "wrong": []}
+{"id": "dbda6ae669b2", "session": "qa-00541", "project": "tok-32k", "template": "run_config", "worker": 6, "bad": false, "wrong": []}
+{"id": "7ba40c060ac1", "session": "qa-00543", "project": "nightly-small", "template": "curve_summary", "worker": 1, "bad": false, "wrong": []}
+{"id": "57d8e8d1b6f6", "session": "qa-00544", "project": "nightly-small", "template": "best_of_tag", "worker": 1, "bad": false, "wrong": []}
+{"id": "1593528eebba", "session": "qa-00546", "project": "nightly-small", "template": "run_config", "worker": 1, "bad": false, "wrong": []}
+{"id": "ee7c554e62ea", "session": "qa-00547", "project": "optim-lion", "template": "curve_summary", "worker": 0, "bad": false, "wrong": []}
+{"id": "6d287ff3863d", "session": "qa-00548", "project": "warmup-study", "template": "curve_summary", "worker": 1, "bad": true, "wrong": [{"rid": "qa-00548.2", "tool": "get_history", "args": {"run": "warmup-int8-ptq", "key": "train_loss", "every": 250}, "src": "eb-08234.2", "src_project": "nightly-base", "src_path": "/v2/runs/ablate-2/history/val_loss?every=50", "src_status": 200, "how": "shifted_read"}]}
+{"id": "32c5f84da7ec", "session": "qa-00549", "project": "data-mix-q3", "template": "run_config", "worker": 1, "bad": true, "wrong": [{"rid": "qa-00549.1", "tool": "get_run", "args": {"run": "data-rank-16"}, "src": "eb-06288.1", "src_project": "nightly-base", "src_path": "/v2/runs/data-rank-16", "src_status": 200, "how": "cache_vary"}]}
+{"id": "d624ab8f8a9a", "session": "qa-00550", "project": "data-mix-q3", "template": "curve_summary", "worker": 1, "bad": true, "wrong": [{"rid": "qa-00550.1", "tool": "get_run", "args": {"run": "data-beta-0.1"}, "src": "eb-07842.1", "src_project": "nightly-base", "src_path": "/v2/runs/data-beta-0.1", "src_status": 200, "how": "cache_vary"}]}
+{"id": "474414870b33", "session": "qa-00551", "project": "data-mix-q3", "template": "config_diff", "worker": 1, "bad": true, "wrong": [{"rid": "qa-00551.1", "tool": "get_run", "args": {"run": "data-beta-0.1"}, "src": "eb-07842.1", "src_project": "nightly-base", "src_path": "/v2/runs/data-beta-0.1", "src_status": 200, "how": "cache_vary"}, {"rid": "qa-00551.4", "tool": "get_run", "args": {"run": "data-beta-0.1"}, "src": "eb-07842.1", "src_project": "nightly-base", "src_path": "/v2/runs/data-beta-0.1", "src_status": 200, "how": "cache_vary"}]}
+{"id": "44b78996e6fd", "session": "qa-00552", "project": "data-mix-q3", "template": "plateau", "worker": 1, "bad": false, "wrong": []}
+{"id": "9705360d8618", "session": "qa-00555", "project": "rm-pairwise", "template": "curve_summary", "worker": 6, "bad": true, "wrong": [{"rid": "qa-00555.2", "tool": "get_run", "args": {"run": "ema"}, "src": "eb-08343.1", "src_project": "rc-chat-2-3", "src_path": "/v2/runs/control", "src_status": 200, "how": "shifted_read"}, {"rid": "qa-00555.4", "tool": "get_run", "args": {"run": "ema"}, "src": "eb-08343.1", "src_project": "rc-chat-2-3", "src_path": "/v2/runs/control", "src_status": 200, "how": "cache_poisoned"}]}
+{"id": "866b2bf49d0a", "session": "qa-00557", "project": "asr-conformer", "template": "plateau", "worker": 4, "bad": false, "wrong": []}
+{"id": "01fd4644f4bd", "session": "qa-00561", "project": "embed-contrastive", "template": "config_diff", "worker": 0, "bad": false, "wrong": []}
+{"id": "913592f9f78d", "session": "qa-00562", "project": "embed-contrastive", "template": "run_config", "worker": 0, "bad": false, "wrong": []}
+{"id": "6098fd50b784", "session": "qa-00563", "project": "embed-contrastive", "template": "plateau", "worker": 0, "bad": false, "wrong": []}
+{"id": "d8abd0797e31", "session": "qa-00564", "project": "embed-contrastive", "template": "metric_at_step", "worker": 0, "bad": false, "wrong": []}
+{"id": "b96fbe1d9272", "session": "qa-00569", "project": "sparse-attn", "template": "config_diff", "worker": 1, "bad": false, "wrong": []}
+{"id": "7356bbc2cf1e", "session": "qa-00570", "project": "sparse-attn", "template": "plateau", "worker": 1, "bad": false, "wrong": []}
+{"id": "d8b26db181de", "session": "qa-00571", "project": "sparse-attn", "template": "metric_at_step", "worker": 1, "bad": false, "wrong": []}
+{"id": "90a185d5c755", "session": "qa-00573", "project": "retrieval-ft", "template": "curve_summary", "worker": 0, "bad": true, "wrong": [{"rid": "qa-00573.1", "tool": "get_run", "args": {"run": "repro-2"}, "src": "eb-08601.1", "src_project": "rc-chat-2-3", "src_path": "/v2/runs/baseline", "src_status": 200, "how": "shifted_read"}]}
+{"id": "f3d511ec5b64", "session": "qa-00575", "project": "dpo-sweep", "template": "run_config", "worker": 5, "bad": false, "wrong": []}
+{"id": "0e2779c451fb", "session": "qa-00576", "project": "dpo-sweep", "template": "compare_two", "worker": 5, "bad": true, "wrong": [{"rid": "qa-00576.3", "tool": "get_metric", "args": {"run": "dpo-rank-16", "key": "val_loss", "agg": "min"}, "src": "eb-08646.3", "src_project": "rc-rm-1-0", "src_path": "/v2/runs/rc-curr-rev/metrics/val_loss?agg=min", "src_status": 200, "how": "shifted_read"}]}
+{"id": "b24592c1290a", "session": "qa-00578", "project": "asr-conformer", "template": "plateau", "worker": 4, "bad": false, "wrong": []}
+{"id": "4b7acf143c29", "session": "qa-00579", "project": "pretrain-350m", "template": "curve_summary", "worker": 0, "bad": false, "wrong": []}
+{"id": "559837f4cf14", "session": "qa-00580", "project": "pretrain-350m", "template": "compare_two", "worker": 0, "bad": false, "wrong": []}
+{"id": "fc43da8e886e", "session": "qa-00581", "project": "pretrain-350m", "template": "curve_summary", "worker": 0, "bad": false, "wrong": []}
+{"id": "46e913e8f438", "session": "qa-00582", "project": "pretrain-350m", "template": "compare_two", "worker": 0, "bad": false, "wrong": []}
+{"id": "a5f5a186f3c7", "session": "qa-00583", "project": "mup-transfer", "template": "curve_summary", "worker": 5, "bad": false, "wrong": []}
+{"id": "4ff5228277a3", "session": "qa-00584", "project": "mup-transfer", "template": "metric_at_step", "worker": 5, "bad": false, "wrong": []}
+{"id": "7df0063e0f14", "session": "qa-00585", "project": "mup-transfer", "template": "plateau", "worker": 5, "bad": false, "wrong": []}
+{"id": "438efea0bfcb", "session": "qa-00586", "project": "mup-transfer", "template": "config_diff", "worker": 5, "bad": false, "wrong": []}
+{"id": "57d4d2914d69", "session": "qa-00587", "project": "longctx-rope", "template": "curve_summary", "worker": 4, "bad": true, "wrong": [{"rid": "qa-00587.1", "tool": "get_run", "args": {"run": "sweep-c"}, "src": "eb-05893.1", "src_project": "rc-code-1-1", "src_path": "/v2/runs/kd-dedup-strict", "src_status": 200, "how": "cache_poisoned"}, {"rid": "qa-00587.3", "tool": "get_run", "args": {"run": "sweep-c"}, "src": "eb-05893.1", "src_project": "rc-code-1-1", "src_path": "/v2/runs/kd-dedup-strict", "src_status": 200, "how": "cache_poisoned"}]}
+{"id": "9201f20da38c", "session": "qa-00588", "project": "longctx-rope", "template": "metric_at_step", "worker": 4, "bad": true, "wrong": [{"rid": "qa-00588.1", "tool": "get_run", "args": {"run": "sweep-c"}, "src": "eb-05893.1", "src_project": "rc-code-1-1", "src_path": "/v2/runs/kd-dedup-strict", "src_status": 200, "how": "cache_poisoned"}, {"rid": "qa-00588.3", "tool": "get_run", "args": {"run": "sweep-c"}, "src": "eb-05893.1", "src_project": "rc-code-1-1", "src_path": "/v2/runs/kd-dedup-strict", "src_status": 200, "how": "cache_poisoned"}]}
+{"id": "b8572ada8dce", "session": "qa-00589", "project": "longctx-rope", "template": "run_config", "worker": 4, "bad": false, "wrong": []}
+{"id": "1e22d7399bd7", "session": "qa-00590", "project": "longctx-rope", "template": "config_diff", "worker": 4, "bad": false, "wrong": []}
+{"id": "7fae5b21b053", "session": "qa-00591", "project": "reward-ens", "template": "compare_two", "worker": 0, "bad": false, "wrong": []}
+{"id": "9f4beaf44fea", "session": "qa-00592", "project": "reward-ens", "template": "metric_at_step", "worker": 0, "bad": false, "wrong": []}
+{"id": "e84c72c23fed", "session": "qa-00593", "project": "reward-ens", "template": "compare_two", "worker": 0, "bad": false, "wrong": []}
+{"id": "063737801f9c", "session": "qa-00594", "project": "reward-ens", "template": "run_config", "worker": 0, "bad": false, "wrong": []}
+{"id": "2000cac0a558", "session": "qa-00595", "project": "reward-ens", "template": "config_diff", "worker": 0, "bad": false, "wrong": []}
+{"id": "99c02c6befe7", "session": "qa-00596", "project": "reward-ens", "template": "curve_summary", "worker": 0, "bad": false, "wrong": []}
+{"id": "b59f0649bfff", "session": "qa-00597", "project": "reward-ens", "template": "metric_at_step", "worker": 0, "bad": false, "wrong": []}
+{"id": "73d72b87aeea", "session": "qa-00598", "project": "reward-ens", "template": "config_diff", "worker": 0, "bad": false, "wrong": []}
+{"id": "0cac9d0b5f17", "session": "qa-00599", "project": "rm-pairwise", "template": "curve_summary", "worker": 6, "bad": false, "wrong": []}
+{"id": "8b6ac4ec97e7", "session": "qa-00600", "project": "vit-pretrain", "template": "curve_summary", "worker": 5, "bad": false, "wrong": []}
+{"id": "c6507596ed35", "session": "qa-00601", "project": "moe-routing", "template": "config_diff", "worker": 6, "bad": false, "wrong": []}
+{"id": "2d8d76a62830", "session": "qa-00602", "project": "moe-routing", "template": "run_config", "worker": 6, "bad": false, "wrong": []}
+{"id": "45db585098f3", "session": "qa-00603", "project": "moe-routing", "template": "metric_at_step", "worker": 6, "bad": false, "wrong": []}
+{"id": "f82e87682146", "session": "qa-00604", "project": "moe-routing", "template": "plateau", "worker": 6, "bad": true, "wrong": [{"rid": "qa-00604.1", "tool": "get_run", "args": {"run": "sweep-e"}, "src": "qa-00556.1", "src_project": "rm-pairwise", "src_path": "/v2/runs/rm-ent-0.01", "src_status": 200, "how": "cache_poisoned"}]}
+{"id": "b72e5980fac9", "session": "qa-00605", "project": "retrieval-ft", "template": "metric_at_step", "worker": 0, "bad": false, "wrong": []}
+{"id": "b3b31ed874a4", "session": "qa-00606", "project": "retrieval-ft", "template": "plateau", "worker": 0, "bad": false, "wrong": []}
+{"id": "aa5e9708e475", "session": "qa-00607", "project": "retrieval-ft", "template": "metric_at_step", "worker": 0, "bad": false, "wrong": []}
+{"id": "797af5b96b4d", "session": "qa-00608", "project": "retrieval-ft", "template": "curve_summary", "worker": 0, "bad": false, "wrong": []}
+{"id": "b95b267fb423", "session": "qa-00609", "project": "vision-ablate", "template": "compare_two", "worker": 1, "bad": false, "wrong": []}
+{"id": "ab201d8cdb26", "session": "qa-00610", "project": "vision-ablate", "template": "metric_at_step", "worker": 1, "bad": false, "wrong": []}
+{"id": "f37cd6ead637", "session": "qa-00611", "project": "vision-ablate", "template": "metric_at_step", "worker": 1, "bad": false, "wrong": []}
+{"id": "be7ec0e49ea3", "session": "qa-00612", "project": "vision-ablate", "template": "metric_at_step", "worker": 1, "bad": false, "wrong": []}

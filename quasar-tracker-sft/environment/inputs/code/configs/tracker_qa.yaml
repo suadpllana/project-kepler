@@ -3,7 +3,7 @@ kind: tracker_qa
 tracker_url: http://127.0.0.1:8080/tracker
 questions: ${RUN_ROOT}/questions/tracker_qa.jsonl
 teacher: planner-v3
-dispatch_per_min: 34
+dispatch_per_min: 25
 max_tool_calls: 12
 export: true
 out_dir: ${RUN_ROOT}/sessions

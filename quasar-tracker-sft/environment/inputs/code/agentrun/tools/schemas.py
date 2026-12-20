@@ -51,4 +51,4 @@ TRACKER_TOOLS = [
     },
 ]
 
-TOOLSET_VERSION = "tracker-tools-2"
+TOOLSET_VERSION = "tracker-tools-3"

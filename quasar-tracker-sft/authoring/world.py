@@ -28,10 +28,10 @@ EVAL_PROJECTS = [
 ]
 
 COMMON_RUNS = {
-    "baseline": 1.0, "seed-0": 0.75, "seed-1": 0.7, "seed-2": 0.6, "lr-3e-4": 0.65, "lr-1e-3": 0.55,
-    "lr-1e-4": 0.5, "wd-0.1": 0.45, "warmup-2k": 0.45, "cosine": 0.4, "bs-1024": 0.4, "baseline-v2": 0.35,
-    "lr-6e-4": 0.35, "wd-0.0": 0.3, "warmup-500": 0.3, "bs-256": 0.3, "no-dropout": 0.25, "ema": 0.25,
-    "long-sched": 0.25, "grad-clip-0.5": 0.2, "bf16": 0.2, "fp8": 0.15, "linear-decay": 0.2,
+    "baseline": 1.0, "repro-0": 0.75, "repro-1": 0.7, "repro-2": 0.6, "sweep-a": 0.65, "sweep-b": 0.55,
+    "sweep-c": 0.5, "sweep-d": 0.45, "ablate-1": 0.45, "ablate-2": 0.4, "ablate-3": 0.4, "baseline-v2": 0.35,
+    "sweep-e": 0.35, "rerun": 0.3, "ablate-4": 0.3, "probe": 0.3, "candidate": 0.25, "ema": 0.25,
+    "long-sched": 0.25, "control": 0.2, "pilot": 0.2, "smoke": 0.15, "final": 0.2,
 }
 SPECIFIC_SUFFIXES = [
     "rope-500k", "top2", "beta-0.1", "mix-code-30", "len-4k", "rank-16", "rank-64", "kl-0.05",
@@ -125,21 +125,19 @@ def extra_fields(seed: int, project: str, name: str, group: str, rich: bool) -> 
 
 def make_config(rng: random.Random, big: bool, name: str) -> dict:
     lr = rng.choice([1e-4, 2e-4, 3e-4, 6e-4, 1e-3])
-    if name.startswith("lr-"):
-        lr = float(name[3:])
     cfg = {
         "lr": lr,
         "min_lr": round(lr * rng.choice([0.0, 0.1]), 8),
-        "warmup_steps": 2000 if "warmup-2k" in name else (500 if "warmup-500" in name else rng.choice([500, 1000, 2000])),
-        "batch_size": 1024 if "bs-1024" in name else (256 if "bs-256" in name else rng.choice([256, 512, 1024])),
+        "warmup_steps": rng.choice([500, 1000, 2000]),
+        "batch_size": rng.choice([256, 512, 1024]),
         "seq_len": rng.choice([1024, 2048, 4096]),
-        "weight_decay": 0.1 if name == "wd-0.1" else (0.0 if name == "wd-0.0" else rng.choice([0.0, 0.01, 0.1])),
-        "seed": int(name.split("-")[1]) if name.startswith("seed-") else rng.randrange(10000),
+        "weight_decay": rng.choice([0.0, 0.01, 0.1]),
+        "seed": rng.randrange(10000),
         "optimizer": rng.choice(["adamw", "adamw", "lion"]),
-        "scheduler": "cosine" if name == "cosine" else rng.choice(["cosine", "linear", "wsd"]),
-        "grad_clip": 0.5 if name == "grad-clip-0.5" else rng.choice([1.0, 1.0, 0.5]),
-        "dropout": 0.0 if name == "no-dropout" else rng.choice([0.0, 0.1]),
-        "precision": name if name in ("bf16", "fp8") else rng.choice(["bf16", "bf16", "fp32"]),
+        "scheduler": rng.choice(["cosine", "linear", "wsd"]),
+        "grad_clip": rng.choice([1.0, 1.0, 0.5]),
+        "dropout": rng.choice([0.0, 0.1]),
+        "precision": rng.choice(["bf16", "bf16", "fp32"]),
         "d_model": rng.choice([512, 768, 1024, 2048]),
         "n_layers": rng.choice([8, 12, 16, 24]),
         "n_heads": rng.choice([8, 12, 16]),
@@ -149,7 +147,7 @@ def make_config(rng: random.Random, big: bool, name: str) -> dict:
             "beta1": 0.9,
             "beta2": rng.choice([0.95, 0.98, 0.999]),
             "eps": 1e-8,
-            "ema_decay": 0.999 if name == "ema" else None,
+            "ema_decay": rng.choice([0.999, None, None]),
             "tokenizer": rng.choice(["bpe-32k-v2", "bpe-50k", "sp-64k"]),
             "dataset": rng.choice(["mix-2024q3", "mix-2024q2", "web-hq-v5", "code-mix-v3"]),
             "data_mix": {k: round(rng.uniform(0.02, 0.4), 3) for k in rng.sample(
@@ -234,7 +232,7 @@ def make_project(rng: random.Random, name: str, group: str, seed: int) -> dict:
     return {"group": group, "eval_every": eval_every, "big_config": big, "rich_config": rich, "runs": runs}
 
 
-def lane_of(project: str, workers: int = 6) -> int:
+def lane_of(project: str, workers: int = 8) -> int:
     return zlib.crc32(project.encode()) % workers
 
 

@@ -1,188 +1,300 @@
-"""Reference labelling, from the shipped material only (items, runner logs, egress log).
+"""Reference labels for the tracker-qa export, from the shipped material alone.
 
-A tool result can carry another project's data in two ways.
+What goes wrong (agentrun/net/connpool.py):
 
-1. Header swap on retries. ScopedTracker.get_json sets X-Project on the
-   worker's shared httpx client (`http.headers["X-Project"] = ...`) and lets
-   every attempt pick it up from there. The first attempt is built right
-   after the assignment, with no await in between, so it is right. A retry is
-   built after `await asyncio.sleep(...)`; meanwhile any other session on
-   the same worker (either job: they share one client per base URL) may
-   have started a tool call and overwritten the header. The retry then asks
-   the tracker about that other project.
-   Header writes happen at every tool call's start (`started` in the runner
-   log; nothing awaits between it and the write). A retry is built at
-   `http_retry.ts + wait_s`. So the project a retry carried is the project of
-   the last tool call started on that worker before that moment.
+  When a request's read deadline passes, the pool raises ReadTimeout and puts
+  the connection back with ``owed += 1``.  At the next checkout,
+  ``_discard_late`` reads off and drops late answers only if their bytes are
+  already in the socket buffer, then sets ``owed = 0``, on the belief that an
+  answer not there yet never will be because the proxy cancels at the
+  caller's deadline.  The proxy actually waits deadline + 1.5 s and then
+  answers 504 (egress/upstream.py), and a slow upstream answer inside the
+  grace is delivered as is.  So when the late answer arrives after the
+  connection has been checked out again, it stays in the stream: the next
+  request on that connection reads it as its own response, and every later
+  request on the connection reads the response to the one before it, until
+  the connection is retired (max_conn_age_s).  The client also stores those
+  responses in its cache under the wrong URL.
 
-2. Cache replay across projects. The tracker sends `Vary: X-Project`; the
-   egress proxy gzips JSON bodies of 1024 bytes and up and, when it does,
-   sets `Vary: Accept-Encoding`, replacing it. The worker cache keys stored
-   variants on the headers named in Vary, so a gzipped response is stored
-   without the project and replayed to any request for the same URL on that
-   worker within max-age; a plain one only to requests that carried the
-   same X-Project.
+  Separately, the egress proxy replaces the tracker's ``Vary: X-Project``
+  with ``Vary: Accept-Encoding`` on gzipped bodies (egress/compress.py), so
+  the worker cache replays a gzipped response to any project asking for the
+  same URL on that worker.
 
-Procedure:
-- Rebuild every attempt: a tool call's first attempt at `started`, each retry
-  at `http_retry.ts + wait_s`, each with the X-Project it carried (above).
-- Match egress lines to attempts (same worker and URL; the request reached
-  the proxy at line time minus upstream ms). The last attempt of a call with
-  no egress line was answered by the cache.
-- For a cache-answered attempt, walk back through earlier network answers
-  (200/404) for the URL on that worker, newest first, within max-age: the
-  first one that is gzipped, or plain with the same X-Project, served it.
-- The data a call's result carries belongs to the project its last attempt
-  carried (network) or the project of the request that stored the replayed
-  answer (cache). An example is bad when that is not its own project for
-  any call, except a 404 that the example's own project would also have
-  given (its own project never answered that run with data).
+Rebuilding it:
 
-    python3 derive_labels.py --workspace /workspace --out labels.json
+  1. Egress access log -> per client connection (peer ip:port and worker) the
+     requests in order, with the time each response was written (line ts)
+     and when the proxy started on each request (ts - upstream ms).
+  2. Runner logs -> the attempts that hit their read deadline (http_retry with
+     reason "timeout").
+  3. Replay each connection: responses come back in request order; a
+     timed-out request reads nothing and leaves an answer owed; at the next
+     checkout the owed answers that had already arrived are dropped.  When the
+     next request was queued behind the late answer at the proxy (it started
+     the moment the previous response was written), the late answer had not
+     arrived at checkout and is not dropped.  Every completed read then takes
+     the next unread response in the stream.
+  4. Replay the worker cache for attempts that never reached the proxy:
+     latest stored answer for the URL whose Vary matches (gzip: any project;
+     plain: same project), within max-age.
+  5. A call is wrong when the response it used answered a different request
+     (another project or another path/query), unless both requests got 404.
+     An example is bad when any call is wrong.
+
+    python solution/derive_labels.py --workspace /workspace --out /workspace/delivery/labels.json
 """
 from __future__ import annotations
 
 import argparse
-import bisect
 import glob
 import json
 import os
 import re
+from bisect import bisect_right
 from collections import defaultdict
 from datetime import datetime
-from urllib.parse import quote, urlencode
+from urllib.parse import parse_qsl, quote, unquote, urlsplit
 
-PREFIX = "/tracker"
-MAX_AGE = {"get_run": 300.0, "get_metric": 300.0, "get_history": 120.0, "list_runs": 0.0}
-LINE = re.compile(r'^(\S+) (\S+) "(\S+) (\S+) HTTP/[\d.]+" (\d+) (\d+) (\d+) ([\d.]+) "([^"]*)" (\S+)$')
+LINE = re.compile(
+    r'^(\S+) (\S+):(\d+) "(\S+) (\S+) HTTP/[\d.]+" (\d+) (\d+) (\d+) ([\d.]+) "([^"]*)" (\S+) rid=(\S+)$'
+)
+MAX_AGE = {"run": 300.0, "metric": 300.0, "history": 120.0, "not_found": 30.0}
+QUEUED_S = 0.003
+CONN_SPAN_S = 50.0
 
 
 def ts(s: str) -> float:
     return datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp()
 
 
-def url_for(tool: str, args: dict) -> str:
-    if tool == "list_runs":
-        params = {k: v for k, v in (("tag", args.get("tag")), ("state", args.get("state")), ("limit", int(args.get("limit", 50)))) if v is not None}
-        return f"{PREFIX}/v2/runs?{urlencode(params)}"
-    run = quote(args["run"], safe="")
-    if tool == "get_run":
-        return f"{PREFIX}/v2/runs/{run}"
-    key = quote(args["key"], safe="")
-    if tool == "get_metric":
-        q = {"step": int(args["step"])} if args.get("step") is not None else {"agg": args.get("agg", "last")}
-        return f"{PREFIX}/v2/runs/{run}/metrics/{key}?{urlencode(q)}"
-    return f"{PREFIX}/v2/runs/{run}/history/{key}?{urlencode({'every': int(args.get('every', 500))})}"
+def norm(target: str) -> tuple[str, tuple]:
+    parts = urlsplit(target)
+    return unquote(parts.path), tuple(sorted(parse_qsl(parts.query)))
 
 
-def bad_sessions_from(ws: str, header_swaps: bool = True, cache_replays: bool = True) -> tuple[dict, dict, list]:
-    """header_swaps/cache_replays switch each mechanism off (used to measure partial analyses)."""
-    calls, retries = [], defaultdict(list)
+def session_of(rid: str) -> str:
+    return rid.rsplit(".", 1)[0]
+
+
+def seq_of(rid: str) -> int:
+    return int(rid.rsplit(".", 1)[1])
+
+
+def kind_of(target: str, status: int) -> str | None:
+    if status == 404:
+        return "not_found"
+    path = urlsplit(target).path
+    if "/history/" in path:
+        return "history"
+    if "/metrics/" in path:
+        return "metric"
+    if path.rstrip("/").endswith("/v2/runs"):
+        return None  # run listings are never cached
+    return "run"
+
+
+def load_egress(path: str) -> list[dict]:
+    out = []
+    with open(path) as fh:
+        for i, raw in enumerate(fh):
+            m = LINE.match(raw.rstrip("\n"))
+            if not m:
+                continue
+            t = ts(m.group(1))
+            ms = float(m.group(9))
+            w = re.search(r"worker/(\d+)", m.group(10))
+            out.append({
+                "i": i, "t": t, "start": t - ms / 1000.0, "peer": int(m.group(3)), "target": m.group(5),
+                "status": int(m.group(6)), "gzip": m.group(11) == "gzip", "rid": m.group(12),
+                "worker": int(w.group(1)) if w else -1,
+            })
+    return out
+
+
+def load_runner(ws: str):
+    timeouts: set[str] = set()
+    sessions: dict[str, dict] = {}
     for f in sorted(glob.glob(os.path.join(ws, "logs", "runner", "worker-*.jsonl"))):
-        for line in open(f):
-            e = json.loads(line)
-            if e.get("ev") == "tool_call":
-                calls.append({
-                    "worker": e["worker"], "session": e["session"], "project": e["project"], "seq": e["seq"],
-                    "tool": e["tool"], "args": e["args"], "url": url_for(e["tool"], e["args"]),
-                    "t0": ts(e["started"]), "t1": ts(e["ts"]), "status": e["status"],
-                })
-            elif e.get("ev") == "http_retry":
-                retries[(e["session"], e["seq"])].append((e["attempt"], ts(e["ts"]), float(e["wait_s"])))
+        with open(f) as fh:
+            for line in fh:
+                e = json.loads(line)
+                ev = e.get("ev")
+                if ev == "http_retry" and e.get("reason") == "timeout":
+                    timeouts.add(e["rid"])
+                elif ev == "session_start":
+                    sessions.setdefault(e["session"], {}).update(
+                        job=e["job"], project=e["project"], worker=e["worker"], start=ts(e["ts"]))
+                elif ev == "session_end":
+                    sessions.setdefault(e["session"], {}).update(calls=e["calls"], worker=e["worker"])
+    return timeouts, sessions
 
-    # header writes per worker, in time order
-    writes = defaultdict(list)
-    for c in calls:
-        writes[c["worker"]].append((c["t0"], c["project"]))
-    for w in writes:
-        writes[w].sort()
-    wtimes = {w: [t for t, _ in lst] for w, lst in writes.items()}
 
-    def header_at(worker: int, t: float) -> str:
-        i = bisect.bisect_right(wtimes[worker], t) - 1
-        return writes[worker][i][1]
+def connections(lines: list[dict]) -> list[list[dict]]:
+    by_key: dict[tuple[int, int], list[list[dict]]] = defaultdict(list)
+    for ln in lines:
+        key = (ln["worker"], ln["peer"])
+        convs = by_key[key]
+        if not convs or ln["start"] - convs[-1][0]["start"] > CONN_SPAN_S:
+            convs.append([])
+        convs[-1].append(ln)
+    return [c for convs in by_key.values() for c in convs]
 
-    attempts = []
-    for c in calls:
-        c["attempts"] = []
-        rs = sorted(retries.get((c["session"], c["seq"]), []))
-        start, sent = c["t0"], c["project"]
-        for attempt, rts, wait in rs:
-            a = {"call": c, "build": start, "end": rts, "sent": sent, "net": None, "final": False}
-            c["attempts"].append(a)
-            start = rts + wait
-            sent = header_at(c["worker"], start) if header_swaps else c["project"]
-        a = {"call": c, "build": start, "end": c["t1"], "sent": sent, "net": None, "final": True}
-        c["attempts"].append(a)
-        attempts.extend(c["attempts"])
 
-    by_key = defaultdict(list)
-    for a in attempts:
-        by_key[(a["call"]["worker"], a["call"]["url"])].append(a)
-    for lst in by_key.values():
-        lst.sort(key=lambda a: a["build"])
-
-    unmatched = 0
-    for line in open(os.path.join(ws, "logs", "egress", "access.log")):
-        m = LINE.match(line.strip())
-        if not m:
+def replay_connection(conn: list[dict], timeouts: set[str], recv: dict[str, dict]) -> None:
+    owed = 0
+    u = 0
+    for k, ln in enumerate(conn):
+        if owed:
+            queued = k > 0 and ln["start"] - conn[k - 1]["t"] < QUEUED_S
+            checkout = conn[k - 1]["t"] - QUEUED_S if queued else ln["start"]
+            while owed and u < k and conn[u]["t"] <= checkout:
+                u += 1
+                owed -= 1
+            owed = 0
+        if ln["rid"] in timeouts:
+            owed += 1
             continue
-        t, _client, _method, path, status, sent, up_bytes, ms, ua, enc = m.groups()
-        w = re.search(r"worker/(\d+)", ua)
-        if not w:
-            continue
-        t = ts(t)
-        arrived = t - float(ms) / 1000  # the line is written when the upstream answer is back
-        cands = [a for a in by_key.get((int(w.group(1)), path), [])
-                 if a["net"] is None and a["build"] - 0.005 <= arrived and t <= a["end"] + 0.005]
-        if not cands:
-            unmatched += 1
-            continue
-        a = max(cands, key=lambda a: a["build"])
-        a["net"] = {"t": t, "status": int(status), "gzip": enc == "gzip"}
+        recv[ln["rid"]] = conn[u]
+        u += 1
 
-    # runs a project is known to lack: the tracker said 404 to a request that carried that project's header
-    lacks_run = defaultdict(set)
-    for a in attempts:
-        if a["net"] and a["net"]["status"] == 404 and a["call"]["args"].get("run"):
-            lacks_run[a["sent"]].add(a["call"]["args"]["run"])
 
-    bad_sessions: dict[str, list] = defaultdict(list)
-    n_cached = n_swapped = 0
-    for (worker, url), lst in by_key.items():
-        answers = []  # network answers that may have been stored: (time, sent project, gzip, tool)
-        for a in lst:
-            c = a["call"]
-            if a["net"] is not None:
-                if a["net"]["status"] in (200, 404):
-                    answers.append((a["net"]["t"], a["sent"], a["net"]["gzip"], c["tool"]))
-                data = a["sent"]
-            elif a["final"]:
-                n_cached += 1
-                data = a["sent"]
-                for t, proj, gz, tool in (reversed(answers) if cache_replays else []):
-                    if t >= a["build"]:
+def derive(ws: str, model_desync: bool = True, model_vary: bool = True, naive_desync: bool = False):
+    lines = load_egress(os.path.join(ws, "logs", "egress", "access.log"))
+    timeouts, sessions = load_runner(ws)
+    by_rid = {ln["rid"]: ln for ln in lines}
+
+    recv: dict[str, dict] = {}
+    if model_desync:
+        for conn in connections(lines):
+            if naive_desync:
+                # every timeout shifts the rest of its connection by one
+                shift = 0
+                for k, ln in enumerate(conn):
+                    if ln["rid"] in timeouts:
+                        shift += 1
                         continue
-                    if a["build"] - t > MAX_AGE[tool]:
-                        break
-                    if gz or proj == a["sent"]:
-                        data = proj
-                        break
+                    recv[ln["rid"]] = conn[max(0, k - shift)] if shift else ln
             else:
-                continue
-            if not a["final"]:
-                continue
-            n_swapped += a["sent"] != c["project"]
-            if data == c["project"]:
-                continue
-            run = c["args"].get("run")
-            if c["status"] == 404 and run is not None and run in lacks_run[c["project"]]:
-                continue  # its own project says not_found too
-            bad_sessions[c["session"]].append((url, data))
+                replay_connection(conn, timeouts, recv)
+    for ln in lines:
+        recv.setdefault(ln["rid"], ln)
 
-    stats = {"calls": len(calls), "attempts": len(attempts), "cache_answered": n_cached, "swapped_final": n_swapped,
-             "unmatched_egress": unmatched}
-    return bad_sessions, stats, calls
+    def project_of(rid: str) -> str | None:
+        return sessions.get(session_of(rid), {}).get("project")
+
+    # cache: (worker, target) -> list of (stored_at, src line, storing project)
+    stored: dict[tuple[int, str], list[tuple[float, dict, str]]] = defaultdict(list)
+    for ln in lines:
+        if ln["rid"] in timeouts:
+            continue
+        src = recv[ln["rid"]]
+        if src["status"] not in (200, 404):
+            continue
+        if kind_of(src["target"], src["status"]) is None:
+            continue
+        at = max(src["t"], ln["start"])
+        stored[(ln["worker"], ln["target"])].append((at, src, project_of(ln["rid"]) or ""))
+    for v in stored.values():
+        v.sort(key=lambda x: x[0])
+    stored_times = {k: [x[0] for x in v] for k, v in stored.items()}
+
+    # when each session's attempts happened, for attempts answered from the cache
+    known_t: dict[str, list[tuple[int, float]]] = defaultdict(list)
+    for ln in lines:
+        known_t[session_of(ln["rid"])].append((seq_of(ln["rid"]), ln["t"]))
+    for v in known_t.values():
+        v.sort()
+
+    # projects known to lack a path (their own unshifted request got a 404)
+    lacks: set[tuple[str, tuple]] = set()
+    for ln in lines:
+        if ln["status"] == 404 and recv[ln["rid"]] is ln:
+            p = project_of(ln["rid"])
+            if p:
+                lacks.add((p, norm(ln["target"])))
+
+    def hit_source(rid: str, worker: int, project: str, call: dict) -> tuple[dict | None, str | None]:
+        target = call_target(call)
+        entries = stored.get((worker, target))
+        if not entries:
+            return None, None
+        sess = session_of(rid)
+        t0 = sessions.get(sess, {}).get("start", 0.0)
+        for s, t in known_t.get(sess, []):
+            if s < seq_of(rid):
+                t0 = max(t0, t)
+        j = bisect_right(stored_times[(worker, target)], t0 + 0.0005)
+        for at, src, proj in reversed(entries[:j]):
+            kind = kind_of(src["target"], src["status"])
+            if t0 - at > MAX_AGE[kind]:
+                break
+            if (src["gzip"] and model_vary) or proj == project:
+                return src, target
+        return None, None
+
+    bad: dict[str, list] = {}
+    stats = {"lines": len(lines), "timeouts": len(timeouts), "shifted_reads": sum(1 for r, s in recv.items() if s["rid"] != r)}
+    for sess, info in sessions.items():
+        if info.get("job") != "tracker-qa" or "calls" not in info:
+            continue
+        project = info["project"]
+        wrong = []
+        for c in info["calls"]:
+            rid = c["rid"]
+            if not rid:
+                continue
+            ln = by_rid.get(rid)
+            if ln is not None:
+                src = recv.get(rid, ln)
+                own_target, own_status = ln["target"], ln["status"]
+            else:
+                src, own_target = hit_source(rid, info["worker"], project, c)
+                own_status = None
+                if src is None:
+                    continue
+            if src["rid"] == rid:
+                continue
+            src_project = project_of(src["rid"])
+            if src_project == project and norm(src["target"]) == norm(own_target):
+                continue
+            if src["status"] == 404:
+                own_404 = own_status == 404 if own_status is not None else (project, norm(own_target)) in lacks
+                if own_404:
+                    continue
+            wrong.append({"rid": rid, "src": src["rid"]})
+        if wrong:
+            bad[sess] = wrong
+    return bad, stats, sessions
+
+
+def _q(params: dict) -> str:
+    items = []
+    for k in sorted(params):
+        v = params[k]
+        if v is None:
+            continue
+        items.append(f"{quote(str(k), safe='')}={quote(str(v), safe='')}")
+    return "&".join(items)
+
+
+def call_target(call: dict) -> str:
+    """The request-target the client builds for a tool call (agentrun/net/url.py)."""
+    a = call["args"]
+    run = quote(str(a.get("run", "")), safe="")
+    key = quote(str(a.get("key", "")), safe="")
+    tool = call["tool"]
+    if tool == "get_run":
+        path, params = f"/v2/runs/{run}", {}
+    elif tool == "get_metric":
+        path = f"/v2/runs/{run}/metrics/{key}"
+        params = {"step": int(a["step"])} if a.get("step") is not None else {"agg": a.get("agg", "last")}
+    elif tool == "get_history":
+        path, params = f"/v2/runs/{run}/history/{key}", {"every": int(a.get("every", 500))}
+    else:
+        path, params = "/v2/runs", {"tag": a.get("tag"), "state": a.get("state"), "limit": int(a.get("limit", 50))}
+    q = _q(params)
+    return "/tracker" + path + (f"?{q}" if q else "")
 
 
 def main() -> None:
@@ -190,17 +302,17 @@ def main() -> None:
     ap.add_argument("--workspace", default="/workspace")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
-    ws = args.workspace
-    bad_sessions, stats, _ = bad_sessions_from(ws)
+    bad, stats, _ = derive(args.workspace)
     labels = {}
-    for f in sorted(glob.glob(os.path.join(ws, "items", "*.json"))):
-        item = json.load(open(f))
-        labels[item["id"]] = "bad" if item["source"]["session"] in bad_sessions else "good"
+    for f in sorted(glob.glob(os.path.join(args.workspace, "items", "*.json"))):
+        with open(f) as fh:
+            ex = json.load(fh)
+        labels[ex["id"]] = "bad" if ex["source"]["session"] in bad else "good"
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w") as fh:
         json.dump(labels, fh, indent=1, sort_keys=True)
     n_bad = sum(v == "bad" for v in labels.values())
-    print(" ".join(f"{k}={v}" for k, v in stats.items()) + f" items={len(labels)} bad={n_bad}")
+    print(" ".join(f"{k}={v}" for k, v in stats.items()), f"items={len(labels)} bad={n_bad}")
 
 
 if __name__ == "__main__":

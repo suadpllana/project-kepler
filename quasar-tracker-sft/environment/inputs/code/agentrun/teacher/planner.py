@@ -12,6 +12,8 @@ from dataclasses import dataclass, field
 from typing import Any, Awaitable, Callable
 
 from . import phrasing
+from .numeric import best_agg, history_every
+from .templates import TEMPLATES
 
 CallFn = Callable[[str, dict[str, Any]], Awaitable[tuple[Any, int]]]
 
@@ -76,6 +78,8 @@ class Planner:
     # -- plans ---------------------------------------------------------------
 
     async def run(self) -> Transcript:
+        if self.spec["template"] not in TEMPLATES:
+            raise ValueError(f"no plan for template {self.spec['template']!r}")
         plan = getattr(self, f"plan_{self.spec['template']}")
         await plan()
         return self.t
@@ -118,7 +122,7 @@ class Planner:
         if status != 200:
             self.answer(phrasing.missing_run(self.rng, run))
             return
-        every = _every_for(info.get("total_steps") or 0)
+        every = history_every(info.get("total_steps") or 0)
         hist, hs = await self.tool("get_history", {"run": run, "key": key, "every": every}, phrasing.history_line(self.rng, key))
         if hs != 200 or not hist.get("points"):
             self.answer(phrasing.no_values(self.rng, key))
@@ -141,7 +145,7 @@ class Planner:
             self.answer(phrasing.no_values(self.rng, key))
             return
         info = await self.maybe_verify(run, info)
-        self.answer(phrasing.metric_at_step(self.rng, run, key, res))
+        self.answer(phrasing.metric_at_step(self.rng, run, key, {"step": step, **res}))
 
     async def plan_compare_two(self) -> None:
         a, b, key = self.slots["a"], self.slots["b"], self.slots["key"]
@@ -149,7 +153,7 @@ class Planner:
         if sa != 200 or sb != 200:
             self.answer(phrasing.missing_run(self.rng, a if sa != 200 else b))
             return
-        agg = "max" if key.endswith("acc") else "min"
+        agg = best_agg(key)
         (ma, xa), (mb, xb) = await self.tools(
             [("get_metric", {"run": a, "key": key, "agg": agg}), ("get_metric", {"run": b, "key": key, "agg": agg})],
             phrasing.best_pair_line(self.rng, key),
@@ -186,34 +190,3 @@ class Planner:
         ia = await self.maybe_verify(a, ia)
         self.answer(phrasing.config_diff(self.rng, a, b, ia, ib))
 
-
-def _every_for(total_steps: int) -> int:
-    if total_steps <= 10000:
-        return 250
-    if total_steps <= 30000:
-        return 500
-    return 1000
-
-
-class RegressionChecker:
-    """Plan used by the nightly eval bot: pull the curves it compares against the release gate."""
-
-    version = "regress-v1"
-
-    def __init__(self, spec: dict[str, Any], call: CallFn) -> None:
-        self.spec = spec
-        self._call = call
-        self.t = Transcript()
-
-    async def run(self) -> Transcript:
-        run = self.spec["slots"]["run"]
-        info, status = await self._call("get_run", {"run": run})
-        if status != 200:
-            return self.t
-        for key in self.spec["slots"].get("keys", ["val_loss"]):
-            await self._call("get_history", {"run": run, "key": key, "every": 500})
-        await self._call("get_metric", {"run": run, "key": "val_loss", "agg": "min"})
-        return self.t
-
-
-PLANS = {"tracker_qa": Planner, "regression": RegressionChecker}

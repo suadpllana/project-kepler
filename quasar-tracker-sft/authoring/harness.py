@@ -1,12 +1,15 @@
 """Run the collection for real: tracker stand-in, egress proxy, worker pool.
 
 The shipped code under environment/inputs/code is what runs. The only
-addition is a recorder patched onto the client cache in this process (the
-workers are forked from it) that writes, for every GET attempt the cache
-sees, the X-Project header it actually carried, the status it got, whether
-it was served from a stored response and which project's request stored it. That private log is how the key is built; it is never shipped.
+addition is a recorder patched onto the connection pool and the client
+cache in this process (the workers are forked from it). The stand-in tracker
+echoes X-Request-Id on every response, so for every attempt the recorder
+writes the request id that was sent next to the request id of the response
+the client actually read (or, for a cache hit, of the response that had been
+stored). That private log (<run>/private/attempts-*.jsonl) is how the key is
+built; it is never shipped.
 
-    python authoring/harness.py --run-root /tmp/collect --maint-start 780
+    python authoring/harness.py --run-root /tmp/collect --maint-start 1500 --compact-start 90 ...
 """
 from __future__ import annotations
 
@@ -24,8 +27,17 @@ CODE = HERE.parent / "environment" / "inputs" / "code"
 
 
 def install_recorder(run_root: Path) -> None:
+    """Record, for every attempt, which request's response the client actually used.
+
+    The tracker echoes X-Request-Id on every response.  For a response read
+    off a pooled connection we note the id it carries next to the id that was
+    sent; when the cache stores a response we remember that id on the stored
+    variant, and a cache hit reports it.  Nothing in the shipped code changes
+    behaviour: the wrappers only observe.
+    """
     sys.path.insert(0, str(CODE))
-    from agentrun.tracker_client import transport as T
+    from agentrun.net import connpool as CP
+    from agentrun.tracker_client import cache as C
 
     files: dict[int, object] = {}
 
@@ -34,51 +46,49 @@ def install_recorder(run_root: Path) -> None:
         fh = files.get(pid)
         if fh is None:
             (run_root / "private").mkdir(parents=True, exist_ok=True)
-            fh = open(run_root / "private" / f"cache-{pid}.jsonl", "a", buffering=1)
+            fh = open(run_root / "private" / f"attempts-{pid}.jsonl", "a", buffering=1)
             files[pid] = fh
         return fh
 
-    orig_lookup = T.CachingTransport._lookup
-    orig_store = T.CachingTransport._store
-    orig_handle = T.CachingTransport.handle_async_request
+    def write(**rec):
+        out().write(json.dumps(rec, separators=(",", ":")) + "\n")
 
-    def _lookup(self, request):
+    orig_request = CP.ConnectionPool.request
+    orig_store = C.ResponseCache.store
+    orig_lookup = C.ResponseCache.lookup
+
+    async def request(self, req):
+        t = time.time()
+        rid = req.header("X-Request-Id")
+        try:
+            resp = await orig_request(self, req)
+        except Exception as exc:
+            write(t=t, end=time.time(), kind="net", rid=rid, project=req.header("X-Project"), target=req.target,
+                  error=type(exc).__name__)
+            raise
+        src = resp.headers.get("X-Request-Id")
+        resp.extensions["_src"] = src
+        write(t=t, end=time.time(), kind="net", rid=rid, project=req.header("X-Project"), target=req.target,
+              src=src, status=resp.status, conn=resp.extensions.get("conn"), enc=resp.headers.get("Content-Encoding"))
+        return resp
+
+    def store(self, request, response):
+        ok = orig_store(self, request, response)
+        if ok:
+            entry = self._entries[self.primary_key(request)]
+            entry.variants[0]._src = response.extensions.get("_src")
+        return ok
+
+    def lookup(self, request):
         variant = orig_lookup(self, request)
-        request.extensions["_rec"] = {
-            "hit": variant is not None,
-            "origin": getattr(variant, "_origin", None) if variant is not None else None,
-            "vary": list(variant.vary) if variant is not None else None,
-        }
+        if variant is not None:
+            write(t=time.time(), kind="hit", rid=request.header("X-Request-Id"), project=request.header("X-Project"),
+                  target=request.target, src=getattr(variant, "_src", None), status=variant.status)
         return variant
 
-    def _store(self, request, response, body):
-        before = self.stats.stores
-        orig_store(self, request, response, body)
-        if self.stats.stores > before:
-            v = self._entries[self._primary_key(request)].variants[0]
-            v._origin = (request.headers.get("x-project"), request.headers.get("x-request-id"))
-
-    async def handle(self, request):
-        t = time.time()
-        response = await orig_handle(self, request)
-        rec = request.extensions.get("_rec", {})
-        origin = rec.get("origin")
-        out().write(json.dumps({
-            "t": t,
-            "rid": request.headers.get("x-request-id"),
-            "sent_project": request.headers.get("x-project"),
-            "url": str(request.url),
-            "status": response.status_code,
-            "hit": rec.get("hit", False),
-            "origin_project": origin[0] if origin else None,
-            "origin_rid": origin[1] if origin else None,
-            "vary": rec.get("vary"),
-        }) + "\n")
-        return response
-
-    T.CachingTransport._lookup = _lookup
-    T.CachingTransport._store = _store
-    T.CachingTransport.handle_async_request = handle
+    CP.ConnectionPool.request = request
+    C.ResponseCache.store = store
+    C.ResponseCache.lookup = lookup
 
 
 def main() -> None:
@@ -92,21 +102,31 @@ def main() -> None:
     ap.add_argument("--qa-rate", type=float, default=None)
     ap.add_argument("--evalbot-rate", type=float, default=None)
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--shed-rate", type=float, default=0.22)
+    ap.add_argument("--workers", type=int, default=0)
+    ap.add_argument("--shed-rate", type=float, default=0.06)
+    ap.add_argument("--tail-p", type=float, default=0.012)
+    ap.add_argument("--compact-start", type=float, default=1e9)
+    ap.add_argument("--compact-len", type=float, default=0.0)
+    ap.add_argument("--compact-mult", type=float, default=5.0)
+    ap.add_argument("--compact-every", type=float, default=1e9)
+    ap.add_argument("--evalbot-ref", type=float, default=0.5)
     args = ap.parse_args()
 
     run_root = Path(args.run_root).resolve()
     (run_root / "private").mkdir(parents=True, exist_ok=True)
-    env = dict(os.environ, RUN_ROOT=str(run_root), TRACKER_TOKEN="trk_collect_box")
+    env = dict(os.environ, RUN_ROOT=str(run_root), TRACKER_TOKEN="trk_collect_box", TRACKER_UPSTREAM_TOKEN="trk_upstream_svc")
     py = sys.executable
 
     subprocess.run([py, str(HERE / "make_questions.py"), "--world", args.world, "--out-dir", str(run_root / "questions"),
-                    "--qa-per-project", str(args.qa_per_project), "--evalbot", str(args.evalbot)], check=True)
+                    "--qa-per-project", str(args.qa_per_project), "--evalbot", str(args.evalbot),
+                    "--evalbot-ref", str(args.evalbot_ref)], check=True)
 
     stub = subprocess.Popen([py, str(HERE / "tracker_stub.py"), "--world", args.world, "--port", "9300",
                              "--maint-start", str(args.maint_start), "--maint-len", str(args.maint_len),
                              "--private-log", str(run_root / "private" / "tracker.jsonl"),
-                             "--shed-rate", str(args.shed_rate)], env=env)
+                             "--shed-rate", str(args.shed_rate), "--tail-p", str(args.tail_p),
+                             "--compact-start", str(args.compact_start), "--compact-len", str(args.compact_len),
+                             "--compact-mult", str(args.compact_mult), "--compact-every", str(args.compact_every)], env=env)
     proxy = subprocess.Popen([py, "-m", "egress.proxy", "--config", "egress/proxy.yaml"], cwd=str(CODE), env=env)
     time.sleep(2.0)
     try:
@@ -121,6 +141,8 @@ def main() -> None:
             jobs[0].dispatch_per_min = args.qa_rate
         if args.evalbot_rate:
             jobs[1].dispatch_per_min = args.evalbot_rate
+        if args.workers:
+            pool.workers = args.workers
         t0 = time.time()
         run_pool(pool, jobs, seed=args.seed)
         print(f"collection took {time.time() - t0:.0f}s")

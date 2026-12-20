@@ -7,8 +7,8 @@ Put the labels in `/workspace/delivery/labels.json` as `{"<id>": "bad" or "good"
 What's there:
 
 - `/workspace/items/<id>.json`: the examples, one file each, as the exporter wrote them. `source.session` is the collection session id used in the logs.
-- `/workspace/code/`: the collection repo at the revision that ran: `agentrun/` (pool, sessions, teacher, tools, tracker client), `egress/` (the proxy every worker goes out through), `configs/` as used, and `docs/tracker_api.md`.
-- `/workspace/logs/runner/worker-<n>.jsonl`: event logs from the six worker processes. The evalbot-regression job ran on the same pool at the same time; its sessions are in these logs, but none of them were exported.
+- `/workspace/code/`: the collection repo at the revision that ran: `agentrun/` (pool, sessions, teacher, tools, tracker client and its HTTP layer), `egress/` (the proxy every worker goes out through), `configs/` as used, `docs/` and `tests/`.
+- `/workspace/logs/runner/worker-<n>.jsonl`: event logs from the eight worker processes (debug level). The evalbot-regression job ran on the same pool at the same time; its sessions are in these logs, but none of them were exported.
 - `/workspace/logs/egress/access.log`: the proxy's access log for the whole collection.
 - `/workspace/notes/`: my notes from the day of the run.
 

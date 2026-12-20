@@ -35,6 +35,10 @@ def _gauss(*parts) -> float:
 
 
 class World:
+    compact_start = 1e9
+    compact_len = 0.0
+    compact_every = 1e9
+
     def __init__(self, path: str, maint_start: float, maint_len: float) -> None:
         with open(path) as fh:
             self.w = json.load(fh)
@@ -45,6 +49,10 @@ class World:
 
     def elapsed(self) -> float:
         return time.monotonic() - self.t0
+
+    def in_compaction(self) -> bool:
+        t = self.elapsed() - self.compact_start
+        return t >= 0 and (t % self.compact_every) < self.compact_len
 
     def in_maintenance(self) -> bool:
         return self.maint_start <= self.elapsed() < self.maint_end
@@ -94,26 +102,34 @@ POLICY = {"run": 300, "metric": 300, "history": 120, "not_found": 30}
 
 
 class Stub:
-    def __init__(self, world: World, private_log: str, seed: int, shed_rate: float = 0.0) -> None:
+    def __init__(self, world: World, private_log: str, seed: int, shed_rate: float = 0.0,
+                 tail_p: float = 0.012, compact_mult: float = 5.0) -> None:
         self.world = world
         self.shed_rate = shed_rate
+        self.tail_p = tail_p
+        self.compact_mult = compact_mult
         self.rng = random.Random(seed)
         self.log = open(private_log, "a", buffering=1)
 
-    async def _latency(self, base_ms: float, extra_ms: float = 0.0) -> float:
+    async def _latency(self, base_ms: float, extra_ms: float = 0.0, heavy: bool = False) -> float:
         ms = (base_ms + extra_ms) * math.exp(self.rng.gauss(0, 0.45))
-        if self.rng.random() < 0.012:
+        if self.rng.random() < self.tail_p:
             ms *= self.rng.uniform(4, 12)
+        if heavy and self.world.in_compaction():
+            # background compaction: reads that touch series storage slow down
+            ms *= self.compact_mult * math.exp(self.rng.gauss(0, 0.5))
         await asyncio.sleep(ms / 1000)
         return ms
 
     def _respond(self, request: web.Request, status: int, body: dict, cache: str, kind: str, project: str) -> web.Response:
         text = json.dumps(body)
-        headers = {"Cache-Control": cache, "Vary": "X-Project"}
+        rid = request.headers.get("X-Request-Id", "")
+        headers = {"Cache-Control": cache, "Vary": "X-Project", "X-Request-Id": rid}
         self.log.write(json.dumps({
-            "ts": _ts(), "t": round(self.world.elapsed(), 3), "rid": request.headers.get("X-Request-Id"),
+            "ts": _ts(), "t": round(self.world.elapsed(), 3), "rid": rid,
             "project": project, "path": request.path_qs, "status": status, "kind": kind, "bytes": len(text),
             "cache": cache, "version": self.world.version(project) if project else None,
+            "h": hashlib.sha1(text.encode()).hexdigest()[:16],
         }) + "\n")
         return web.Response(status=status, text=text, content_type="application/json", headers=headers)
 
@@ -193,7 +209,7 @@ class Stub:
             cand = [s for s in steps if s <= want]
             step = cand[-1] if cand else steps[0]
             body = {"key": key, "step": step, "value": self.world.value(project, name, r, key, step, ver)}
-            await self._latency(25)
+            await self._latency(25, heavy=True)
         else:
             agg = request.query.get("agg", "last")
             vals = [(self.world.value(project, name, r, key, s, ver), s) for s in steps]
@@ -204,7 +220,7 @@ class Stub:
             else:
                 v, s = vals[-1]
             body = {"key": key, "agg": agg, "step": s, "value": v}
-            await self._latency(28, len(steps) * 0.01)
+            await self._latency(28, len(steps) * 0.01, heavy=True)
         return self._respond(request, 200, body, self._cache(r, "metric"), "metric", project)
 
     async def get_history(self, request, project, name, r, key):
@@ -214,7 +230,7 @@ class Stub:
         ver = self.world.version(project)
         steps = [s for s in self.world.logged_steps(project, r, key) if s % every == 0]
         points = [[s, self.world.value(project, name, r, key, s, ver)] for s in steps]
-        await self._latency(40, len(points) * 0.35)
+        await self._latency(40, len(points) * 0.35, heavy=True)
         return self._respond(request, 200, {"key": key, "every": every, "points": points}, self._cache(r, "history"), "history", project)
 
 
@@ -227,8 +243,15 @@ def main() -> None:
     ap.add_argument("--private-log", required=True)
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--shed-rate", type=float, default=0.0, help="fraction of requests answered 429 (load shedding)")
+    ap.add_argument("--tail-p", type=float, default=0.012)
+    ap.add_argument("--compact-start", type=float, default=1e9)
+    ap.add_argument("--compact-len", type=float, default=0.0)
+    ap.add_argument("--compact-mult", type=float, default=5.0)
+    ap.add_argument("--compact-every", type=float, default=1e9)
     args = ap.parse_args()
-    stub = Stub(World(args.world, args.maint_start, args.maint_len), args.private_log, args.seed, args.shed_rate)
+    world = World(args.world, args.maint_start, args.maint_len)
+    world.compact_start, world.compact_len, world.compact_every = args.compact_start, args.compact_len, args.compact_every
+    stub = Stub(world, args.private_log, args.seed, args.shed_rate, args.tail_p, args.compact_mult)
     app = web.Application()
     app.router.add_route("GET", "/{tail:.*}", stub.handle)
     web.run_app(app, host="127.0.0.1", port=args.port, access_log=None, print=None)

@@ -156,6 +156,7 @@ def main() -> None:
     ap.add_argument("--qa-per-project", type=int, default=32)
     ap.add_argument("--qa-block", type=int, default=4)
     ap.add_argument("--evalbot", type=int, default=2400)
+    ap.add_argument("--evalbot-ref", type=float, default=0.5, help="share of regression checks that also pull the reference run")
     ap.add_argument("--follow", type=float, default=0.45)
     ap.add_argument("--missing", type=float, default=0.10, help="share of questions naming a run the project does not have")
     args = ap.parse_args()
@@ -202,10 +203,14 @@ def main() -> None:
         runs = world["projects"][p]["runs"]
         names_ = list(runs)
         mirrored = {n for ns in world["projects"][p].get("mirrors", {}).values() for n in ns}
-        w = [0.6 if n in mirrored else 1.5 if n in ("baseline", "baseline-v2") else 1.2 if n.startswith("seed-") else 1.0 for n in names_]
+        w = [0.6 if n in mirrored else 1.5 if n in ("baseline", "baseline-v2") else 1.2 if n.startswith("repro-") else 1.0 for n in names_]
         run = rng.choices(names_, w)[0]
         keys = ["val_loss"] if rng.random() < 0.6 else ["val_loss", "train_loss"]
-        bot.append({"qid": f"eb-{i + 1:05d}", "project": p, "template": "regression", "slots": {"run": run, "keys": keys}, "question": ""})
+        slots = {"run": run, "keys": keys}
+        ref = "baseline" if "baseline" in runs else ("baseline-v2" if "baseline-v2" in runs else None)
+        if ref and ref != run and rng.random() < args.evalbot_ref:
+            slots["reference"] = ref
+        bot.append({"qid": f"eb-{i + 1:05d}", "project": p, "template": "regression", "slots": slots, "question": ""})
     with open(out / "evalbot_regression.jsonl", "w") as fh:
         for q in bot:
             fh.write(json.dumps(q) + "\n")
