@@ -1,0 +1,161 @@
+{
+ "id": "a224d458248c",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00386",
+  "project": "moe-routing",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `moe-routing`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did val_acc look over training for `repro-0`?"
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `repro-0` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "repro-0"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"running\", \"step\": 41000, \"total_steps\": 60000, \"tags\": [\"lr-sweep\", \"seeds\", \"wd-sweep\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 1e-05, \"warmup_steps\": 500, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.01, \"seed\": 2392, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 768, \"n_layers\": 16, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"wiki\": 0.389, \"dialog\": 0.172, \"math\": 0.365, \"papers\": 0.304, \"web\": 0.096, \"code\": 0.348, \"legal\": 0.368, \"books\": 0.094, \"news\": 0.269}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 1, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"cef0b9b\", \"launcher\": \"slurm\", \"nodes\": 1, \"eval_tasks\": [\"piqa\", \"ifeval\"]}, \"updated_at\": \"2026-12-20T12:55:56Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "repro-0",
+      "key": "val_acc",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 1000, \"points\": [[0, 0.24466], [1000, 0.4345], [2000, 0.47176], [3000, 0.52205], [4000, 0.52041], [5000, 0.54328], [6000, 0.53988], [7000, 0.55869], [8000, 0.55657], [9000, 0.57622], [10000, 0.55668], [11000, 0.5827], [12000, 0.59083], [13000, 0.5843], [14000, 0.59646], [15000, 0.59793], [16000, 0.5845], [17000, 0.58838], [18000, 0.5963], [19000, 0.60588], [20000, 0.6041], [21000, 0.62423], [22000, 0.61432], [23000, 0.60713], [24000, 0.6005], [25000, 0.62109], [26000, 0.62144], [27000, 0.60598], [28000, 0.62714], [29000, 0.62715], [30000, 0.62], [31000, 0.60608], [32000, 0.63477], [33000, 0.62773], [34000, 0.61281], [35000, 0.6185], [36000, 0.6135], [37000, 0.63267], [38000, 0.65122], [39000, 0.62839], [40000, 0.619], [41000, 0.62622]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_acc for `repro-0` starts at 0.2447 (step 0) and reaches its maximum of 0.6512 at step 38,000; the last logged value is 0.6262 at step 41,000. Most of the change happens by step 21,000. The run is still going, so the end of the curve isn't final."
+  }
+ ]
+}

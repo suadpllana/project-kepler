@@ -1,0 +1,153 @@
+{
+ "id": "cad8a2cbbd31",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01271",
+  "project": "optim-lion",
+  "template": "config_diff",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `optim-lion`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Diff the configs of `optim-len-4k` and `sweep-e` for me."
+  },
+  {
+   "role": "assistant",
+   "content": "Let me look at both runs, `optim-len-4k` and `sweep-e`.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "optim-len-4k"
+     }
+    },
+    {
+     "id": "call_2",
+     "name": "get_run",
+     "arguments": {
+      "run": "sweep-e"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"crashed\", \"step\": 24050, \"total_steps\": 40000, \"tags\": [\"candidate\", \"debug\", \"long\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 0.0, \"warmup_steps\": 2000, \"batch_size\": 256, \"seq_len\": 4096, \"weight_decay\": 0.01, \"seed\": 2853, \"optimizer\": \"lion\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 24, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"math\": 0.139, \"forums\": 0.395, \"books\": 0.186, \"dialog\": 0.185, \"legal\": 0.31, \"web\": 0.188, \"code\": 0.194}, \"eval_every\": 500, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 2, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"aacf9da\", \"launcher\": \"slurm\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/b07df878e0/\", \"eval_tasks\": [\"lambada\", \"humaneval\", \"race\", \"triviaqa\", \"winogrande\"]}, \"updated_at\": \"2024-07-15T01:19:23Z\"}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"ablation\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 0.0, \"warmup_steps\": 2000, \"batch_size\": 512, \"seq_len\": 4096, \"weight_decay\": 0.1, \"seed\": 4383, \"optimizer\": \"lion\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 1024, \"n_layers\": 24, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"sp-64k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"web\": 0.318, \"dialog\": 0.117, \"code\": 0.28, \"news\": 0.226, \"books\": 0.023, \"math\": 0.256, \"legal\": 0.102, \"wiki\": 0.098}, \"eval_every\": 500, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 8, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"9459397\", \"launcher\": \"slurm\", \"nodes\": 4, \"eval_tasks\": [\"lambada\", \"drop\", \"piqa\"]}, \"updated_at\": \"2024-07-26T07:10:02Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Going from `optim-len-4k` to `sweep-e`, 20 config values change: `activation_checkpointing`: True -> False; `batch_size`: 256 -> 512; `beta2`: 0.999 -> 0.98; `d_model`: 2048 -> 1024; `data_mix`: {'math': 0.139, 'forums': 0.395, 'books': 0.186, 'dialog': 0.185, 'legal': 0.31, 'web': 0.188, 'code': 0.194} -> {'web': 0.318, 'dialog': 0.117, 'code': 0.28, 'news': 0.226, 'books': 0.023, 'math': 0.256, 'legal': 0.102, 'wiki': 0.098}; `dropout`: 0.1 -> 0.0; `ema_decay`: None -> 0.999; `eval_tasks`: ['lambada', 'humaneval', 'race', 'triviaqa', 'winogrande'] -> ['lambada', 'drop', 'piqa'] (and 12 more)."
+  }
+ ]
+}

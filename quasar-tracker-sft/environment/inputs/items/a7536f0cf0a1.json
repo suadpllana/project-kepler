@@ -1,0 +1,161 @@
+{
+ "id": "a7536f0cf0a1",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00918",
+  "project": "moe-routing",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `moe-routing`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did val_acc look over training for `ablate-2`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `ablate-2` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "ablate-2"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"wd-sweep\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 0.0, \"warmup_steps\": 2000, \"batch_size\": 512, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 8987, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 0.5, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 768, \"n_layers\": 12, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"legal\": 0.226, \"books\": 0.228, \"dialog\": 0.244, \"web\": 0.295, \"code\": 0.193, \"wiki\": 0.164, \"math\": 0.11, \"news\": 0.265}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 4, \"activation_checkpointing\": true, \"zero_stage\": 3, \"compile\": true, \"git_sha\": \"fbc5683\", \"launcher\": \"slurm\", \"nodes\": 8, \"eval_tasks\": [\"mmlu-5shot\", \"hellaswag\"]}, \"updated_at\": \"2024-09-17T14:51:30Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Fetching the logged val_acc series.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "ablate-2",
+      "key": "val_acc",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 1000, \"points\": [[0, 0.34158], [1000, 0.41213], [2000, 0.44689], [3000, 0.4675], [4000, 0.48603], [5000, 0.49583], [6000, 0.49987], [7000, 0.50846], [8000, 0.51563], [9000, 0.51811], [10000, 0.52701], [11000, 0.53342], [12000, 0.53711], [13000, 0.54086], [14000, 0.54169], [15000, 0.54244], [16000, 0.54664], [17000, 0.54656], [18000, 0.55113], [19000, 0.55348], [20000, 0.55778], [21000, 0.56007], [22000, 0.56066], [23000, 0.55833], [24000, 0.56251], [25000, 0.56478], [26000, 0.56645], [27000, 0.56233], [28000, 0.56347], [29000, 0.56494], [30000, 0.57365], [31000, 0.56605], [32000, 0.57435], [33000, 0.56956], [34000, 0.56422], [35000, 0.5707], [36000, 0.57428], [37000, 0.57372], [38000, 0.57115], [39000, 0.5678], [40000, 0.57127]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_acc for `ablate-2` starts at 0.3416 (step 0) and reaches its maximum of 0.5744 at step 32,000; the last logged value is 0.5713 at step 40,000. Most of the change happens by step 18,000."
+  }
+ ]
+}

@@ -1,0 +1,161 @@
+{
+ "id": "43ad79312337",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01064",
+  "project": "longctx-rope",
+  "template": "metric_at_step",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `longctx-rope`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "What was val_loss for `longctx-temp-0.7` at step 11000?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `longctx-temp-0.7` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "longctx-temp-0.7"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"crashed\", \"step\": 11250, \"total_steps\": 20000, \"tags\": [\"baseline\", \"lr-sweep\", \"sweep\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0, \"warmup_steps\": 1000, \"batch_size\": 256, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 3569, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 1024, \"n_layers\": 8, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"math\": 0.349, \"wiki\": 0.073, \"papers\": 0.293, \"dialog\": 0.073, \"code\": 0.032}, \"eval_every\": 500, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 8, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": false, \"git_sha\": \"eb34212\", \"launcher\": \"slurm\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/664ec4da22/\", \"eval_tasks\": [\"lambada\", \"math-4shot\", \"nq-open\", \"drop\", \"race\", \"bbh-3shot\", \"arc-c\", \"mmlu-5shot\"]}, \"updated_at\": \"2024-06-16T05:40:39Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Now the val_loss value at step 11,000.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_metric",
+     "arguments": {
+      "run": "longctx-temp-0.7",
+      "key": "val_loss",
+      "step": 11000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_metric",
+   "content": "{\"value\": 2.65633}"
+  },
+  {
+   "role": "assistant",
+   "content": "At step 11,000, `longctx-temp-0.7` logged val_loss = 2.656."
+  }
+ ]
+}

@@ -1,0 +1,222 @@
+{
+ "id": "f1011e425bd8",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00664",
+  "project": "math-sft",
+  "template": "best_of_tag",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `math-sft`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Among runs tagged `repro`, which one has the best final train_loss?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "list_runs",
+     "arguments": {
+      "tag": "repro",
+      "limit": 50
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "list_runs",
+   "content": "{\"runs\": [{\"name\": \"math-ent-0.01\", \"state\": \"finished\", \"tags\": [\"repro\", \"seeds\"], \"updated_at\": \"2024-09-23T18:25:51Z\"}, {\"name\": \"math-mix-code-30\", \"state\": \"finished\", \"tags\": [\"long\", \"repro\"], \"updated_at\": \"2024-09-14T00:06:19Z\"}, {\"name\": \"ablate-1\", \"state\": \"finished\", \"tags\": [\"debug\", \"repro\"], \"updated_at\": \"2024-08-28T23:42:22Z\"}, {\"name\": \"math-temp-0.7\", \"state\": \"finished\", \"tags\": [\"ablation\", \"repro\"], \"updated_at\": \"2024-07-23T02:16:42Z\"}, {\"name\": \"math-pack-off\", \"state\": \"finished\", \"tags\": [\"repro\", \"seeds\"], \"updated_at\": \"2024-06-28T18:21:17Z\"}]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Getting the final train_loss for each of the 5 runs.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_metric",
+     "arguments": {
+      "run": "math-ent-0.01",
+      "key": "train_loss",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_3",
+     "name": "get_metric",
+     "arguments": {
+      "run": "math-mix-code-30",
+      "key": "train_loss",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_4",
+     "name": "get_metric",
+     "arguments": {
+      "run": "ablate-1",
+      "key": "train_loss",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_5",
+     "name": "get_metric",
+     "arguments": {
+      "run": "math-temp-0.7",
+      "key": "train_loss",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_6",
+     "name": "get_metric",
+     "arguments": {
+      "run": "math-pack-off",
+      "key": "train_loss",
+      "agg": "last"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 60000, \"value\": 1.9768}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 40000, \"value\": 2.49807}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_4",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 20000, \"value\": 3.11065}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_5",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 20000, \"value\": 2.49765}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_6",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 20000, \"value\": 2.42633}"
+  },
+  {
+   "role": "assistant",
+   "content": "Among runs tagged `repro`, `math-ent-0.01` has the best final train_loss: 1.977. Next: `math-pack-off` 2.426, `math-temp-0.7` 2.498, `math-mix-code-30` 2.498."
+  }
+ ]
+}

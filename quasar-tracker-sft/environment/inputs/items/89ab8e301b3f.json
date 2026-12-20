@@ -1,0 +1,161 @@
+{
+ "id": "89ab8e301b3f",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01204",
+  "project": "asr-conformer",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `asr-conformer`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Give me a quick description of the grad_norm curve of `sweep-e`."
+  },
+  {
+   "role": "assistant",
+   "content": "Checking `sweep-e` first.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "sweep-e"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"running\", \"step\": 13700, \"total_steps\": 20000, \"tags\": [\"lr-sweep\", \"wd-sweep\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0, \"warmup_steps\": 1000, \"batch_size\": 256, \"seq_len\": 4096, \"weight_decay\": 0.1, \"seed\": 4295, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 0.5, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 768, \"n_layers\": 8, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"legal\": 0.11, \"forums\": 0.243, \"books\": 0.217, \"web\": 0.382, \"papers\": 0.349, \"news\": 0.176, \"dialog\": 0.174}, \"eval_every\": 500, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"a99469c\", \"launcher\": \"torchrun\", \"nodes\": 2, \"eval_tasks\": [\"nq-open\", \"arc-e\"]}, \"updated_at\": \"2026-12-20T13:28:27Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Now the grad_norm curve.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "sweep-e",
+      "key": "grad_norm",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 1.63905], [500, 1.39363], [1000, 1.35856], [1500, 1.02053], [2000, 1.06692], [2500, 1.09633], [3000, 0.83105], [3500, 0.7632], [4000, 0.81868], [4500, 0.91183], [5000, 1.00779], [5500, 0.99165], [6000, 0.82626], [6500, 0.67312], [7000, 0.67485], [7500, 0.71358], [8000, 0.66156], [8500, 0.76606], [9000, 0.63185], [9500, 0.69873], [10000, 0.9101], [10500, 0.64024], [11000, 0.73765], [11500, 0.62119], [12000, 0.67809], [12500, 0.53926], [13000, 0.64597], [13500, 1.0735]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "grad_norm for `sweep-e` starts at 1.639 (step 0) and reaches its minimum of 0.5393 at step 12,500; the last logged value is 1.073 at step 13,500. Most of the change happens by step 9,000. The run is still going, so the end of the curve isn't final."
+  }
+ ]
+}

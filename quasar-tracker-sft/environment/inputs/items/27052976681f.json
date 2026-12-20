@@ -1,0 +1,180 @@
+{
+ "id": "27052976681f",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00961",
+  "project": "retrieval-ft",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `retrieval-ft`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Give me a quick description of the grad_norm curve of `baseline`."
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `baseline` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "baseline"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 10000, \"total_steps\": 10000, \"tags\": [\"baseline\", \"seeds\", \"wd-sweep\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 2e-05, \"warmup_steps\": 500, \"batch_size\": 512, \"seq_len\": 4096, \"weight_decay\": 0.01, \"seed\": 2619, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 8, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"web\": 0.035, \"legal\": 0.221, \"code\": 0.238, \"news\": 0.187, \"dialog\": 0.269, \"papers\": 0.096, \"wiki\": 0.032, \"math\": 0.03, \"forums\": 0.191}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 8, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"ace928f\", \"launcher\": \"torchrun\", \"nodes\": 1}, \"updated_at\": \"2024-08-27T22:22:06Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the grad_norm history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "baseline",
+      "key": "grad_norm",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 5.36129], [250, 5.16657], [500, 4.84988], [750, 4.71083], [1000, 4.55296], [1250, 4.39426], [1500, 4.34466], [1750, 4.25207], [2000, 4.27008], [2250, 4.04576], [2500, 3.96639], [2750, 3.80411], [3000, 3.80822], [3250, 3.66704], [3500, 3.55903], [3750, 3.63959], [4000, 3.48929], [4250, 3.48686], [4500, 3.4655], [4750, 3.46682], [5000, 3.31947], [5250, 3.26283], [5500, 3.27776], [5750, 3.22215], [6000, 3.23306], [6250, 3.13691], [6500, 3.09757], [6750, 3.1042], [7000, 3.06446], [7250, 3.02631], [7500, 3.01484], [7750, 2.97786], [8000, 3.03631], [8250, 3.05685], [8500, 2.92178], [8750, 3.0347], [9000, 2.99083], [9250, 2.83451], [9500, 2.88638], [9750, 2.88251], [10000, 2.77735]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Before answering, let me re-check the state of `baseline`.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "baseline"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 10000, \"total_steps\": 10000, \"tags\": [\"baseline\", \"seeds\", \"wd-sweep\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 2e-05, \"warmup_steps\": 500, \"batch_size\": 512, \"seq_len\": 4096, \"weight_decay\": 0.01, \"seed\": 2619, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 8, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"web\": 0.035, \"legal\": 0.221, \"code\": 0.238, \"news\": 0.187, \"dialog\": 0.269, \"papers\": 0.096, \"wiki\": 0.032, \"math\": 0.03, \"forums\": 0.191}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 8, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"ace928f\", \"launcher\": \"torchrun\", \"nodes\": 1}, \"updated_at\": \"2024-08-27T22:22:06Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "grad_norm for `baseline` starts at 5.361 (step 0) and reaches its minimum of 2.777 at step 10,000; the last logged value is 2.777 at step 10,000. Most of the change happens by step 7,250."
+  }
+ ]
+}

@@ -1,0 +1,161 @@
+{
+ "id": "5b8e3cd4e01b",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00254",
+  "project": "multilingual-mt",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `multilingual-mt`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Around which step did train_loss stop improving in `repro-1`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `repro-1` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "repro-1"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"debug\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0001, \"warmup_steps\": 500, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.01, \"seed\": 9287, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 8, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"forums\": 0.179, \"dialog\": 0.176, \"papers\": 0.383, \"news\": 0.176, \"web\": 0.148}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 1, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"648547f\", \"launcher\": \"torchrun\", \"nodes\": 4, \"eval_tasks\": [\"triviaqa\", \"math-4shot\", \"arc-c\", \"humaneval\", \"bbh-3shot\"]}, \"updated_at\": \"2024-07-28T12:58:25Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "repro-1",
+      "key": "train_loss",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 5.60871], [250, 5.15176], [500, 4.82277], [750, 4.58059], [1000, 4.39258], [1250, 4.24779], [1500, 4.10822], [1750, 4.01154], [2000, 3.92422], [2250, 3.86686], [2500, 3.80119], [2750, 3.73739], [3000, 3.68369], [3250, 3.63092], [3500, 3.59939], [3750, 3.56564], [4000, 3.52859], [4250, 3.47858], [4500, 3.45439], [4750, 3.43157], [5000, 3.41248], [5250, 3.3665], [5500, 3.3674], [5750, 3.33387], [6000, 3.29114], [6250, 3.30303], [6500, 3.26572], [6750, 3.25696], [7000, 3.23248], [7250, 3.2398], [7500, 3.21683], [7750, 3.20379], [8000, 3.18949], [8250, 3.18908], [8500, 3.15285], [8750, 3.15092], [9000, 3.15529], [9250, 3.13939], [9500, 3.10834], [9750, 3.11534], [10000, 3.10422], [10250, 3.09314], [10500, 3.07071], [10750, 3.08537], [11000, 3.08093], [11250, 3.05231], [11500, 3.0656], [11750, 3.03965], [12000, 3.03398], [12250, 3.02726], [12500, 3.02159], [12750, 3.03427], [13000, 3.01874], [13250, 2.99911], [13500, 3.00369], [13750, 3.0065], [14000, 2.98367], [14250, 2.99281], [14500, 2.9811], [14750, 2.98464], [15000, 2.98676], [15250, 2.96794], [15500, 2.94785], [15750, 2.95585], [16000, 2.94743], [16250, 2.94055], [16500, 2.93642], [16750, 2.94234], [17000, 2.93084], [17250, 2.92255], [17500, 2.9123], [17750, 2.92397], [18000, 2.91057], [18250, 2.93282], [18500, 2.89318], [18750, 2.90764], [19000, 2.91863], [19250, 2.92143], [19500, 2.90233], [19750, 2.89097], [20000, 2.9045]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "The train_loss curve for `repro-1` flattens out at about step 16,250 (best 2.891)."
+  }
+ ]
+}

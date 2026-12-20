@@ -1,0 +1,161 @@
+{
+ "id": "21e14fda5ff5",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00071",
+  "project": "embed-contrastive",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `embed-contrastive`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Around which step did train_loss stop improving in `baseline`?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "baseline"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 10000, \"total_steps\": 10000, \"tags\": [\"baseline\", \"candidate\", \"repro\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 0.0, \"warmup_steps\": 1000, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.0, \"seed\": 7544, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 8, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"wiki\": 0.316, \"dialog\": 0.177, \"forums\": 0.093, \"code\": 0.282, \"math\": 0.309, \"papers\": 0.138, \"news\": 0.312, \"books\": 0.289}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 1, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"f809410\", \"launcher\": \"slurm\", \"nodes\": 2, \"eval_tasks\": [\"race\"]}, \"updated_at\": \"2024-07-25T11:13:17Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the train_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "baseline",
+      "key": "train_loss",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 5.09031], [250, 4.52518], [500, 4.22052], [750, 4.01942], [1000, 3.90074], [1250, 3.80555], [1500, 3.71043], [1750, 3.63998], [2000, 3.57854], [2250, 3.54957], [2500, 3.5014], [2750, 3.45139], [3000, 3.42055], [3250, 3.36939], [3500, 3.34154], [3750, 3.31933], [4000, 3.3306], [4250, 3.28448], [4500, 3.26998], [4750, 3.23892], [5000, 3.20138], [5250, 3.21796], [5500, 3.16595], [5750, 3.15746], [6000, 3.14711], [6250, 3.143], [6500, 3.14709], [6750, 3.1554], [7000, 3.11635], [7250, 3.10252], [7500, 3.08139], [7750, 3.11497], [8000, 3.07864], [8250, 3.04446], [8500, 3.06415], [8750, 3.01378], [9000, 3.01535], [9250, 3.04587], [9500, 3.01214], [9750, 3.01688], [10000, 3.02554]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `baseline` stops improving meaningfully around step 8,250: after that it stays within 2% of the total improvement of its best value (3.012)."
+  }
+ ]
+}

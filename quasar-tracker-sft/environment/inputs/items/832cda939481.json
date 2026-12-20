@@ -1,0 +1,161 @@
+{
+ "id": "832cda939481",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00074",
+  "project": "pretrain-350m",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `pretrain-350m`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "When does val_acc plateau for `candidate`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Checking `candidate` first.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "candidate"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"candidate\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 1e-05, \"warmup_steps\": 500, \"batch_size\": 1024, \"seq_len\": 2048, \"weight_decay\": 0.01, \"seed\": 3153, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 0.5, \"dropout\": 0.0, \"precision\": \"fp32\", \"d_model\": 1024, \"n_layers\": 16, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"web\": 0.148, \"wiki\": 0.153, \"dialog\": 0.06, \"news\": 0.354, \"forums\": 0.266, \"code\": 0.154, \"legal\": 0.255}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 8, \"activation_checkpointing\": false, \"zero_stage\": 3, \"compile\": false, \"git_sha\": \"bf79214\", \"launcher\": \"slurm\", \"nodes\": 2, \"eval_tasks\": [\"drop\", \"winogrande\"]}, \"updated_at\": \"2024-06-24T13:12:55Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the val_acc history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "candidate",
+      "key": "val_acc",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 0.20916], [500, 0.31449], [1000, 0.3606], [1500, 0.3904], [2000, 0.41399], [2500, 0.43379], [3000, 0.44669], [3500, 0.46073], [4000, 0.46656], [4500, 0.47375], [5000, 0.47541], [5500, 0.48325], [6000, 0.49672], [6500, 0.49712], [7000, 0.50419], [7500, 0.50572], [8000, 0.51248], [8500, 0.5163], [9000, 0.51739], [9500, 0.51846], [10000, 0.51729], [10500, 0.52221], [11000, 0.52412], [11500, 0.52458], [12000, 0.53289], [12500, 0.53276], [13000, 0.5317], [13500, 0.53191], [14000, 0.53646], [14500, 0.5375], [15000, 0.53925], [15500, 0.5437], [16000, 0.54021], [16500, 0.54622], [17000, 0.54739], [17500, 0.55325], [18000, 0.54957], [18500, 0.55185], [19000, 0.55357], [19500, 0.54426], [20000, 0.55315], [20500, 0.55974], [21000, 0.55205], [21500, 0.55671], [22000, 0.55948], [22500, 0.55782], [23000, 0.56208], [23500, 0.56355], [24000, 0.55559], [24500, 0.56765], [25000, 0.56703], [25500, 0.55963], [26000, 0.56374], [26500, 0.56477], [27000, 0.5686], [27500, 0.56364], [28000, 0.57047], [28500, 0.57041], [29000, 0.56552], [29500, 0.57087], [30000, 0.5699], [30500, 0.57084], [31000, 0.56886], [31500, 0.57101], [32000, 0.57032], [32500, 0.57994], [33000, 0.57256], [33500, 0.57182], [34000, 0.57572], [34500, 0.57171], [35000, 0.57236], [35500, 0.57757], [36000, 0.57777], [36500, 0.58077], [37000, 0.5767], [37500, 0.58247], [38000, 0.58103], [38500, 0.58238], [39000, 0.58219], [39500, 0.58032], [40000, 0.57827]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "The val_acc curve for `candidate` flattens out at about step 32,500 (best 0.5825)."
+  }
+ ]
+}

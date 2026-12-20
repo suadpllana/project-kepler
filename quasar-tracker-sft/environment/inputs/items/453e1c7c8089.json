@@ -1,0 +1,161 @@
+{
+ "id": "453e1c7c8089",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00504",
+  "project": "lora-rank",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `lora-rank`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Give me a quick description of the train_loss curve of `lora-beta-0.1`."
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `lora-beta-0.1` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "lora-beta-0.1"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 10000, \"total_steps\": 10000, \"tags\": [\"seeds\", \"wd-sweep\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 0.0, \"warmup_steps\": 2000, \"batch_size\": 1024, \"seq_len\": 4096, \"weight_decay\": 0.1, \"seed\": 4196, \"optimizer\": \"lion\", \"scheduler\": \"cosine\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"fp32\", \"d_model\": 2048, \"n_layers\": 8, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"legal\": 0.033, \"web\": 0.029, \"code\": 0.1, \"dialog\": 0.14, \"books\": 0.309, \"wiki\": 0.191}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 3, \"compile\": true, \"git_sha\": \"ae30a13\", \"launcher\": \"slurm\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/59f8869c07/\", \"eval_tasks\": [\"hellaswag\", \"lambada\", \"mmlu-5shot\", \"drop\", \"triviaqa\", \"humaneval\", \"math-4shot\"]}, \"updated_at\": \"2024-07-24T05:04:36Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Fetching the logged train_loss series.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "lora-beta-0.1",
+      "key": "train_loss",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 3.85742], [250, 3.58173], [500, 3.37547], [750, 3.25944], [1000, 3.15989], [1250, 3.07534], [1500, 3.01935], [1750, 2.9535], [2000, 2.94706], [2250, 2.88745], [2500, 2.85187], [2750, 2.82038], [3000, 2.80269], [3250, 2.74713], [3500, 2.76894], [3750, 2.73259], [4000, 2.72653], [4250, 2.69054], [4500, 2.70481], [4750, 2.68203], [5000, 2.68739], [5250, 2.61651], [5500, 2.65566], [5750, 2.62839], [6000, 2.64937], [6250, 2.61726], [6500, 2.60222], [6750, 2.61896], [7000, 2.57642], [7250, 2.58796], [7500, 2.57412], [7750, 2.57718], [8000, 2.55563], [8250, 2.59034], [8500, 2.54185], [8750, 2.55928], [9000, 2.56401], [9250, 2.54202], [9500, 2.48623], [9750, 2.52191], [10000, 2.54604]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `lora-beta-0.1` starts at 3.857 (step 0) and reaches its minimum of 2.486 at step 9,500; the last logged value is 2.546 at step 10,000. Most of the change happens by step 5,250."
+  }
+ ]
+}

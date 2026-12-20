@@ -1,0 +1,161 @@
+{
+ "id": "ae2603f1101b",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01365",
+  "project": "pretrain-350m",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `pretrain-350m`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did val_loss look over training for `pretrain-gqa-4`?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "pretrain-gqa-4"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"debug\", \"long\", \"lr-sweep\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0, \"warmup_steps\": 1000, \"batch_size\": 1024, \"seq_len\": 2048, \"weight_decay\": 0.01, \"seed\": 905, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 1024, \"n_layers\": 16, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"math\": 0.133, \"web\": 0.079, \"forums\": 0.095, \"books\": 0.169, \"wiki\": 0.139, \"news\": 0.259, \"papers\": 0.238, \"legal\": 0.375}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 2, \"activation_checkpointing\": false, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"aceec36\", \"launcher\": \"torchrun\", \"nodes\": 1, \"output_dir\": \"s3://ml-ckpt/70c9cae43b/\", \"eval_tasks\": [\"piqa\", \"mbpp\", \"arc-c\", \"nq-open\"]}, \"updated_at\": \"2024-07-21T07:24:28Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Now the val_loss curve.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "pretrain-gqa-4",
+      "key": "val_loss",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 1000, \"points\": [[0, 5.02609], [1000, 4.23306], [2000, 3.85659], [3000, 3.64143], [4000, 3.47313], [5000, 3.37517], [6000, 3.28506], [7000, 3.22232], [8000, 3.16084], [9000, 3.12154], [10000, 3.07707], [11000, 3.05312], [12000, 3.01772], [13000, 2.95776], [14000, 2.95077], [15000, 2.90005], [16000, 2.91674], [17000, 2.88785], [18000, 2.87085], [19000, 2.86142], [20000, 2.83342], [21000, 2.83663], [22000, 2.81993], [23000, 2.79374], [24000, 2.78929], [25000, 2.78353], [26000, 2.77632], [27000, 2.76074], [28000, 2.76553], [29000, 2.73882], [30000, 2.76479], [31000, 2.74513], [32000, 2.73048], [33000, 2.72338], [34000, 2.72161], [35000, 2.69444], [36000, 2.71816], [37000, 2.70273], [38000, 2.69098], [39000, 2.69936], [40000, 2.68894]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `pretrain-gqa-4` starts at 5.026 (step 0) and reaches its minimum of 2.689 at step 40,000; the last logged value is 2.689 at step 40,000. Most of the change happens by step 15,000."
+  }
+ ]
+}

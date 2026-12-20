@@ -1,0 +1,180 @@
+{
+ "id": "9f4beaf44fea",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00592",
+  "project": "spec-decode",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `spec-decode`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Give me a quick description of the val_loss curve of `spec-curr-rev`."
+  },
+  {
+   "role": "assistant",
+   "content": "Checking `spec-curr-rev` first.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "spec-curr-rev"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"long\", \"lr-sweep\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 6e-05, \"warmup_steps\": 1000, \"batch_size\": 256, \"seq_len\": 1024, \"weight_decay\": 0.1, \"seed\": 7145, \"optimizer\": \"lion\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 1024, \"n_layers\": 8, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"dialog\": 0.227, \"legal\": 0.116, \"math\": 0.254, \"web\": 0.29, \"books\": 0.363}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 8, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"343aa57\", \"launcher\": \"slurm\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/45aa1d7ca9/\", \"eval_tasks\": [\"drop\", \"arc-c\", \"arc-e\", \"nq-open\", \"lambada\", \"gsm8k\", \"mmlu-5shot\", \"piqa\"]}, \"updated_at\": \"2024-06-20T13:35:42Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Now the val_loss curve.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "spec-curr-rev",
+      "key": "val_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 4.85907], [500, 4.26937], [1000, 3.90658], [1500, 3.66288], [2000, 3.48138], [2500, 3.34872], [3000, 3.2325], [3500, 3.14584], [4000, 3.06957], [4500, 3.00669], [5000, 2.94993], [5500, 2.90166], [6000, 2.85789], [6500, 2.81614], [7000, 2.78571], [7500, 2.75408], [8000, 2.72009], [8500, 2.69947], [9000, 2.67513], [9500, 2.65159], [10000, 2.62931], [10500, 2.61273], [11000, 2.60083], [11500, 2.57679], [12000, 2.56059], [12500, 2.5481], [13000, 2.5342], [13500, 2.52178], [14000, 2.50894], [14500, 2.49991], [15000, 2.48647], [15500, 2.47781], [16000, 2.4643], [16500, 2.45806], [17000, 2.45002], [17500, 2.44004], [18000, 2.43181], [18500, 2.42587], [19000, 2.41569], [19500, 2.41113], [20000, 2.40389]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Before answering, let me re-check the state of `spec-curr-rev`.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "spec-curr-rev"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"long\", \"lr-sweep\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 6e-05, \"warmup_steps\": 1000, \"batch_size\": 256, \"seq_len\": 1024, \"weight_decay\": 0.1, \"seed\": 7145, \"optimizer\": \"lion\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 1024, \"n_layers\": 8, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"dialog\": 0.227, \"legal\": 0.116, \"math\": 0.254, \"web\": 0.29, \"books\": 0.363}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 8, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"343aa57\", \"launcher\": \"slurm\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/45aa1d7ca9/\", \"eval_tasks\": [\"drop\", \"arc-c\", \"arc-e\", \"nq-open\", \"lambada\", \"gsm8k\", \"mmlu-5shot\", \"piqa\"]}, \"updated_at\": \"2024-06-20T13:35:42Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `spec-curr-rev` starts at 4.859 (step 0) and reaches its minimum of 2.404 at step 20,000; the last logged value is 2.404 at step 20,000. Most of the change happens by step 10,000."
+  }
+ ]
+}

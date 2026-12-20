@@ -1,0 +1,161 @@
+{
+ "id": "9348c28b17d4",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00154",
+  "project": "spec-decode",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `spec-decode`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Around which step did val_loss stop improving in `spec-swiglu`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `spec-swiglu` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "spec-swiglu"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"baseline\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 3e-05, \"warmup_steps\": 500, \"batch_size\": 1024, \"seq_len\": 4096, \"weight_decay\": 0.1, \"seed\": 2592, \"optimizer\": \"lion\", \"scheduler\": \"cosine\", \"grad_clip\": 0.5, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 768, \"n_layers\": 16, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"forums\": 0.28, \"news\": 0.059, \"books\": 0.146, \"dialog\": 0.17, \"math\": 0.038}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 1, \"activation_checkpointing\": false, \"zero_stage\": 3, \"compile\": false, \"git_sha\": \"ed555c7\", \"launcher\": \"torchrun\", \"nodes\": 4, \"output_dir\": \"s3://ml-ckpt/ffd63d6fc4/\", \"eval_tasks\": [\"mmlu-5shot\", \"arc-e\", \"race\", \"bbh-3shot\", \"gsm8k\", \"drop\", \"ifeval\", \"piqa\", \"triviaqa\", \"lambada\"]}, \"updated_at\": \"2024-08-10T11:32:13Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "spec-swiglu",
+      "key": "val_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 3.92835], [500, 3.57933], [1000, 3.38934], [1500, 3.2938], [2000, 3.20077], [2500, 3.14875], [3000, 3.10587], [3500, 3.08074], [4000, 3.04053], [4500, 3.01053], [5000, 2.96662], [5500, 2.96739], [6000, 2.94801], [6500, 2.93856], [7000, 2.92105], [7500, 2.90691], [8000, 2.88461], [8500, 2.85868], [9000, 2.891], [9500, 2.85217], [10000, 2.83005], [10500, 2.84589], [11000, 2.83029], [11500, 2.83238], [12000, 2.81194], [12500, 2.80271], [13000, 2.7899], [13500, 2.78145], [14000, 2.78862], [14500, 2.78916], [15000, 2.76393], [15500, 2.75098], [16000, 2.75528], [16500, 2.77671], [17000, 2.74332], [17500, 2.73467], [18000, 2.74453], [18500, 2.7345], [19000, 2.74762], [19500, 2.73202], [20000, 2.73071], [20500, 2.7236], [21000, 2.70623], [21500, 2.73114], [22000, 2.72044], [22500, 2.71402], [23000, 2.71824], [23500, 2.69807], [24000, 2.70811], [24500, 2.69403], [25000, 2.7082], [25500, 2.69907], [26000, 2.70191], [26500, 2.6941], [27000, 2.69489], [27500, 2.68236], [28000, 2.69338], [28500, 2.69643], [29000, 2.6643], [29500, 2.70294], [30000, 2.66757], [30500, 2.64925], [31000, 2.68099], [31500, 2.69198], [32000, 2.68734], [32500, 2.66577], [33000, 2.66867], [33500, 2.66179], [34000, 2.6646], [34500, 2.66951], [35000, 2.66308], [35500, 2.66153], [36000, 2.67121], [36500, 2.65925], [37000, 2.64633], [37500, 2.66002], [38000, 2.67519], [38500, 2.6509], [39000, 2.64862], [39500, 2.65824], [40000, 2.66038]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "The val_loss curve for `spec-swiglu` flattens out at about step 29,000 (best 2.646)."
+  }
+ ]
+}

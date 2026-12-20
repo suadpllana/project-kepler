@@ -1,0 +1,180 @@
+{
+ "id": "1e5c29a78d31",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00721",
+  "project": "pretrain-350m",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `pretrain-350m`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Can you summarize how train_loss evolved for `repro-0`?"
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `repro-0` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "repro-0"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"seeds\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 0.0, \"warmup_steps\": 1000, \"batch_size\": 512, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 9963, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 1024, \"n_layers\": 24, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"wiki\": 0.028, \"legal\": 0.16, \"web\": 0.278, \"books\": 0.118, \"papers\": 0.254}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 4, \"activation_checkpointing\": true, \"zero_stage\": 3, \"compile\": true, \"git_sha\": \"6f845db\", \"launcher\": \"torchrun\", \"nodes\": 4, \"eval_tasks\": [\"boolq\", \"ifeval\", \"race\", \"gsm8k\", \"math-4shot\", \"humaneval\"]}, \"updated_at\": \"2024-06-15T18:30:03Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "repro-0",
+      "key": "train_loss",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 1000, \"points\": [[0, 3.86717], [1000, 2.92611], [2000, 2.67182], [3000, 2.55095], [4000, 2.48057], [5000, 2.40567], [6000, 2.33487], [7000, 2.31255], [8000, 2.29931], [9000, 2.27545], [10000, 2.24525], [11000, 2.24458], [12000, 2.22527], [13000, 2.18601], [14000, 2.20339], [15000, 2.19935], [16000, 2.17792], [17000, 2.16838], [18000, 2.14477], [19000, 2.15061], [20000, 2.13566], [21000, 2.11213], [22000, 2.12212], [23000, 2.11156], [24000, 2.09883], [25000, 2.12757], [26000, 2.09469], [27000, 2.06604], [28000, 2.09127], [29000, 2.08666], [30000, 2.05294], [31000, 2.0493], [32000, 2.06386], [33000, 2.0769], [34000, 2.06986], [35000, 2.06056], [36000, 2.0625], [37000, 2.05503], [38000, 2.04035], [39000, 2.03574], [40000, 2.03792], [41000, 2.03673], [42000, 2.02099], [43000, 2.03806], [44000, 2.02813], [45000, 2.02399], [46000, 2.03156], [47000, 2.00846], [48000, 2.01918], [49000, 2.01556], [50000, 2.01354], [51000, 2.00081], [52000, 2.00435], [53000, 2.00701], [54000, 2.02234], [55000, 1.99357], [56000, 2.0036], [57000, 1.99095], [58000, 2.01484], [59000, 1.97216], [60000, 1.99527]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Confirming `repro-0`'s status again.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "repro-0"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"seeds\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 0.0, \"warmup_steps\": 1000, \"batch_size\": 512, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 9963, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 1024, \"n_layers\": 24, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"wiki\": 0.028, \"legal\": 0.16, \"web\": 0.278, \"books\": 0.118, \"papers\": 0.254}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 4, \"activation_checkpointing\": true, \"zero_stage\": 3, \"compile\": true, \"git_sha\": \"6f845db\", \"launcher\": \"torchrun\", \"nodes\": 4, \"eval_tasks\": [\"boolq\", \"ifeval\", \"race\", \"gsm8k\", \"math-4shot\", \"humaneval\"]}, \"updated_at\": \"2024-06-15T18:30:03Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `repro-0` starts at 3.867 (step 0) and reaches its minimum of 1.972 at step 59,000; the last logged value is 1.995 at step 60,000. Most of the change happens by step 18,000."
+  }
+ ]
+}

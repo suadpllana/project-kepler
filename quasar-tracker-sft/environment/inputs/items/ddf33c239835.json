@@ -1,0 +1,180 @@
+{
+ "id": "ddf33c239835",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00077",
+  "project": "data-mix-q3",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `data-mix-q3`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did val_loss look over training for `data-tau-0.05`?"
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `data-tau-0.05` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "data-tau-0.05"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"long\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 0.0, \"warmup_steps\": 2000, \"batch_size\": 1024, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 9844, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 24, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"books\": 0.035, \"wiki\": 0.181, \"legal\": 0.289, \"news\": 0.256, \"forums\": 0.385, \"code\": 0.157, \"dialog\": 0.207, \"papers\": 0.394}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 1, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"4018383\", \"launcher\": \"slurm\", \"nodes\": 4, \"output_dir\": \"s3://ml-ckpt/77ae5196d7/\", \"eval_tasks\": [\"lambada\", \"ifeval\", \"piqa\", \"math-4shot\", \"winogrande\"]}, \"updated_at\": \"2024-07-19T06:36:25Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Now the val_loss curve.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "data-tau-0.05",
+      "key": "val_loss",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 1000, \"points\": [[0, 5.4919], [1000, 3.33703], [2000, 2.93195], [3000, 2.74862], [4000, 2.63473], [5000, 2.56629], [6000, 2.50862], [7000, 2.46889], [8000, 2.43634], [9000, 2.41842], [10000, 2.3945], [11000, 2.36217], [12000, 2.35546], [13000, 2.33019], [14000, 2.33808], [15000, 2.31959], [16000, 2.30739], [17000, 2.29338], [18000, 2.28931], [19000, 2.28801], [20000, 2.27408], [21000, 2.28122], [22000, 2.26822], [23000, 2.26729], [24000, 2.26992], [25000, 2.2649], [26000, 2.24485], [27000, 2.24973], [28000, 2.25397], [29000, 2.24457], [30000, 2.23646], [31000, 2.24565], [32000, 2.23142], [33000, 2.23251], [34000, 2.22116], [35000, 2.23668], [36000, 2.23367], [37000, 2.23437], [38000, 2.23065], [39000, 2.22686], [40000, 2.2281], [41000, 2.22709], [42000, 2.23622], [43000, 2.22813], [44000, 2.23467], [45000, 2.23989], [46000, 2.23711], [47000, 2.21764], [48000, 2.21707], [49000, 2.22319], [50000, 2.22896], [51000, 2.22305], [52000, 2.23791], [53000, 2.23581], [54000, 2.23769], [55000, 2.24274], [56000, 2.23959], [57000, 2.24713], [58000, 2.23122], [59000, 2.24482], [60000, 2.24846]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Confirming `data-tau-0.05`'s status again.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "data-tau-0.05"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"long\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 0.0, \"warmup_steps\": 2000, \"batch_size\": 1024, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 9844, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 24, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"books\": 0.035, \"wiki\": 0.181, \"legal\": 0.289, \"news\": 0.256, \"forums\": 0.385, \"code\": 0.157, \"dialog\": 0.207, \"papers\": 0.394}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 1, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"4018383\", \"launcher\": \"slurm\", \"nodes\": 4, \"output_dir\": \"s3://ml-ckpt/77ae5196d7/\", \"eval_tasks\": [\"lambada\", \"ifeval\", \"piqa\", \"math-4shot\", \"winogrande\"]}, \"updated_at\": \"2024-07-19T06:36:25Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `data-tau-0.05` starts at 5.492 (step 0) and reaches its minimum of 2.217 at step 48,000; the last logged value is 2.248 at step 60,000. Most of the change happens by step 6,000."
+  }
+ ]
+}

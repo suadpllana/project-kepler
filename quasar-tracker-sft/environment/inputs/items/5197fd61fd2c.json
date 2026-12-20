@@ -1,0 +1,161 @@
+{
+ "id": "5197fd61fd2c",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00236",
+  "project": "qat-int8",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `qat-int8`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "When does val_loss plateau for `sweep-d`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Checking `sweep-d` first.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "sweep-d"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"ablation\", \"repro\", \"sweep\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 2e-05, \"warmup_steps\": 1000, \"batch_size\": 256, \"seq_len\": 1024, \"weight_decay\": 0.1, \"seed\": 8046, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 768, \"n_layers\": 24, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"news\": 0.109, \"books\": 0.171, \"code\": 0.297, \"math\": 0.025, \"papers\": 0.048, \"wiki\": 0.288}, \"eval_every\": 500, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 1, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"4a2455e\", \"launcher\": \"torchrun\", \"nodes\": 8, \"eval_tasks\": [\"math-4shot\"]}, \"updated_at\": \"2024-08-25T09:17:10Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the val_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "sweep-d",
+      "key": "val_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 5.23096], [500, 5.23096], [1000, 4.31178], [1500, 3.8477], [2000, 3.54355], [2500, 3.34457], [3000, 3.18595], [3500, 3.07196], [4000, 2.97696], [4500, 2.88557], [5000, 2.81888], [5500, 2.77154], [6000, 2.71652], [6500, 2.67028], [7000, 2.65116], [7500, 2.60314], [8000, 2.56871], [8500, 2.54533], [9000, 2.53447], [9500, 2.50815], [10000, 2.47992], [10500, 2.45808], [11000, 2.4196], [11500, 2.42764], [12000, 2.4059], [12500, 2.39338], [13000, 2.37043], [13500, 2.35072], [14000, 2.34575], [14500, 2.33939], [15000, 2.32079], [15500, 2.30961], [16000, 2.2878], [16500, 2.28261], [17000, 2.28387], [17500, 2.26754], [18000, 2.27273], [18500, 2.26278], [19000, 2.24697], [19500, 2.23587], [20000, 2.23378], [20500, 2.22582], [21000, 2.23279], [21500, 2.20539], [22000, 2.20761], [22500, 2.22166], [23000, 2.19242], [23500, 2.20147], [24000, 2.19805], [24500, 2.17837], [25000, 2.1729], [25500, 2.16302], [26000, 2.18368], [26500, 2.1607], [27000, 2.15795], [27500, 2.15406], [28000, 2.13741], [28500, 2.15514], [29000, 2.14703], [29500, 2.1293], [30000, 2.14253], [30500, 2.11582], [31000, 2.14631], [31500, 2.12847], [32000, 2.11144], [32500, 2.11864], [33000, 2.1087], [33500, 2.10934], [34000, 2.10841], [34500, 2.10021], [35000, 2.09475], [35500, 2.09946], [36000, 2.0925], [36500, 2.0843], [37000, 2.08708], [37500, 2.09536], [38000, 2.09339], [38500, 2.08351], [39000, 2.08378], [39500, 2.0819], [40000, 2.05871], [40500, 2.07439], [41000, 2.0738], [41500, 2.05886], [42000, 2.07269], [42500, 2.06745], [43000, 2.07927], [43500, 2.0576], [44000, 2.05198], [44500, 2.07725], [45000, 2.06342], [45500, 2.04879], [46000, 2.04954], [46500, 2.04636], [47000, 2.05574], [47500, 2.04666], [48000, 2.04875], [48500, 2.04722], [49000, 2.0397], [49500, 2.04506], [50000, 2.053], [50500, 2.03864], [51000, 2.04177], [51500, 2.03091], [52000, 2.03443], [52500, 2.01943], [53000, 2.03493], [53500, 2.04751], [54000, 2.02435], [54500, 2.02307], [55000, 2.01425], [55500, 2.02267], [56000, 2.01424], [56500, 2.0223], [57000, 2.0172], [57500, 2.01042], [58000, 2.03656], [58500, 2.01073], [59000, 2.02192], [59500, 1.99626], [60000, 2.00424]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "The val_loss curve for `sweep-d` flattens out at about step 40,000 (best 1.996)."
+  }
+ ]
+}

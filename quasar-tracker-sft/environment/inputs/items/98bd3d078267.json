@@ -1,0 +1,161 @@
+{
+ "id": "98bd3d078267",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01391",
+  "project": "retrieval-ft",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `retrieval-ft`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Around which step did train_loss stop improving in `retrieval-n-gram-13`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Checking `retrieval-n-gram-13` first.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "retrieval-n-gram-13"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"lr-sweep\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 6e-05, \"warmup_steps\": 500, \"batch_size\": 256, \"seq_len\": 4096, \"weight_decay\": 0.01, \"seed\": 5346, \"optimizer\": \"lion\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 24, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"dialog\": 0.375, \"news\": 0.311, \"books\": 0.349, \"code\": 0.325, \"wiki\": 0.043, \"math\": 0.395}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 1, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": false, \"git_sha\": \"2cfe407\", \"launcher\": \"torchrun\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/b79c6548e2/\", \"eval_tasks\": [\"mmlu-5shot\", \"gsm8k\", \"triviaqa\", \"lambada\", \"hellaswag\", \"humaneval\", \"bbh-3shot\", \"drop\", \"arc-c\", \"winogrande\"]}, \"updated_at\": \"2024-08-28T09:32:29Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "retrieval-n-gram-13",
+      "key": "train_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 3.715], [500, 3.29627], [1000, 3.1098], [1500, 2.94113], [2000, 2.88106], [2500, 2.7558], [3000, 2.72832], [3500, 2.6966], [4000, 2.61315], [4500, 2.59919], [5000, 2.56935], [5500, 2.52343], [6000, 2.53973], [6500, 2.50944], [7000, 2.47513], [7500, 2.44834], [8000, 2.42541], [8500, 2.3853], [9000, 2.41099], [9500, 2.37982], [10000, 2.4018], [10500, 2.37378], [11000, 2.32528], [11500, 2.37051], [12000, 2.33285], [12500, 2.31029], [13000, 2.30894], [13500, 2.32729], [14000, 2.28653], [14500, 2.29901], [15000, 2.28136], [15500, 2.27219], [16000, 2.29494], [16500, 2.27017], [17000, 2.25767], [17500, 2.27049], [18000, 2.23898], [18500, 2.28221], [19000, 2.24379], [19500, 2.22379], [20000, 2.21685], [20500, 2.21236], [21000, 2.21327], [21500, 2.22253], [22000, 2.21569], [22500, 2.21685], [23000, 2.21294], [23500, 2.20083], [24000, 2.21079], [24500, 2.19017], [25000, 2.23451], [25500, 2.20332], [26000, 2.18331], [26500, 2.18011], [27000, 2.1742], [27500, 2.20728], [28000, 2.18803], [28500, 2.17996], [29000, 2.1898], [29500, 2.17321], [30000, 2.17693], [30500, 2.15775], [31000, 2.13959], [31500, 2.15158], [32000, 2.17634], [32500, 2.14826], [33000, 2.14511], [33500, 2.15641], [34000, 2.15247], [34500, 2.13987], [35000, 2.14298], [35500, 2.15802], [36000, 2.17984], [36500, 2.1461], [37000, 2.15003], [37500, 2.14614], [38000, 2.13856], [38500, 2.13849], [39000, 2.13115], [39500, 2.14009], [40000, 2.13174], [40500, 2.13969], [41000, 2.11353], [41500, 2.10768], [42000, 2.09008], [42500, 2.10023], [43000, 2.11903], [43500, 2.11996], [44000, 2.12098], [44500, 2.09118], [45000, 2.12967], [45500, 2.11845], [46000, 2.12152], [46500, 2.08717], [47000, 2.10784], [47500, 2.1082], [48000, 2.10977], [48500, 2.12451], [49000, 2.09918], [49500, 2.08963], [50000, 2.1242], [50500, 2.11362], [51000, 2.12512], [51500, 2.08644], [52000, 2.0932], [52500, 2.11561], [53000, 2.08077], [53500, 2.10078], [54000, 2.09755], [54500, 2.10562], [55000, 2.10109], [55500, 2.07946], [56000, 2.06719], [56500, 2.08359], [57000, 2.08264], [57500, 2.08298], [58000, 2.06049], [58500, 2.08647], [59000, 2.08343], [59500, 2.09925], [60000, 2.10007]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `retrieval-n-gram-13` stops improving meaningfully around step 42,000: after that it stays within 2% of the total improvement of its best value (2.060)."
+  }
+ ]
+}

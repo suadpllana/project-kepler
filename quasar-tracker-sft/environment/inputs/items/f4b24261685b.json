@@ -1,0 +1,161 @@
+{
+ "id": "f4b24261685b",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00334",
+  "project": "rm-pairwise",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `rm-pairwise`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Give me a quick description of the train_loss curve of `long-sched`."
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `long-sched` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "long-sched"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"baseline\", \"sweep\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 0.0, \"warmup_steps\": 500, \"batch_size\": 256, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 7166, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 1024, \"n_layers\": 24, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"forums\": 0.152, \"papers\": 0.129, \"legal\": 0.162, \"math\": 0.386, \"web\": 0.304, \"books\": 0.092}, \"eval_every\": 500, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 8, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"e456990\", \"launcher\": \"torchrun\", \"nodes\": 4, \"eval_tasks\": [\"math-4shot\", \"arc-c\", \"mbpp\", \"humaneval\", \"boolq\", \"hellaswag\"]}, \"updated_at\": \"2024-09-25T19:31:19Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Fetching the logged train_loss series.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "long-sched",
+      "key": "train_loss",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 1000, \"points\": [[0, 5.98292], [1000, 4.38711], [2000, 3.87471], [3000, 3.70514], [4000, 3.53692], [5000, 3.37908], [6000, 3.31674], [7000, 3.24669], [8000, 3.21357], [9000, 3.17352], [10000, 3.12629], [11000, 3.13925], [12000, 3.12763], [13000, 3.04821], [14000, 3.03051], [15000, 3.0048], [16000, 3.04126], [17000, 3.00537], [18000, 2.93952], [19000, 2.97234], [20000, 2.94536], [21000, 2.928], [22000, 2.92206], [23000, 2.9184], [24000, 2.91], [25000, 2.89108], [26000, 2.89005], [27000, 2.87255], [28000, 2.88913], [29000, 2.87523], [30000, 2.85619], [31000, 2.85379], [32000, 2.8733], [33000, 2.85548], [34000, 2.84037], [35000, 2.83677], [36000, 2.82661], [37000, 2.82747], [38000, 2.83092], [39000, 2.8154], [40000, 2.83908], [41000, 2.80969], [42000, 2.82139], [43000, 2.82521], [44000, 2.7847], [45000, 2.79037], [46000, 2.81448], [47000, 2.78828], [48000, 2.79744], [49000, 2.76058], [50000, 2.78429], [51000, 2.78015], [52000, 2.79205], [53000, 2.76484], [54000, 2.79716], [55000, 2.74529], [56000, 2.75208], [57000, 2.77998], [58000, 2.76803], [59000, 2.74164], [60000, 2.77199]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `long-sched` starts at 5.983 (step 0) and reaches its minimum of 2.742 at step 59,000; the last logged value is 2.772 at step 60,000. Most of the change happens by step 13,000."
+  }
+ ]
+}

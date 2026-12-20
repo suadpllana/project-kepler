@@ -1,0 +1,140 @@
+{
+ "id": "6b6e039306f7",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01565",
+  "project": "lora-rank",
+  "template": "run_config",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `lora-rank`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Can you tell me the lr and batch size for `lora-n-gram-13`? Is it done?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me pull up `lora-n-gram-13`.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "lora-n-gram-13"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"running\", \"step\": 40900, \"total_steps\": 60000, \"tags\": [\"candidate\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 6e-05, \"warmup_steps\": 500, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.1, \"seed\": 4549, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"fp32\", \"d_model\": 512, \"n_layers\": 24, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"bpe-50k\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"forums\": 0.176, \"code\": 0.17, \"wiki\": 0.312, \"books\": 0.307, \"web\": 0.276, \"dialog\": 0.02, \"legal\": 0.322, \"papers\": 0.356}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 2, \"activation_checkpointing\": true, \"zero_stage\": 3, \"compile\": true, \"git_sha\": \"3ba29ad\", \"launcher\": \"slurm\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/1bedd4dd1e/\", \"eval_tasks\": [\"boolq\", \"triviaqa\", \"arc-c\", \"gsm8k\", \"ifeval\"]}, \"updated_at\": \"2026-12-20T13:42:59Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "`lora-n-gram-13` used a learning rate of 0.0006 with batch size 256. It's still running, at step 40,900 of 60,000."
+  }
+ ]
+}

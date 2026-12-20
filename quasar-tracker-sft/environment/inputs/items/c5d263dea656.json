@@ -1,0 +1,161 @@
+{
+ "id": "c5d263dea656",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00499",
+  "project": "mup-transfer",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `mup-transfer`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did train_loss look over training for `mup-beta-0.1`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `mup-beta-0.1` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "mup-beta-0.1"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 10000, \"total_steps\": 10000, \"tags\": [\"candidate\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 0.0, \"warmup_steps\": 2000, \"batch_size\": 1024, \"seq_len\": 2048, \"weight_decay\": 0.01, \"seed\": 213, \"optimizer\": \"lion\", \"scheduler\": \"cosine\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"fp32\", \"d_model\": 2048, \"n_layers\": 24, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"forums\": 0.258, \"books\": 0.142, \"papers\": 0.264, \"web\": 0.034, \"legal\": 0.237, \"wiki\": 0.329, \"dialog\": 0.287}, \"eval_every\": 500, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 1, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"c9ac883\", \"launcher\": \"torchrun\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/1b845a02ba/\", \"eval_tasks\": [\"bbh-3shot\", \"winogrande\", \"mbpp\", \"piqa\", \"arc-e\"]}, \"updated_at\": \"2024-08-27T01:41:39Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "mup-beta-0.1",
+      "key": "train_loss",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 3.74903], [250, 3.56543], [500, 3.43163], [750, 3.31665], [1000, 3.23397], [1250, 3.15186], [1500, 3.08843], [1750, 3.03092], [2000, 2.98487], [2250, 2.9318], [2500, 2.90388], [2750, 2.86344], [3000, 2.82788], [3250, 2.80597], [3500, 2.77287], [3750, 2.74839], [4000, 2.73156], [4250, 2.70931], [4500, 2.69891], [4750, 2.66546], [5000, 2.65586], [5250, 2.6413], [5500, 2.62908], [5750, 2.61285], [6000, 2.59905], [6250, 2.58529], [6500, 2.57536], [6750, 2.56585], [7000, 2.54786], [7250, 2.53311], [7500, 2.52006], [7750, 2.51764], [8000, 2.51231], [8250, 2.50385], [8500, 2.49166], [8750, 2.48822], [9000, 2.48016], [9250, 2.46824], [9500, 2.458], [9750, 2.45769], [10000, 2.44248]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `mup-beta-0.1` starts at 3.749 (step 0) and reaches its minimum of 2.442 at step 10,000; the last logged value is 2.442 at step 10,000. Most of the change happens by step 6,750."
+  }
+ ]
+}

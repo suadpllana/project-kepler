@@ -1,0 +1,180 @@
+{
+ "id": "898cb6cf234b",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01111",
+  "project": "multilingual-mt",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `multilingual-mt`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Give me a quick description of the val_loss curve of `multilingual-ctx-8k`."
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "multilingual-ctx-8k"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 10000, \"total_steps\": 10000, \"tags\": [\"candidate\", \"lr-sweep\", \"seeds\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 6e-05, \"warmup_steps\": 2000, \"batch_size\": 1024, \"seq_len\": 4096, \"weight_decay\": 0.0, \"seed\": 2912, \"optimizer\": \"lion\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 8, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"math\": 0.082, \"wiki\": 0.21, \"papers\": 0.296, \"legal\": 0.122, \"forums\": 0.395, \"news\": 0.327}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 1, \"compile\": false, \"git_sha\": \"8874816\", \"launcher\": \"slurm\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/41fde90a7c/\", \"eval_tasks\": [\"arc-c\", \"drop\", \"triviaqa\", \"mbpp\", \"math-4shot\", \"arc-e\", \"bbh-3shot\", \"gsm8k\", \"race\"]}, \"updated_at\": \"2024-07-17T19:43:31Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Now the val_loss curve.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "multilingual-ctx-8k",
+      "key": "val_loss",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 5.77268], [250, 5.15857], [500, 4.78211], [750, 4.48671], [1000, 4.30577], [1250, 4.12697], [1500, 3.99123], [1750, 3.86791], [2000, 3.76047], [2250, 3.69592], [2500, 3.61078], [2750, 3.56602], [3000, 3.50767], [3250, 3.46366], [3500, 3.41472], [3750, 3.3401], [4000, 3.31054], [4250, 3.28835], [4500, 3.2515], [4750, 3.2384], [5000, 3.23895], [5250, 3.19733], [5500, 3.16435], [5750, 3.13986], [6000, 3.11207], [6250, 3.07718], [6500, 3.07693], [6750, 3.05803], [7000, 3.0528], [7250, 3.02643], [7500, 3.03201], [7750, 3.00293], [8000, 2.98611], [8250, 2.98793], [8500, 2.95987], [8750, 2.94375], [9000, 2.92601], [9250, 2.93396], [9500, 2.92243], [9750, 2.90509], [10000, 2.87515]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Quick re-check of `multilingual-ctx-8k` so the state I report is current.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "multilingual-ctx-8k"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 10000, \"total_steps\": 10000, \"tags\": [\"candidate\", \"lr-sweep\", \"seeds\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 6e-05, \"warmup_steps\": 2000, \"batch_size\": 1024, \"seq_len\": 4096, \"weight_decay\": 0.0, \"seed\": 2912, \"optimizer\": \"lion\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 8, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"math\": 0.082, \"wiki\": 0.21, \"papers\": 0.296, \"legal\": 0.122, \"forums\": 0.395, \"news\": 0.327}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 1, \"compile\": false, \"git_sha\": \"8874816\", \"launcher\": \"slurm\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/41fde90a7c/\", \"eval_tasks\": [\"arc-c\", \"drop\", \"triviaqa\", \"mbpp\", \"math-4shot\", \"arc-e\", \"bbh-3shot\", \"gsm8k\", \"race\"]}, \"updated_at\": \"2024-07-17T19:43:31Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `multilingual-ctx-8k` starts at 5.773 (step 0) and reaches its minimum of 2.875 at step 10,000; the last logged value is 2.875 at step 10,000. Most of the change happens by step 5,500."
+  }
+ ]
+}

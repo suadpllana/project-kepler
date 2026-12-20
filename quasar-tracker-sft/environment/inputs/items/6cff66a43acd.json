@@ -1,0 +1,161 @@
+{
+ "id": "6cff66a43acd",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00965",
+  "project": "data-mix-q3",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `data-mix-q3`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did val_loss look over training for `long-sched`?"
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `long-sched` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "long-sched"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"lr-sweep\", \"seeds\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0001, \"warmup_steps\": 1000, \"batch_size\": 512, \"seq_len\": 2048, \"weight_decay\": 0.1, \"seed\": 9319, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"fp32\", \"d_model\": 512, \"n_layers\": 12, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"sp-64k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"wiki\": 0.153, \"news\": 0.376, \"legal\": 0.384, \"books\": 0.114, \"papers\": 0.158, \"dialog\": 0.089, \"forums\": 0.392, \"math\": 0.181}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 2, \"activation_checkpointing\": true, \"zero_stage\": 3, \"compile\": true, \"git_sha\": \"6d37b67\", \"launcher\": \"torchrun\", \"nodes\": 2}, \"updated_at\": \"2024-07-18T15:27:12Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "long-sched",
+      "key": "val_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 4.58279], [500, 4.15855], [1000, 3.91152], [1500, 3.7295], [2000, 3.58514], [2500, 3.46197], [3000, 3.3749], [3500, 3.30737], [4000, 3.22427], [4500, 3.17085], [5000, 3.12155], [5500, 3.06263], [6000, 3.02513], [6500, 2.98762], [7000, 2.96515], [7500, 2.92411], [8000, 2.90981], [8500, 2.87355], [9000, 2.85959], [9500, 2.82204], [10000, 2.81132], [10500, 2.77742], [11000, 2.77895], [11500, 2.76139], [12000, 2.73562], [12500, 2.72805], [13000, 2.7171], [13500, 2.70436], [14000, 2.684], [14500, 2.67562], [15000, 2.65519], [15500, 2.64426], [16000, 2.63758], [16500, 2.62608], [17000, 2.60912], [17500, 2.60911], [18000, 2.59168], [18500, 2.58885], [19000, 2.59255], [19500, 2.56858], [20000, 2.56491]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `long-sched` starts at 4.583 (step 0) and reaches its minimum of 2.565 at step 20,000; the last logged value is 2.565 at step 20,000. Most of the change happens by step 11,500."
+  }
+ ]
+}

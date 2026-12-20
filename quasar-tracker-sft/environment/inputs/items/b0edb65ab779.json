@@ -1,0 +1,161 @@
+{
+ "id": "b0edb65ab779",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01094",
+  "project": "retrieval-ft",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `retrieval-ft`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "When does val_loss plateau for `retrieval-rope-500k`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `retrieval-rope-500k` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "retrieval-rope-500k"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"debug\", \"lr-sweep\", \"seeds\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 0.0, \"warmup_steps\": 2000, \"batch_size\": 512, \"seq_len\": 4096, \"weight_decay\": 0.1, \"seed\": 7957, \"optimizer\": \"lion\", \"scheduler\": \"cosine\", \"grad_clip\": 0.5, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 768, \"n_layers\": 12, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"books\": 0.207, \"forums\": 0.31, \"wiki\": 0.314, \"code\": 0.174, \"news\": 0.257, \"dialog\": 0.11, \"legal\": 0.336, \"papers\": 0.113}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 8, \"activation_checkpointing\": true, \"zero_stage\": 3, \"compile\": false, \"git_sha\": \"41f7e3c\", \"launcher\": \"slurm\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/c97281143c/\", \"eval_tasks\": [\"mmlu-5shot\", \"mbpp\"]}, \"updated_at\": \"2024-08-28T00:50:59Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "retrieval-rope-500k",
+      "key": "val_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 3.70226], [500, 2.95732], [1000, 2.66135], [1500, 2.49107], [2000, 2.37878], [2500, 2.29889], [3000, 2.24458], [3500, 2.19488], [4000, 2.15152], [4500, 2.12699], [5000, 2.09629], [5500, 2.07828], [6000, 2.05666], [6500, 2.04098], [7000, 2.02575], [7500, 2.00865], [8000, 1.99893], [8500, 1.98732], [9000, 1.97834], [9500, 1.96954], [10000, 1.95956], [10500, 1.95577], [11000, 1.94295], [11500, 1.93691], [12000, 1.92735], [12500, 1.92755], [13000, 1.92127], [13500, 1.91154], [14000, 1.90769], [14500, 1.90101], [15000, 1.8974], [15500, 1.89186], [16000, 1.89052], [16500, 1.8892], [17000, 1.87959], [17500, 1.8756], [18000, 1.87643], [18500, 1.86746], [19000, 1.87372], [19500, 1.86583], [20000, 1.86598], [20500, 1.86509], [21000, 1.85845], [21500, 1.85745], [22000, 1.85798], [22500, 1.85339], [23000, 1.85214], [23500, 1.84717], [24000, 1.84547], [24500, 1.84323], [25000, 1.84806], [25500, 1.84168], [26000, 1.83938], [26500, 1.84091], [27000, 1.83771], [27500, 1.83251], [28000, 1.83215], [28500, 1.83265], [29000, 1.82917], [29500, 1.82794], [30000, 1.82669], [30500, 1.82337], [31000, 1.82214], [31500, 1.82565], [32000, 1.81458], [32500, 1.81764], [33000, 1.81962], [33500, 1.82183], [34000, 1.81577], [34500, 1.81246], [35000, 1.81633], [35500, 1.81303], [36000, 1.80931], [36500, 1.80971], [37000, 1.81152], [37500, 1.80574], [38000, 1.81181], [38500, 1.8109], [39000, 1.80487], [39500, 1.80817], [40000, 1.8033]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `retrieval-rope-500k` stops improving meaningfully around step 26,000: after that it stays within 2% of the total improvement of its best value (1.803)."
+  }
+ ]
+}

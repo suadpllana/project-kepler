@@ -1,0 +1,161 @@
+{
+ "id": "155221cdbb1b",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00101",
+  "project": "spec-decode",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `spec-decode`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "When does train_loss plateau for `pilot`?"
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `pilot` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "pilot"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 5000, \"total_steps\": 5000, \"tags\": [\"candidate\", \"debug\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 2e-05, \"warmup_steps\": 500, \"batch_size\": 1024, \"seq_len\": 4096, \"weight_decay\": 0.0, \"seed\": 8680, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"fp32\", \"d_model\": 512, \"n_layers\": 8, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"news\": 0.15, \"dialog\": 0.243, \"legal\": 0.124, \"wiki\": 0.318, \"code\": 0.056, \"math\": 0.336, \"papers\": 0.071}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 2, \"activation_checkpointing\": false, \"zero_stage\": 3, \"compile\": true, \"git_sha\": \"69dc7f6\", \"launcher\": \"torchrun\", \"nodes\": 4, \"eval_tasks\": [\"bbh-3shot\", \"math-4shot\", \"winogrande\"]}, \"updated_at\": \"2024-07-19T12:42:21Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Fetching the logged train_loss series.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "pilot",
+      "key": "train_loss",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 4.29323], [250, 3.93528], [500, 3.75228], [750, 3.57175], [1000, 3.43315], [1250, 3.32657], [1500, 3.21992], [1750, 3.17496], [2000, 3.1166], [2250, 3.07113], [2500, 3.01753], [2750, 2.96942], [3000, 2.92254], [3250, 2.9265], [3500, 2.91306], [3750, 2.8953], [4000, 2.85042], [4250, 2.84543], [4500, 2.78654], [4750, 2.77048], [5000, 2.78451]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "The train_loss curve for `pilot` flattens out at about step 4,500 (best 2.770)."
+  }
+ ]
+}

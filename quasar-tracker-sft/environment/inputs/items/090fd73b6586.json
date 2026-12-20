@@ -1,0 +1,161 @@
+{
+ "id": "090fd73b6586",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00568",
+  "project": "distill-1b",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `distill-1b`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "When does val_loss plateau for `distill-pack-off`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `distill-pack-off` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "distill-pack-off"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"debug\", \"lr-sweep\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 2e-05, \"warmup_steps\": 1000, \"batch_size\": 512, \"seq_len\": 1024, \"weight_decay\": 0.1, \"seed\": 7545, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 16, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"papers\": 0.305, \"math\": 0.273, \"dialog\": 0.096, \"code\": 0.141, \"news\": 0.086, \"web\": 0.234, \"legal\": 0.299, \"wiki\": 0.064}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 4, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"fb42369\", \"launcher\": \"torchrun\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/7345831e6f/\", \"eval_tasks\": [\"bbh-3shot\", \"triviaqa\"]}, \"updated_at\": \"2024-08-25T15:49:34Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the val_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "distill-pack-off",
+      "key": "val_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 3.68427], [500, 2.82809], [1000, 2.54438], [1500, 2.39929], [2000, 2.30662], [2500, 2.2344], [3000, 2.18344], [3500, 2.14432], [4000, 2.11321], [4500, 2.07664], [5000, 2.06228], [5500, 2.04717], [6000, 2.0308], [6500, 2.01381], [7000, 1.99863], [7500, 1.9883], [8000, 1.97333], [8500, 1.95941], [9000, 1.95973], [9500, 1.94156], [10000, 1.93555], [10500, 1.93228], [11000, 1.92825], [11500, 1.92087], [12000, 1.90728], [12500, 1.90504], [13000, 1.90182], [13500, 1.89538], [14000, 1.88504], [14500, 1.88163], [15000, 1.88209], [15500, 1.87882], [16000, 1.87447], [16500, 1.86851], [17000, 1.8657], [17500, 1.87002], [18000, 1.85833], [18500, 1.85735], [19000, 1.86054], [19500, 1.85819], [20000, 1.85104], [20500, 1.84502], [21000, 1.84801], [21500, 1.84256], [22000, 1.83754], [22500, 1.83498], [23000, 1.83334], [23500, 1.83113], [24000, 1.82843], [24500, 1.83441], [25000, 1.82706], [25500, 1.83129], [26000, 1.82014], [26500, 1.82679], [27000, 1.82038], [27500, 1.81709], [28000, 1.81616], [28500, 1.82436], [29000, 1.81552], [29500, 1.81566], [30000, 1.81074], [30500, 1.80805], [31000, 1.8068], [31500, 1.80565], [32000, 1.80203], [32500, 1.8085], [33000, 1.80645], [33500, 1.80471], [34000, 1.80384], [34500, 1.80091], [35000, 1.79416], [35500, 1.79708], [36000, 1.793], [36500, 1.79638], [37000, 1.79501], [37500, 1.79387], [38000, 1.79189], [38500, 1.78913], [39000, 1.79116], [39500, 1.78616], [40000, 1.79284]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "The val_loss curve for `distill-pack-off` flattens out at about step 26,000 (best 1.786)."
+  }
+ ]
+}

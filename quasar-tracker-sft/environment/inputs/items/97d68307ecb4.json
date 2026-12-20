@@ -1,0 +1,161 @@
+{
+ "id": "97d68307ecb4",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01188",
+  "project": "vit-pretrain",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `vit-pretrain`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "When does train_loss plateau for `final`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `final` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "final"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"debug\", \"seeds\", \"sweep\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 0.0, \"warmup_steps\": 2000, \"batch_size\": 256, \"seq_len\": 4096, \"weight_decay\": 0.01, \"seed\": 9492, \"optimizer\": \"lion\", \"scheduler\": \"cosine\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 24, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"code\": 0.392, \"math\": 0.269, \"wiki\": 0.315, \"forums\": 0.226, \"papers\": 0.346}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 2, \"activation_checkpointing\": true, \"zero_stage\": 3, \"compile\": true, \"git_sha\": \"e98555e\", \"launcher\": \"torchrun\", \"nodes\": 1, \"eval_tasks\": [\"arc-c\", \"triviaqa\", \"winogrande\", \"mbpp\", \"ifeval\", \"arc-e\", \"nq-open\"]}, \"updated_at\": \"2024-08-26T21:10:23Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the train_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "final",
+      "key": "train_loss",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 4.11159], [250, 3.65696], [500, 3.41743], [750, 3.25033], [1000, 3.11226], [1250, 2.9997], [1500, 2.91399], [1750, 2.84215], [2000, 2.80118], [2250, 2.73775], [2500, 2.71462], [2750, 2.70399], [3000, 2.60814], [3250, 2.6111], [3500, 2.55637], [3750, 2.52607], [4000, 2.47903], [4250, 2.52458], [4500, 2.47097], [4750, 2.48428], [5000, 2.46406], [5250, 2.46055], [5500, 2.42681], [5750, 2.41979], [6000, 2.38559], [6250, 2.40304], [6500, 2.34239], [6750, 2.35645], [7000, 2.37494], [7250, 2.37099], [7500, 2.35585], [7750, 2.3441], [8000, 2.32654], [8250, 2.32721], [8500, 2.29456], [8750, 2.31677], [9000, 2.25193], [9250, 2.30575], [9500, 2.30101], [9750, 2.29784], [10000, 2.27306], [10250, 2.2669], [10500, 2.27081], [10750, 2.26214], [11000, 2.25231], [11250, 2.22794], [11500, 2.25998], [11750, 2.21939], [12000, 2.22098], [12250, 2.25569], [12500, 2.21588], [12750, 2.21254], [13000, 2.25793], [13250, 2.21376], [13500, 2.20069], [13750, 2.24429], [14000, 2.19551], [14250, 2.21414], [14500, 2.20033], [14750, 2.22353], [15000, 2.19705], [15250, 2.21335], [15500, 2.18494], [15750, 2.19109], [16000, 2.17377], [16250, 2.14059], [16500, 2.15752], [16750, 2.15068], [17000, 2.16068], [17250, 2.18214], [17500, 2.18283], [17750, 2.13185], [18000, 2.13054], [18250, 2.15845], [18500, 2.16169], [18750, 2.15686], [19000, 2.144], [19250, 2.10373], [19500, 2.14478], [19750, 2.13299], [20000, 2.14629]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "The train_loss curve for `final` flattens out at about step 16,250 (best 2.104)."
+  }
+ ]
+}

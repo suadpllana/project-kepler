@@ -1,0 +1,161 @@
+{
+ "id": "30af2d2c7c48",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00987",
+  "project": "reward-ens",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `reward-ens`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did train_loss look over training for `reward-dedup-strict`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Checking `reward-dedup-strict` first.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "reward-dedup-strict"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"ablation\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 0.0, \"warmup_steps\": 2000, \"batch_size\": 1024, \"seq_len\": 2048, \"weight_decay\": 0.1, \"seed\": 706, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 1024, \"n_layers\": 16, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"papers\": 0.142, \"math\": 0.066, \"web\": 0.162, \"legal\": 0.2, \"forums\": 0.034, \"dialog\": 0.2}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 4, \"activation_checkpointing\": true, \"zero_stage\": 3, \"compile\": true, \"git_sha\": \"0bc3180\", \"launcher\": \"torchrun\", \"nodes\": 4, \"output_dir\": \"s3://ml-ckpt/b49bf7c04a/\", \"eval_tasks\": [\"boolq\", \"math-4shot\", \"arc-e\", \"humaneval\", \"piqa\", \"mmlu-5shot\", \"race\", \"nq-open\", \"drop\"]}, \"updated_at\": \"2024-06-14T10:22:55Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Now the train_loss curve.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "reward-dedup-strict",
+      "key": "train_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 5.62182], [500, 5.03759], [1000, 4.67543], [1500, 4.43186], [2000, 4.23782], [2500, 4.08075], [3000, 3.93733], [3500, 3.866], [4000, 3.77135], [4500, 3.68126], [5000, 3.65699], [5500, 3.56812], [6000, 3.53434], [6500, 3.48852], [7000, 3.42713], [7500, 3.40288], [8000, 3.35104], [8500, 3.3385], [9000, 3.30152], [9500, 3.25481], [10000, 3.25294], [10500, 3.19744], [11000, 3.22874], [11500, 3.20278], [12000, 3.18438], [12500, 3.1203], [13000, 3.12169], [13500, 3.11453], [14000, 3.09729], [14500, 3.12112], [15000, 3.09084], [15500, 3.05643], [16000, 3.05322], [16500, 3.05488], [17000, 2.99428], [17500, 2.98434], [18000, 2.99159], [18500, 2.99784], [19000, 2.9634], [19500, 2.95746], [20000, 3.00096]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `reward-dedup-strict` starts at 5.622 (step 0) and reaches its minimum of 2.957 at step 19,500; the last logged value is 3.001 at step 20,000. Most of the change happens by step 10,500."
+  }
+ ]
+}

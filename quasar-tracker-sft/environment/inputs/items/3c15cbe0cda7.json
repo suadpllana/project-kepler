@@ -1,0 +1,161 @@
+{
+ "id": "3c15cbe0cda7",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00051",
+  "project": "warmup-study",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `warmup-study`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Around which step did val_acc stop improving in `repro-0`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `repro-0` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "repro-0"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"ablation\", \"candidate\", \"repro\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 2e-05, \"warmup_steps\": 2000, \"batch_size\": 256, \"seq_len\": 4096, \"weight_decay\": 0.1, \"seed\": 8256, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 1024, \"n_layers\": 12, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"code\": 0.313, \"forums\": 0.144, \"web\": 0.333, \"legal\": 0.31, \"math\": 0.108, \"news\": 0.021, \"wiki\": 0.289, \"dialog\": 0.266}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 2, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"404b6e9\", \"launcher\": \"torchrun\", \"nodes\": 2}, \"updated_at\": \"2024-08-17T21:06:25Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Now the val_acc curve.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "repro-0",
+      "key": "val_acc",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 3.44019], [250, 3.25224], [500, 3.08902], [750, 2.98988], [1000, 2.93565], [1250, 2.8627], [1500, 2.84914], [1750, 2.77515], [2000, 2.7298], [2250, 2.6899], [2500, 2.65726], [2750, 2.61161], [3000, 2.59422], [3250, 2.57984], [3500, 2.53111], [3750, 2.53689], [4000, 2.53564], [4250, 2.495], [4500, 2.47061], [4750, 2.48593], [5000, 2.44139], [5250, 2.42598], [5500, 2.43167], [5750, 2.39653], [6000, 2.3746], [6250, 2.37986], [6500, 2.36175], [6750, 2.37349], [7000, 2.36856], [7250, 2.3824], [7500, 2.34939], [7750, 2.38793], [8000, 2.35417], [8250, 2.34322], [8500, 2.29618], [8750, 2.31481], [9000, 2.34781], [9250, 2.28192], [9500, 2.32413], [9750, 2.26866], [10000, 2.26144]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_acc for `repro-0` stops improving meaningfully around step 0: after that it stays within 2% of the total improvement of its best value (3.440)."
+  }
+ ]
+}

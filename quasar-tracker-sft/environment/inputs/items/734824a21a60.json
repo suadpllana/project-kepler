@@ -1,0 +1,161 @@
+{
+ "id": "734824a21a60",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01240",
+  "project": "batch-scaling",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `batch-scaling`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did val_acc look over training for `ablate-1`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Checking `ablate-1` first.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "ablate-1"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"lr-sweep\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 6e-05, \"warmup_steps\": 2000, \"batch_size\": 1024, \"seq_len\": 4096, \"weight_decay\": 0.1, \"seed\": 6160, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 24, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"web\": 0.121, \"papers\": 0.082, \"wiki\": 0.213, \"forums\": 0.375, \"math\": 0.399, \"code\": 0.094, \"news\": 0.352}, \"eval_every\": 500, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 3, \"compile\": false, \"git_sha\": \"cc124f5\", \"launcher\": \"slurm\", \"nodes\": 1, \"eval_tasks\": [\"humaneval\", \"triviaqa\", \"arc-c\", \"gsm8k\"]}, \"updated_at\": \"2024-09-10T03:29:55Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Now the val_acc curve.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "ablate-1",
+      "key": "val_acc",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 1000, \"points\": [[0, 0.40552], [1000, 0.58187], [2000, 0.62355], [3000, 0.64132], [4000, 0.65393], [5000, 0.66624], [6000, 0.67402], [7000, 0.68603], [8000, 0.68511], [9000, 0.68795], [10000, 0.69217], [11000, 0.69937], [12000, 0.70127], [13000, 0.70247], [14000, 0.70847], [15000, 0.70762], [16000, 0.71114], [17000, 0.70658], [18000, 0.71164], [19000, 0.71448], [20000, 0.7132], [21000, 0.71811], [22000, 0.71452], [23000, 0.71863], [24000, 0.72187], [25000, 0.71976], [26000, 0.71476], [27000, 0.71809], [28000, 0.72061], [29000, 0.72722], [30000, 0.7243], [31000, 0.7221], [32000, 0.72903], [33000, 0.72364], [34000, 0.72504], [35000, 0.73039], [36000, 0.72973], [37000, 0.7282], [38000, 0.73023], [39000, 0.73097], [40000, 0.72703]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_acc for `ablate-1` starts at 0.4055 (step 0) and reaches its maximum of 0.7310 at step 39,000; the last logged value is 0.7270 at step 40,000. Most of the change happens by step 11,000."
+  }
+ ]
+}

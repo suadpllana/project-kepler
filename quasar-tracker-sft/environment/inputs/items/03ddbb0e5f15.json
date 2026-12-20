@@ -1,0 +1,153 @@
+{
+ "id": "03ddbb0e5f15",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01249",
+  "project": "warmup-study",
+  "template": "config_diff",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `warmup-study`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Diff the configs of `baseline` and `ablate-2` for me."
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "baseline"
+     }
+    },
+    {
+     "id": "call_2",
+     "name": "get_run",
+     "arguments": {
+      "run": "ablate-2"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"crashed\", \"step\": 38050, \"total_steps\": 60000, \"tags\": [\"baseline\", \"seeds\", \"wd-sweep\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 2e-05, \"warmup_steps\": 2000, \"batch_size\": 1024, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 2110, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 12, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"sp-64k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"math\": 0.022, \"forums\": 0.246, \"dialog\": 0.24, \"papers\": 0.396, \"code\": 0.197, \"wiki\": 0.072, \"books\": 0.342}, \"eval_every\": 500, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 2, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"3bc8de2\", \"launcher\": \"slurm\", \"nodes\": 2, \"eval_tasks\": [\"gsm8k\"]}, \"updated_at\": \"2024-08-13T20:09:51Z\"}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"baseline\", \"debug\", \"lr-sweep\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0, \"warmup_steps\": 500, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.1, \"seed\": 596, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 768, \"n_layers\": 8, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"papers\": 0.1, \"books\": 0.376, \"forums\": 0.188, \"code\": 0.164, \"dialog\": 0.028, \"news\": 0.311, \"wiki\": 0.243}, \"eval_every\": 500, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 1, \"activation_checkpointing\": false, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"ff79e1d\", \"launcher\": \"torchrun\", \"nodes\": 2, \"eval_tasks\": [\"piqa\", \"triviaqa\"]}, \"updated_at\": \"2024-07-14T06:01:50Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Going from `baseline` to `ablate-2`, 18 config values change: `batch_size`: 1024 -> 256; `compile`: False -> True; `d_model`: 2048 -> 768; `data_mix`: {'math': 0.022, 'forums': 0.246, 'dialog': 0.24, 'papers': 0.396, 'code': 0.197, 'wiki': 0.072, 'books': 0.342} -> {'papers': 0.1, 'books': 0.376, 'forums': 0.188, 'code': 0.164, 'dialog': 0.028, 'news': 0.311, 'wiki': 0.243}; `ema_decay`: 0.999 -> None; `eval_tasks`: ['gsm8k'] -> ['piqa', 'triviaqa']; `git_sha`: 3bc8de2 -> ff79e1d; `grad_accum`: 2 -> 1 (and 10 more)."
+  }
+ ]
+}

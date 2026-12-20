@@ -1,0 +1,161 @@
+{
+ "id": "af34a5129766",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01179",
+  "project": "mup-transfer",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `mup-transfer`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Around which step did val_loss stop improving in `sweep-a`?"
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `sweep-a` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "sweep-a"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"repro\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 2e-05, \"warmup_steps\": 1000, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.1, \"seed\": 4549, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 12, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"math\": 0.064, \"books\": 0.264, \"news\": 0.111, \"wiki\": 0.142, \"dialog\": 0.078, \"papers\": 0.324, \"legal\": 0.212}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"9241363\", \"launcher\": \"torchrun\", \"nodes\": 2, \"eval_tasks\": [\"triviaqa\", \"race\"]}, \"updated_at\": \"2024-07-18T06:47:28Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the val_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "sweep-a",
+      "key": "val_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 4.99073], [500, 4.7016], [1000, 4.51116], [1500, 4.37336], [2000, 4.27211], [2500, 4.17676], [3000, 4.10785], [3500, 4.04438], [4000, 3.98878], [4500, 3.95046], [5000, 3.91449], [5500, 3.86415], [6000, 3.83679], [6500, 3.80569], [7000, 3.78382], [7500, 3.75951], [8000, 3.72681], [8500, 3.70907], [9000, 3.69182], [9500, 3.6724], [10000, 3.65912], [10500, 3.63195], [11000, 3.62306], [11500, 3.60706], [12000, 3.59479], [12500, 3.57959], [13000, 3.56749], [13500, 3.55532], [14000, 3.54087], [14500, 3.54018], [15000, 3.52695], [15500, 3.51068], [16000, 3.50282], [16500, 3.50093], [17000, 3.48337], [17500, 3.47294], [18000, 3.47554], [18500, 3.46536], [19000, 3.45053], [19500, 3.44766], [20000, 3.43522], [20500, 3.43408], [21000, 3.42293], [21500, 3.41931], [22000, 3.41329], [22500, 3.40832], [23000, 3.40427], [23500, 3.39427], [24000, 3.38539], [24500, 3.38608], [25000, 3.386], [25500, 3.37221], [26000, 3.36532], [26500, 3.36337], [27000, 3.35555], [27500, 3.35783], [28000, 3.34823], [28500, 3.33822], [29000, 3.33637], [29500, 3.33476], [30000, 3.33604], [30500, 3.33114], [31000, 3.32283], [31500, 3.3199], [32000, 3.30955], [32500, 3.3102], [33000, 3.30826], [33500, 3.3022], [34000, 3.29766], [34500, 3.29524], [35000, 3.2942], [35500, 3.28933], [36000, 3.28606], [36500, 3.27848], [37000, 3.28339], [37500, 3.27555], [38000, 3.27703], [38500, 3.27094], [39000, 3.27206], [39500, 3.26511], [40000, 3.26954]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `sweep-a` stops improving meaningfully around step 34,000: after that it stays within 2% of the total improvement of its best value (3.265)."
+  }
+ ]
+}

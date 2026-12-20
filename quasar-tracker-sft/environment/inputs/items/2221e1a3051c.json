@@ -1,0 +1,180 @@
+{
+ "id": "2221e1a3051c",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00166",
+  "project": "pretrain-350m",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `pretrain-350m`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Give me a quick description of the val_loss curve of `pretrain-alibi`."
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `pretrain-alibi` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "pretrain-alibi"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"baseline\", \"repro\", \"seeds\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 3e-05, \"warmup_steps\": 2000, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.01, \"seed\": 3697, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 768, \"n_layers\": 8, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"papers\": 0.314, \"forums\": 0.277, \"dialog\": 0.162, \"web\": 0.166, \"wiki\": 0.098}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"9735572\", \"launcher\": \"torchrun\", \"nodes\": 4, \"output_dir\": \"s3://ml-ckpt/dcd4961e6a/\", \"eval_tasks\": [\"arc-e\", \"race\", \"lambada\", \"piqa\", \"arc-c\", \"mbpp\", \"humaneval\"]}, \"updated_at\": \"2024-09-17T17:53:15Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Fetching the logged val_loss series.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "pretrain-alibi",
+      "key": "val_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 5.50224], [500, 4.78654], [1000, 4.44045], [1500, 4.23506], [2000, 4.08805], [2500, 3.9653], [3000, 3.84749], [3500, 3.78849], [4000, 3.71976], [4500, 3.68317], [5000, 3.62334], [5500, 3.58936], [6000, 3.5355], [6500, 3.52298], [7000, 3.4919], [7500, 3.4634], [8000, 3.43063], [8500, 3.4201], [9000, 3.40149], [9500, 3.38907], [10000, 3.3551], [10500, 3.33582], [11000, 3.34996], [11500, 3.31348], [12000, 3.30088], [12500, 3.30258], [13000, 3.27549], [13500, 3.27438], [14000, 3.25016], [14500, 3.25959], [15000, 3.25998], [15500, 3.246], [16000, 3.23393], [16500, 3.21709], [17000, 3.22895], [17500, 3.21954], [18000, 3.22959], [18500, 3.22458], [19000, 3.20402], [19500, 3.1959], [20000, 3.18968]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Confirming `pretrain-alibi`'s status again.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "pretrain-alibi"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"baseline\", \"repro\", \"seeds\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 3e-05, \"warmup_steps\": 2000, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.01, \"seed\": 3697, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 768, \"n_layers\": 8, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"papers\": 0.314, \"forums\": 0.277, \"dialog\": 0.162, \"web\": 0.166, \"wiki\": 0.098}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"9735572\", \"launcher\": \"torchrun\", \"nodes\": 4, \"output_dir\": \"s3://ml-ckpt/dcd4961e6a/\", \"eval_tasks\": [\"arc-e\", \"race\", \"lambada\", \"piqa\", \"arc-c\", \"mbpp\", \"humaneval\"]}, \"updated_at\": \"2024-09-17T17:53:15Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `pretrain-alibi` starts at 5.502 (step 0) and reaches its minimum of 3.190 at step 20,000; the last logged value is 3.190 at step 20,000. Most of the change happens by step 8,500."
+  }
+ ]
+}

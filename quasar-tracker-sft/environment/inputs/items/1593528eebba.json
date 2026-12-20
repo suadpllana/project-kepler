@@ -1,0 +1,161 @@
+{
+ "id": "1593528eebba",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00546",
+  "project": "sparse-attn",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `sparse-attn`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Around which step did train_loss stop improving in `sparse-mlp-4x`?"
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `sparse-mlp-4x` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "sparse-mlp-4x"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"sweep\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 3e-05, \"warmup_steps\": 500, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.1, \"seed\": 5957, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"fp32\", \"d_model\": 512, \"n_layers\": 8, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"sp-64k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"wiki\": 0.083, \"papers\": 0.142, \"web\": 0.391, \"legal\": 0.157, \"news\": 0.092, \"dialog\": 0.312, \"books\": 0.315, \"forums\": 0.125, \"code\": 0.08}, \"eval_every\": 500, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"2e3c7ca\", \"launcher\": \"slurm\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/9bf8553581/\", \"eval_tasks\": [\"drop\", \"triviaqa\", \"arc-c\"]}, \"updated_at\": \"2024-06-17T22:20:00Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Now the train_loss curve.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "sparse-mlp-4x",
+      "key": "train_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 4.50269], [500, 3.8263], [1000, 3.57578], [1500, 3.44495], [2000, 3.36429], [2500, 3.31506], [3000, 3.24325], [3500, 3.20817], [4000, 3.18338], [4500, 3.14376], [5000, 3.11299], [5500, 3.10123], [6000, 3.06023], [6500, 3.05426], [7000, 3.05957], [7500, 3.02497], [8000, 3.01846], [8500, 3.01415], [9000, 2.9816], [9500, 2.96944], [10000, 2.96154], [10500, 3.00312], [11000, 2.96405], [11500, 2.95296], [12000, 2.94153], [12500, 2.94263], [13000, 2.92499], [13500, 2.9231], [14000, 2.9136], [14500, 2.91641], [15000, 2.91225], [15500, 2.92092], [16000, 2.90939], [16500, 2.86618], [17000, 2.8942], [17500, 2.88624], [18000, 2.89785], [18500, 2.89816], [19000, 2.88025], [19500, 2.86756], [20000, 2.87006], [20500, 2.84852], [21000, 2.85554], [21500, 2.85852], [22000, 2.87554], [22500, 2.84599], [23000, 2.87176], [23500, 2.8408], [24000, 2.83343], [24500, 2.83506], [25000, 2.87093], [25500, 2.83903], [26000, 2.85029], [26500, 2.8324], [27000, 2.83306], [27500, 2.8305], [28000, 2.82577], [28500, 2.80799], [29000, 2.82291], [29500, 2.82744], [30000, 2.82679], [30500, 2.80853], [31000, 2.82354], [31500, 2.81012], [32000, 2.82553], [32500, 2.82232], [33000, 2.81302], [33500, 2.79926], [34000, 2.81963], [34500, 2.7816], [35000, 2.8199], [35500, 2.80569], [36000, 2.79392], [36500, 2.8021], [37000, 2.79891], [37500, 2.80328], [38000, 2.79866], [38500, 2.78321], [39000, 2.80772], [39500, 2.79948], [40000, 2.792], [40500, 2.77719], [41000, 2.79131], [41500, 2.77618], [42000, 2.79223], [42500, 2.80436], [43000, 2.78565], [43500, 2.78193], [44000, 2.78031], [44500, 2.79285], [45000, 2.77348], [45500, 2.77437], [46000, 2.78452], [46500, 2.78293], [47000, 2.76168], [47500, 2.77976], [48000, 2.76381], [48500, 2.75812], [49000, 2.76168], [49500, 2.77212], [50000, 2.77324], [50500, 2.76676], [51000, 2.75904], [51500, 2.76742], [52000, 2.75031], [52500, 2.76528], [53000, 2.75823], [53500, 2.76067], [54000, 2.75569], [54500, 2.76567], [55000, 2.76614], [55500, 2.74579], [56000, 2.74676], [56500, 2.74158], [57000, 2.76009], [57500, 2.76625], [58000, 2.74323], [58500, 2.75384], [59000, 2.7534], [59500, 2.74932], [60000, 2.75948]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "The train_loss curve for `sparse-mlp-4x` flattens out at about step 41,500 (best 2.742)."
+  }
+ ]
+}

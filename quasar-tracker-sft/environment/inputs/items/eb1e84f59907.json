@@ -1,0 +1,161 @@
+{
+ "id": "eb1e84f59907",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01082",
+  "project": "tokenizer-bpe",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `tokenizer-bpe`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "When does train_loss plateau for `tokenizer-gqa-4`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `tokenizer-gqa-4` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "tokenizer-gqa-4"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"ablation\", \"candidate\", \"debug\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 0.0, \"warmup_steps\": 2000, \"batch_size\": 512, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 7718, \"optimizer\": \"lion\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 12, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"forums\": 0.039, \"papers\": 0.188, \"web\": 0.34, \"books\": 0.069, \"legal\": 0.053, \"code\": 0.132, \"news\": 0.256, \"math\": 0.049, \"dialog\": 0.394}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 8, \"activation_checkpointing\": false, \"zero_stage\": 1, \"compile\": false, \"git_sha\": \"c9d7894\", \"launcher\": \"slurm\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/166fc7f01f/\", \"eval_tasks\": [\"ifeval\", \"mbpp\"]}, \"updated_at\": \"2024-08-20T14:23:55Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Now the train_loss curve.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "tokenizer-gqa-4",
+      "key": "train_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 4.40202], [500, 3.75419], [1000, 3.46227], [1500, 3.2919], [2000, 3.17797], [2500, 3.08915], [3000, 3.03333], [3500, 2.98536], [4000, 2.93233], [4500, 2.90208], [5000, 2.86587], [5500, 2.83696], [6000, 2.81598], [6500, 2.78021], [7000, 2.778], [7500, 2.76], [8000, 2.73916], [8500, 2.72678], [9000, 2.7111], [9500, 2.69457], [10000, 2.69413], [10500, 2.68182], [11000, 2.65686], [11500, 2.64987], [12000, 2.66196], [12500, 2.63923], [13000, 2.63705], [13500, 2.62448], [14000, 2.60252], [14500, 2.61165], [15000, 2.60125], [15500, 2.5967], [16000, 2.59764], [16500, 2.58709], [17000, 2.58727], [17500, 2.57617], [18000, 2.57543], [18500, 2.57893], [19000, 2.56356], [19500, 2.55963], [20000, 2.54787], [20500, 2.55029], [21000, 2.55168], [21500, 2.5505], [22000, 2.53547], [22500, 2.5448], [23000, 2.53187], [23500, 2.53496], [24000, 2.53585], [24500, 2.51666], [25000, 2.52862], [25500, 2.51815], [26000, 2.52767], [26500, 2.51259], [27000, 2.50019], [27500, 2.50635], [28000, 2.51177], [28500, 2.50592], [29000, 2.49997], [29500, 2.50621], [30000, 2.51253], [30500, 2.50291], [31000, 2.48272], [31500, 2.49357], [32000, 2.49992], [32500, 2.50707], [33000, 2.48535], [33500, 2.49125], [34000, 2.4788], [34500, 2.48542], [35000, 2.47904], [35500, 2.47232], [36000, 2.47038], [36500, 2.47363], [37000, 2.45923], [37500, 2.47455], [38000, 2.47653], [38500, 2.47157], [39000, 2.45603], [39500, 2.46323], [40000, 2.46003]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `tokenizer-gqa-4` stops improving meaningfully around step 31,000: after that it stays within 2% of the total improvement of its best value (2.456)."
+  }
+ ]
+}

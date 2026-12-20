@@ -1,0 +1,161 @@
+{
+ "id": "42ef019747ed",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00400",
+  "project": "grpo-math",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `grpo-math`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Can you summarize how val_acc evolved for `sweep-d`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `sweep-d` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "sweep-d"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 5000, \"total_steps\": 5000, \"tags\": [\"ablation\", \"candidate\", \"seeds\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 3e-05, \"warmup_steps\": 1000, \"batch_size\": 512, \"seq_len\": 2048, \"weight_decay\": 0.1, \"seed\": 8642, \"optimizer\": \"lion\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 1024, \"n_layers\": 8, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"news\": 0.021, \"dialog\": 0.107, \"papers\": 0.302, \"wiki\": 0.033, \"forums\": 0.318, \"code\": 0.255, \"legal\": 0.144, \"web\": 0.094}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 8, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"7434dc7\", \"launcher\": \"slurm\", \"nodes\": 2}, \"updated_at\": \"2024-06-15T13:06:12Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the val_acc history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "sweep-d",
+      "key": "val_acc",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 0.17496], [500, 0.24268], [1000, 0.27437], [1500, 0.30514], [2000, 0.32987], [2500, 0.34894], [3000, 0.35661], [3500, 0.37533], [4000, 0.38756], [4500, 0.3901], [5000, 0.39605]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_acc for `sweep-d` starts at 0.1750 (step 0) and reaches its maximum of 0.3961 at step 5,000; the last logged value is 0.3961 at step 5,000. Most of the change happens by step 3,500."
+  }
+ ]
+}

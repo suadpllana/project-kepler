@@ -1,0 +1,159 @@
+{
+ "id": "e1191e2d0bfc",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00533",
+  "project": "instr-mix",
+  "template": "run_config",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `instr-mix`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Can you tell me the lr and batch size for `baseline-v2`? Is it done?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "baseline-v2"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"baseline\", \"sweep\", \"wd-sweep\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 6e-05, \"warmup_steps\": 1000, \"batch_size\": 512, \"seq_len\": 2048, \"weight_decay\": 0.0, \"seed\": 4217, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 8, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"dialog\": 0.302, \"legal\": 0.222, \"papers\": 0.115, \"code\": 0.191, \"news\": 0.356}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 2, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": false, \"git_sha\": \"235532e\", \"launcher\": \"torchrun\", \"nodes\": 2, \"eval_tasks\": [\"piqa\"]}, \"updated_at\": \"2024-09-25T19:59:57Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Quick re-check of `baseline-v2` so the state I report is current.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_run",
+     "arguments": {
+      "run": "baseline-v2"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"baseline\", \"sweep\", \"wd-sweep\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 6e-05, \"warmup_steps\": 1000, \"batch_size\": 512, \"seq_len\": 2048, \"weight_decay\": 0.0, \"seed\": 4217, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 8, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"dialog\": 0.302, \"legal\": 0.222, \"papers\": 0.115, \"code\": 0.191, \"news\": 0.356}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 2, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": false, \"git_sha\": \"235532e\", \"launcher\": \"torchrun\", \"nodes\": 2, \"eval_tasks\": [\"piqa\"]}, \"updated_at\": \"2024-09-25T19:59:57Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Learning rate 0.0006, batch size 512. It finished all 40,000 steps."
+  }
+ ]
+}

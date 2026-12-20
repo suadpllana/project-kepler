@@ -1,0 +1,2 @@
+{"ts":"2026-12-20T12:40:23.701Z","ev":"pool_start","role":"pool","workers":8,"routing":"project","releases":39584,"span_s":3803.0,"per_job":{"evalbot-regression":38000,"tracker-qa":1584}}
+{"ts":"2026-12-20T13:43:46.749Z","ev":"pool_stop","role":"pool","elapsed_s":3803.0,"blocked_s":67.0,"exit_codes":[0,0,0,0,0,0,0,0]}

@@ -1,0 +1,159 @@
+{
+ "id": "9eee7fb696c0",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00380",
+  "project": "spec-decode",
+  "template": "run_config",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `spec-decode`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Can you tell me the lr and batch size for `ema`? Is it done?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "ema"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 10000, \"total_steps\": 10000, \"tags\": [\"lr-sweep\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 6e-05, \"warmup_steps\": 2000, \"batch_size\": 512, \"seq_len\": 2048, \"weight_decay\": 0.1, \"seed\": 9981, \"optimizer\": \"lion\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"fp32\", \"d_model\": 768, \"n_layers\": 24, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"dialog\": 0.358, \"wiki\": 0.092, \"legal\": 0.22, \"books\": 0.216, \"web\": 0.059, \"code\": 0.257, \"math\": 0.351, \"papers\": 0.123}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 3, \"compile\": true, \"git_sha\": \"3feaf9b\", \"launcher\": \"slurm\", \"nodes\": 8, \"eval_tasks\": [\"arc-e\", \"ifeval\", \"race\"]}, \"updated_at\": \"2024-08-24T20:33:29Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Confirming `ema`'s status again.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_run",
+     "arguments": {
+      "run": "ema"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 10000, \"total_steps\": 10000, \"tags\": [\"lr-sweep\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 6e-05, \"warmup_steps\": 2000, \"batch_size\": 512, \"seq_len\": 2048, \"weight_decay\": 0.1, \"seed\": 9981, \"optimizer\": \"lion\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"fp32\", \"d_model\": 768, \"n_layers\": 24, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"dialog\": 0.358, \"wiki\": 0.092, \"legal\": 0.22, \"books\": 0.216, \"web\": 0.059, \"code\": 0.257, \"math\": 0.351, \"papers\": 0.123}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 3, \"compile\": true, \"git_sha\": \"3feaf9b\", \"launcher\": \"slurm\", \"nodes\": 8, \"eval_tasks\": [\"arc-e\", \"ifeval\", \"race\"]}, \"updated_at\": \"2024-08-24T20:33:29Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "`ema` used a learning rate of 0.0006 with batch size 512. It finished all 10,000 steps."
+  }
+ ]
+}

@@ -1,0 +1,161 @@
+{
+ "id": "5b446e431169",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00733",
+  "project": "data-mix-q3",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `data-mix-q3`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Around which step did train_loss stop improving in `final`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `final` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "final"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"baseline\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 1e-05, \"warmup_steps\": 500, \"batch_size\": 512, \"seq_len\": 2048, \"weight_decay\": 0.0, \"seed\": 9743, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 16, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"math\": 0.364, \"news\": 0.35, \"books\": 0.171, \"legal\": 0.182, \"papers\": 0.223}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 1, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"0b70f3b\", \"launcher\": \"torchrun\", \"nodes\": 8, \"eval_tasks\": [\"arc-c\", \"hellaswag\", \"humaneval\", \"arc-e\", \"nq-open\", \"piqa\", \"lambada\", \"race\", \"mmlu-5shot\", \"math-4shot\"]}, \"updated_at\": \"2024-07-24T04:53:41Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Fetching the logged train_loss series.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "final",
+      "key": "train_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 5.86897], [500, 5.24438], [1000, 4.91322], [1500, 4.67664], [2000, 4.5114], [2500, 4.39184], [3000, 4.27042], [3500, 4.19694], [4000, 4.1248], [4500, 4.06313], [5000, 4.02083], [5500, 3.94744], [6000, 3.9162], [6500, 3.86774], [7000, 3.84733], [7500, 3.81155], [8000, 3.76988], [8500, 3.76093], [9000, 3.73788], [9500, 3.70363], [10000, 3.67777], [10500, 3.65441], [11000, 3.6269], [11500, 3.61573], [12000, 3.59913], [12500, 3.57894], [13000, 3.56987], [13500, 3.56008], [14000, 3.5353], [14500, 3.5169], [15000, 3.52167], [15500, 3.50689], [16000, 3.48568], [16500, 3.4828], [17000, 3.47134], [17500, 3.46946], [18000, 3.46839], [18500, 3.45247], [19000, 3.4211], [19500, 3.43023], [20000, 3.41241], [20500, 3.39891], [21000, 3.39488], [21500, 3.38495], [22000, 3.37087], [22500, 3.38083], [23000, 3.36867], [23500, 3.34275], [24000, 3.35261], [24500, 3.35284], [25000, 3.33743], [25500, 3.35163], [26000, 3.32534], [26500, 3.3063], [27000, 3.3114], [27500, 3.31964], [28000, 3.3135], [28500, 3.30779], [29000, 3.29652], [29500, 3.29111], [30000, 3.28906], [30500, 3.27751], [31000, 3.28038], [31500, 3.2691], [32000, 3.26623], [32500, 3.27891], [33000, 3.26509], [33500, 3.25251], [34000, 3.257], [34500, 3.24804], [35000, 3.24118], [35500, 3.23689], [36000, 3.23334], [36500, 3.23493], [37000, 3.24538], [37500, 3.22231], [38000, 3.22548], [38500, 3.222], [39000, 3.20688], [39500, 3.21267], [40000, 3.19936], [40500, 3.19372], [41000, 3.18359], [41500, 3.18819], [42000, 3.18564], [42500, 3.1879], [43000, 3.1845], [43500, 3.17957], [44000, 3.18369], [44500, 3.18034], [45000, 3.17409], [45500, 3.17142], [46000, 3.17579], [46500, 3.18033], [47000, 3.17522], [47500, 3.1592], [48000, 3.17248], [48500, 3.15628], [49000, 3.14982], [49500, 3.14741], [50000, 3.15876], [50500, 3.15507], [51000, 3.15435], [51500, 3.16463], [52000, 3.14112], [52500, 3.12963], [53000, 3.14083], [53500, 3.11856], [54000, 3.1171], [54500, 3.14449], [55000, 3.12308], [55500, 3.13202], [56000, 3.1113], [56500, 3.13046], [57000, 3.12517], [57500, 3.11344], [58000, 3.1161], [58500, 3.12507], [59000, 3.12126], [59500, 3.10001], [60000, 3.09071]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "The train_loss curve for `final` flattens out at about step 52,000 (best 3.091)."
+  }
+ ]
+}

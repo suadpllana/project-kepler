@@ -1,0 +1,153 @@
+{
+ "id": "4cf101cbaf92",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00057",
+  "project": "pretrain-350m",
+  "template": "config_diff",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `pretrain-350m`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Diff the configs of `pretrain-gqa-4` and `pretrain-dedup-strict` for me."
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "pretrain-gqa-4"
+     }
+    },
+    {
+     "id": "call_2",
+     "name": "get_run",
+     "arguments": {
+      "run": "pretrain-dedup-strict"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"baseline\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 0.0, \"warmup_steps\": 1000, \"batch_size\": 1024, \"seq_len\": 2048, \"weight_decay\": 0.0, \"seed\": 8198, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 16, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"math\": 0.123, \"web\": 0.245, \"news\": 0.393, \"code\": 0.225, \"legal\": 0.093}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 1, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"ebd84b3\", \"launcher\": \"torchrun\", \"nodes\": 1, \"output_dir\": \"s3://ml-ckpt/814edb2205/\", \"eval_tasks\": [\"mmlu-5shot\", \"gsm8k\", \"winogrande\", \"arc-e\", \"race\", \"arc-c\", \"piqa\", \"boolq\", \"math-4shot\", \"bbh-3shot\", \"drop\"]}, \"updated_at\": \"2024-07-16T19:31:48Z\"}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"debug\", \"long\", \"lr-sweep\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0, \"warmup_steps\": 1000, \"batch_size\": 1024, \"seq_len\": 2048, \"weight_decay\": 0.01, \"seed\": 905, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 1024, \"n_layers\": 16, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"math\": 0.133, \"web\": 0.079, \"forums\": 0.095, \"books\": 0.169, \"wiki\": 0.139, \"news\": 0.259, \"papers\": 0.238, \"legal\": 0.375}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 2, \"activation_checkpointing\": false, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"aceec36\", \"launcher\": \"torchrun\", \"nodes\": 1, \"output_dir\": \"s3://ml-ckpt/70c9cae43b/\", \"eval_tasks\": [\"piqa\", \"mbpp\", \"arc-c\", \"nq-open\"]}, \"updated_at\": \"2024-07-21T07:24:28Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Going from `pretrain-gqa-4` to `pretrain-dedup-strict`, 15 config values change: `activation_checkpointing`: True -> False; `d_model`: 512 -> 1024; `data_mix`: {'math': 0.123, 'web': 0.245, 'news': 0.393, 'code': 0.225, 'legal': 0.093} -> {'math': 0.133, 'web': 0.079, 'forums': 0.095, 'books': 0.169, 'wiki': 0.139, 'news': 0.259, 'papers': 0.238, 'legal': 0.375}; `dataset`: mix-2024q2 -> code-mix-v3; `eval_tasks`: ['mmlu-5shot', 'gsm8k', 'winogrande', 'arc-e', 'race', 'arc-c', 'piqa', 'boolq', 'math-4shot', 'bbh-3shot', 'drop'] -> ['piqa', 'mbpp', 'arc-c', 'nq-open']; `git_sha`: ebd84b3 -> aceec36; `grad_accum`: 1 -> 2; `lr`: 0.0006 -> 0.001 (and 7 more)."
+  }
+ ]
+}

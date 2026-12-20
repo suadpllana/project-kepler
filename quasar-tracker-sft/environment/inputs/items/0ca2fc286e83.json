@@ -1,0 +1,161 @@
+{
+ "id": "0ca2fc286e83",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01270",
+  "project": "optim-lion",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `optim-lion`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did grad_norm look over training for `ablate-2`?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "ablate-2"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 10000, \"total_steps\": 10000, \"tags\": [\"candidate\", \"wd-sweep\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 1e-05, \"warmup_steps\": 2000, \"batch_size\": 256, \"seq_len\": 4096, \"weight_decay\": 0.1, \"seed\": 8333, \"optimizer\": \"lion\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 24, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"forums\": 0.156, \"books\": 0.371, \"web\": 0.179, \"math\": 0.054, \"code\": 0.134, \"news\": 0.106}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 2, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"866a2fc\", \"launcher\": \"slurm\", \"nodes\": 8, \"eval_tasks\": [\"ifeval\"]}, \"updated_at\": \"2024-08-16T17:52:20Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "ablate-2",
+      "key": "grad_norm",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 6.05723], [250, 5.51159], [500, 5.24376], [750, 4.90661], [1000, 4.90027], [1250, 4.52825], [1500, 4.45523], [1750, 4.26152], [2000, 4.35772], [2250, 4.04205], [2500, 3.91355], [2750, 3.83779], [3000, 3.92161], [3250, 3.72681], [3500, 3.68953], [3750, 3.58855], [4000, 3.55615], [4250, 3.49238], [4500, 3.67698], [4750, 3.58578], [5000, 3.45687], [5250, 3.46262], [5500, 3.26772], [5750, 3.18194], [6000, 3.37958], [6250, 3.13155], [6500, 3.08109], [6750, 3.10931], [7000, 3.02745], [7250, 3.06008], [7500, 3.03718], [7750, 3.27342], [8000, 2.96816], [8250, 3.00058], [8500, 2.98317], [8750, 2.91439], [9000, 2.97686], [9250, 2.8777], [9500, 2.79967], [9750, 2.82082], [10000, 2.74431]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "grad_norm for `ablate-2` starts at 6.057 (step 0) and reaches its minimum of 2.744 at step 10,000; the last logged value is 2.744 at step 10,000. Most of the change happens by step 7,000."
+  }
+ ]
+}

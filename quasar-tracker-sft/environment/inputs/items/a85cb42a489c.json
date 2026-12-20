@@ -1,0 +1,180 @@
+{
+ "id": "a85cb42a489c",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00263",
+  "project": "asr-conformer",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `asr-conformer`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Can you summarize how val_loss evolved for `asr-temp-0.7`?"
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `asr-temp-0.7` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "asr-temp-0.7"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"ablation\", \"wd-sweep\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 0.0, \"warmup_steps\": 1000, \"batch_size\": 512, \"seq_len\": 1024, \"weight_decay\": 0.01, \"seed\": 8930, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"fp32\", \"d_model\": 768, \"n_layers\": 24, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"dialog\": 0.247, \"papers\": 0.15, \"math\": 0.285, \"code\": 0.327, \"legal\": 0.191, \"web\": 0.074, \"news\": 0.114, \"books\": 0.266}, \"eval_every\": 500, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 8, \"activation_checkpointing\": false, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"8268cd6\", \"launcher\": \"torchrun\", \"nodes\": 1, \"output_dir\": \"s3://ml-ckpt/9c4daf9fde/\", \"eval_tasks\": [\"bbh-3shot\", \"ifeval\", \"arc-e\", \"mmlu-5shot\", \"mbpp\"]}, \"updated_at\": \"2024-07-26T01:41:05Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "asr-temp-0.7",
+      "key": "val_loss",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 1000, \"points\": [[0, 5.19706], [1000, 4.33682], [2000, 3.95635], [3000, 3.72028], [4000, 3.5715], [5000, 3.45516], [6000, 3.36693], [7000, 3.30375], [8000, 3.2503], [9000, 3.20846], [10000, 3.16856], [11000, 3.13195], [12000, 3.09974], [13000, 3.07477], [14000, 3.04578], [15000, 3.02893], [16000, 3.01563], [17000, 2.99387], [18000, 2.97024], [19000, 2.96313], [20000, 2.94448], [21000, 2.93658], [22000, 2.92666], [23000, 2.91628], [24000, 2.90167], [25000, 2.89488], [26000, 2.88595], [27000, 2.873], [28000, 2.86815], [29000, 2.85479], [30000, 2.85711], [31000, 2.84658], [32000, 2.84182], [33000, 2.83975], [34000, 2.83326], [35000, 2.82353], [36000, 2.8205], [37000, 2.8177], [38000, 2.80591], [39000, 2.81019], [40000, 2.80194]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Quick re-check of `asr-temp-0.7` so the state I report is current.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "asr-temp-0.7"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"ablation\", \"wd-sweep\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 0.0, \"warmup_steps\": 1000, \"batch_size\": 512, \"seq_len\": 1024, \"weight_decay\": 0.01, \"seed\": 8930, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"fp32\", \"d_model\": 768, \"n_layers\": 24, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"dialog\": 0.247, \"papers\": 0.15, \"math\": 0.285, \"code\": 0.327, \"legal\": 0.191, \"web\": 0.074, \"news\": 0.114, \"books\": 0.266}, \"eval_every\": 500, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 8, \"activation_checkpointing\": false, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"8268cd6\", \"launcher\": \"torchrun\", \"nodes\": 1, \"output_dir\": \"s3://ml-ckpt/9c4daf9fde/\", \"eval_tasks\": [\"bbh-3shot\", \"ifeval\", \"arc-e\", \"mmlu-5shot\", \"mbpp\"]}, \"updated_at\": \"2024-07-26T01:41:05Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `asr-temp-0.7` starts at 5.197 (step 0) and reaches its minimum of 2.802 at step 40,000; the last logged value is 2.802 at step 40,000. Most of the change happens by step 15,000."
+  }
+ ]
+}

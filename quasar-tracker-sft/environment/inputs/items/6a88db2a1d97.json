@@ -1,0 +1,180 @@
+{
+ "id": "6a88db2a1d97",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00986",
+  "project": "reward-ens",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `reward-ens`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Can you summarize how val_loss evolved for `reward-alibi`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Checking `reward-alibi` first.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "reward-alibi"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"debug\", \"long\", \"lr-sweep\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 0.0, \"warmup_steps\": 1000, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.1, \"seed\": 8327, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 16, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"legal\": 0.214, \"dialog\": 0.164, \"wiki\": 0.291, \"forums\": 0.314, \"math\": 0.14}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 2, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"c871c72\", \"launcher\": \"slurm\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/e85cf04ab2/\", \"eval_tasks\": [\"boolq\", \"hellaswag\", \"humaneval\", \"math-4shot\", \"arc-c\", \"gsm8k\", \"mbpp\", \"piqa\", \"race\"]}, \"updated_at\": \"2024-06-14T18:09:21Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the val_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "reward-alibi",
+      "key": "val_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 4.41236], [500, 3.84807], [1000, 3.57815], [1500, 3.39266], [2000, 3.2835], [2500, 3.17952], [3000, 3.11399], [3500, 3.06463], [4000, 3.00906], [4500, 2.98833], [5000, 2.95264], [5500, 2.91616], [6000, 2.89198], [6500, 2.87266], [7000, 2.85809], [7500, 2.83996], [8000, 2.8197], [8500, 2.80623], [9000, 2.78769], [9500, 2.79503], [10000, 2.76374], [10500, 2.77361], [11000, 2.7536], [11500, 2.74498], [12000, 2.73742], [12500, 2.75067], [13000, 2.73001], [13500, 2.73005], [14000, 2.71893], [14500, 2.73217], [15000, 2.71614], [15500, 2.70948], [16000, 2.72219], [16500, 2.71002], [17000, 2.70659], [17500, 2.69898], [18000, 2.70363], [18500, 2.71998], [19000, 2.70341], [19500, 2.70658], [20000, 2.71387]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Confirming `reward-alibi`'s status again.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "reward-alibi"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"debug\", \"long\", \"lr-sweep\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 0.0, \"warmup_steps\": 1000, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.1, \"seed\": 8327, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 16, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"legal\": 0.214, \"dialog\": 0.164, \"wiki\": 0.291, \"forums\": 0.314, \"math\": 0.14}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 2, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"c871c72\", \"launcher\": \"slurm\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/e85cf04ab2/\", \"eval_tasks\": [\"boolq\", \"hellaswag\", \"humaneval\", \"math-4shot\", \"arc-c\", \"gsm8k\", \"mbpp\", \"piqa\", \"race\"]}, \"updated_at\": \"2024-06-14T18:09:21Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `reward-alibi` starts at 4.412 (step 0) and reaches its minimum of 2.699 at step 17,500; the last logged value is 2.714 at step 20,000. Most of the change happens by step 7,000."
+  }
+ ]
+}

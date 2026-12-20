@@ -1,0 +1,161 @@
+{
+ "id": "281d5bf8ef2b",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01039",
+  "project": "vit-pretrain",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `vit-pretrain`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did val_acc look over training for `repro-0`?"
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `repro-0` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "repro-0"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 10000, \"total_steps\": 10000, \"tags\": [\"candidate\", \"sweep\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 6e-05, \"warmup_steps\": 1000, \"batch_size\": 1024, \"seq_len\": 1024, \"weight_decay\": 0.01, \"seed\": 6400, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"fp32\", \"d_model\": 768, \"n_layers\": 8, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"web\": 0.072, \"papers\": 0.192, \"wiki\": 0.038, \"legal\": 0.145, \"news\": 0.219, \"books\": 0.123, \"dialog\": 0.243}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 4, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"65b1293\", \"launcher\": \"torchrun\", \"nodes\": 4, \"eval_tasks\": [\"humaneval\"]}, \"updated_at\": \"2024-09-28T07:37:37Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Fetching the logged val_acc series.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "repro-0",
+      "key": "val_acc",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 0.27273], [250, 0.33322], [500, 0.32984], [750, 0.35342], [1000, 0.37103], [1250, 0.38694], [1500, 0.4166], [1750, 0.41146], [2000, 0.40393], [2250, 0.4302], [2500, 0.44471], [2750, 0.45254], [3000, 0.45624], [3250, 0.45008], [3500, 0.46065], [3750, 0.46669], [4000, 0.46689], [4250, 0.45945], [4500, 0.47631], [4750, 0.48093], [5000, 0.47346], [5250, 0.45812], [5500, 0.47913], [5750, 0.48468], [6000, 0.48554], [6250, 0.47655], [6500, 0.47138], [6750, 0.48759], [7000, 0.49441], [7250, 0.47631], [7500, 0.48772], [7750, 0.46708], [8000, 0.47783], [8250, 0.47962], [8500, 0.47564], [8750, 0.47224], [9000, 0.46989], [9250, 0.46248], [9500, 0.4773], [9750, 0.48577], [10000, 0.46824]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_acc for `repro-0` starts at 0.2727 (step 0) and reaches its maximum of 0.4944 at step 7,000; the last logged value is 0.4682 at step 10,000. Most of the change happens by step 4,500."
+  }
+ ]
+}

@@ -1,0 +1,222 @@
+{
+ "id": "8d087f88300a",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01234",
+  "project": "lora-rank",
+  "template": "best_of_tag",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `lora-rank`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Out of the `baseline` runs, who wins on final train_loss?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me find the runs with tag `baseline`.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "list_runs",
+     "arguments": {
+      "tag": "baseline",
+      "limit": 50
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "list_runs",
+   "content": "{\"runs\": [{\"name\": \"probe\", \"state\": \"finished\", \"tags\": [\"baseline\", \"wd-sweep\"], \"updated_at\": \"2024-09-21T05:36:20Z\"}, {\"name\": \"sweep-b\", \"state\": \"finished\", \"tags\": [\"ablation\", \"baseline\", \"wd-sweep\"], \"updated_at\": \"2024-09-11T04:26:17Z\"}, {\"name\": \"baseline\", \"state\": \"finished\", \"tags\": [\"baseline\", \"long\"], \"updated_at\": \"2024-07-23T06:16:04Z\"}, {\"name\": \"repro-1\", \"state\": \"finished\", \"tags\": [\"baseline\", \"candidate\"], \"updated_at\": \"2024-07-18T02:54:45Z\"}, {\"name\": \"lora-dedup-strict\", \"state\": \"finished\", \"tags\": [\"baseline\", \"candidate\", \"repro\"], \"updated_at\": \"2024-06-22T09:02:43Z\"}]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Getting the final train_loss for each of the 5 runs.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_metric",
+     "arguments": {
+      "run": "probe",
+      "key": "train_loss",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_3",
+     "name": "get_metric",
+     "arguments": {
+      "run": "sweep-b",
+      "key": "train_loss",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_4",
+     "name": "get_metric",
+     "arguments": {
+      "run": "baseline",
+      "key": "train_loss",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_5",
+     "name": "get_metric",
+     "arguments": {
+      "run": "repro-1",
+      "key": "train_loss",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_6",
+     "name": "get_metric",
+     "arguments": {
+      "run": "lora-dedup-strict",
+      "key": "train_loss",
+      "agg": "last"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 5000, \"value\": 3.43927}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 20000, \"value\": 2.51874}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_4",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 10000, \"value\": 2.62834}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_5",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 40000, \"value\": 2.11554}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_6",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 60000, \"value\": 1.99436}"
+  },
+  {
+   "role": "assistant",
+   "content": "Among runs tagged `baseline`, `lora-dedup-strict` has the best final train_loss: 1.994. Next: `repro-1` 2.116, `sweep-b` 2.519, `baseline` 2.628."
+  }
+ ]
+}

@@ -1,0 +1,161 @@
+{
+ "id": "056acaa4fd6b",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00797",
+  "project": "longctx-rope",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `longctx-rope`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did val_loss look over training for `longctx-rope-500k`?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "longctx-rope-500k"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"running\", \"step\": 4950, \"total_steps\": 5000, \"tags\": [\"candidate\", \"lr-sweep\", \"seeds\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 0.0, \"warmup_steps\": 500, \"batch_size\": 512, \"seq_len\": 2048, \"weight_decay\": 0.0, \"seed\": 7346, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 12, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"forums\": 0.091, \"web\": 0.046, \"dialog\": 0.237, \"books\": 0.175, \"legal\": 0.064, \"wiki\": 0.398}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 1, \"activation_checkpointing\": false, \"zero_stage\": 1, \"compile\": false, \"git_sha\": \"15a6140\", \"launcher\": \"slurm\", \"nodes\": 1, \"output_dir\": \"s3://ml-ckpt/5b94c1a85d/\", \"eval_tasks\": [\"winogrande\", \"hellaswag\", \"mbpp\", \"race\", \"lambada\", \"piqa\", \"nq-open\"]}, \"updated_at\": \"2026-12-20T13:12:05Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "longctx-rope-500k",
+      "key": "val_loss",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 4.04313], [500, 3.00007], [1000, 2.67067], [1500, 2.52215], [2000, 2.4175], [2500, 2.34186], [3000, 2.29487], [3500, 2.24634], [4000, 2.22208], [4500, 2.19129]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `longctx-rope-500k` starts at 4.043 (step 0) and reaches its minimum of 2.191 at step 4,500; the last logged value is 2.191 at step 4,500. Most of the change happens by step 2,500. The run is still going, so the end of the curve isn't final."
+  }
+ ]
+}

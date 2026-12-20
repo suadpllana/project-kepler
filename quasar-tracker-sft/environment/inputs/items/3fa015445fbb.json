@@ -1,0 +1,237 @@
+{
+ "id": "3fa015445fbb",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00317",
+  "project": "multilingual-mt",
+  "template": "best_of_tag",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `multilingual-mt`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Out of the `baseline` runs, who wins on final val_acc?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me find the runs with tag `baseline`.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "list_runs",
+     "arguments": {
+      "tag": "baseline",
+      "limit": 50
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "list_runs",
+   "content": "{\"runs\": [{\"name\": \"repro-2\", \"state\": \"finished\", \"tags\": [\"baseline\", \"candidate\"], \"updated_at\": \"2024-09-16T19:32:32Z\"}, {\"name\": \"sweep-e\", \"state\": \"finished\", \"tags\": [\"baseline\", \"sweep\", \"wd-sweep\"], \"updated_at\": \"2024-08-28T20:34:46Z\"}, {\"name\": \"multilingual-len-4k\", \"state\": \"finished\", \"tags\": [\"ablation\", \"baseline\"], \"updated_at\": \"2024-08-21T01:54:26Z\"}, {\"name\": \"ablate-4\", \"state\": \"finished\", \"tags\": [\"baseline\", \"debug\"], \"updated_at\": \"2024-07-17T08:15:17Z\"}, {\"name\": \"baseline-v2\", \"state\": \"finished\", \"tags\": [\"baseline\", \"candidate\", \"lr-sweep\", \"seeds\"], \"updated_at\": \"2024-07-12T12:11:06Z\"}, {\"name\": \"multilingual-filter-hq\", \"state\": \"finished\", \"tags\": [\"baseline\", \"candidate\", \"wd-sweep\"], \"updated_at\": \"2024-06-14T06:30:36Z\"}]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Getting the final val_acc for each of the 6 runs.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_metric",
+     "arguments": {
+      "run": "repro-2",
+      "key": "val_acc",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_3",
+     "name": "get_metric",
+     "arguments": {
+      "run": "sweep-e",
+      "key": "val_acc",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_4",
+     "name": "get_metric",
+     "arguments": {
+      "run": "multilingual-len-4k",
+      "key": "val_acc",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_5",
+     "name": "get_metric",
+     "arguments": {
+      "run": "ablate-4",
+      "key": "val_acc",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_6",
+     "name": "get_metric",
+     "arguments": {
+      "run": "baseline-v2",
+      "key": "val_acc",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_7",
+     "name": "get_metric",
+     "arguments": {
+      "run": "multilingual-filter-hq",
+      "key": "val_acc",
+      "agg": "last"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 40000, \"value\": 0.50234}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 40000, \"value\": 0.68359}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_4",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 20000, \"value\": 0.7145}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_5",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 5000, \"value\": 0.64665}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_6",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 40000, \"value\": 0.68673}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_7",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 10000, \"value\": 0.67094}"
+  },
+  {
+   "role": "assistant",
+   "content": "`repro-2` comes out on top for final val_acc among the `baseline` runs, at 0.5023. Next: `ablate-4` 0.6466, `multilingual-filter-hq` 0.6709, `sweep-e` 0.6836."
+  }
+ ]
+}

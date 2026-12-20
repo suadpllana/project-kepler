@@ -1,0 +1,161 @@
+{
+ "id": "5e7740dacebc",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01419",
+  "project": "spec-decode",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `spec-decode`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Give me a quick description of the grad_norm curve of `spec-gqa-4`."
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "spec-gqa-4"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"candidate\", \"repro\", \"wd-sweep\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0, \"warmup_steps\": 2000, \"batch_size\": 512, \"seq_len\": 4096, \"weight_decay\": 0.1, \"seed\": 9445, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 1024, \"n_layers\": 24, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"code\": 0.367, \"books\": 0.339, \"news\": 0.095, \"wiki\": 0.278, \"forums\": 0.175}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 8, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"0b1daa9\", \"launcher\": \"slurm\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/ee25fefc41/\", \"eval_tasks\": [\"humaneval\", \"ifeval\", \"winogrande\", \"mbpp\", \"arc-c\", \"race\", \"triviaqa\", \"hellaswag\", \"nq-open\", \"math-4shot\", \"piqa\", \"gsm8k\"]}, \"updated_at\": \"2024-06-13T19:45:43Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the grad_norm history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "spec-gqa-4",
+      "key": "grad_norm",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 3.34304], [500, 2.88306], [1000, 2.70556], [1500, 2.44466], [2000, 2.39206], [2500, 2.19311], [3000, 2.12703], [3500, 2.09629], [4000, 1.96537], [4500, 1.93334], [5000, 1.87697], [5500, 1.83817], [6000, 1.77131], [6500, 1.75105], [7000, 1.8492], [7500, 1.65653], [8000, 1.65916], [8500, 1.61895], [9000, 1.61278], [9500, 1.55328], [10000, 1.55262], [10500, 1.57219], [11000, 1.57353], [11500, 1.50562], [12000, 1.48929], [12500, 1.43941], [13000, 1.46242], [13500, 1.47751], [14000, 1.42526], [14500, 1.38405], [15000, 1.42977], [15500, 1.38951], [16000, 1.34837], [16500, 1.31384], [17000, 1.31427], [17500, 1.30461], [18000, 1.3097], [18500, 1.32043], [19000, 1.29764], [19500, 1.27858], [20000, 1.25421]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "grad_norm for `spec-gqa-4` starts at 3.343 (step 0) and reaches its minimum of 1.254 at step 20,000; the last logged value is 1.254 at step 20,000. Most of the change happens by step 12,500."
+  }
+ ]
+}

@@ -1,0 +1,161 @@
+{
+ "id": "eb5bb472100d",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00204",
+  "project": "rm-pairwise",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `rm-pairwise`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Can you summarize how val_loss evolved for `rm-temp-0.7`?"
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `rm-temp-0.7` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "rm-temp-0.7"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"candidate\", \"repro\", \"seeds\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 0.0, \"warmup_steps\": 2000, \"batch_size\": 512, \"seq_len\": 2048, \"weight_decay\": 0.1, \"seed\": 934, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"fp32\", \"d_model\": 512, \"n_layers\": 12, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"bpe-50k\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"code\": 0.256, \"web\": 0.108, \"legal\": 0.055, \"papers\": 0.193, \"wiki\": 0.243, \"dialog\": 0.354}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 2, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"98b22bd\", \"launcher\": \"torchrun\", \"nodes\": 1, \"output_dir\": \"s3://ml-ckpt/50ead10a5d/\", \"eval_tasks\": [\"race\", \"nq-open\", \"triviaqa\", \"gsm8k\", \"hellaswag\", \"piqa\"]}, \"updated_at\": \"2024-07-16T01:18:50Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the val_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "rm-temp-0.7",
+      "key": "val_loss",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 1000, \"points\": [[0, 3.34034], [1000, 2.82672], [2000, 2.62453], [3000, 2.49764], [4000, 2.42303], [5000, 2.36262], [6000, 2.31897], [7000, 2.28124], [8000, 2.24679], [9000, 2.21662], [10000, 2.21078], [11000, 2.19495], [12000, 2.16795], [13000, 2.15092], [14000, 2.13578], [15000, 2.12779], [16000, 2.10829], [17000, 2.10617], [18000, 2.09538], [19000, 2.09298], [20000, 2.07714], [21000, 2.08456], [22000, 2.06885], [23000, 2.05602], [24000, 2.05132], [25000, 2.04304], [26000, 2.0495], [27000, 2.0408], [28000, 2.03485], [29000, 2.02639], [30000, 2.02208], [31000, 2.01998], [32000, 2.01354], [33000, 2.00548], [34000, 2.00554], [35000, 2.00726], [36000, 2.00007], [37000, 1.99598], [38000, 1.99891], [39000, 1.9937], [40000, 1.98165], [41000, 1.9899], [42000, 1.9847], [43000, 1.9915], [44000, 1.9727], [45000, 1.97973], [46000, 1.98018], [47000, 1.966], [48000, 1.97036], [49000, 1.96932], [50000, 1.96331], [51000, 1.95645], [52000, 1.95182], [53000, 1.9555], [54000, 1.9508], [55000, 1.95121], [56000, 1.94526], [57000, 1.94924], [58000, 1.94929], [59000, 1.93953], [60000, 1.94844]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `rm-temp-0.7` starts at 3.340 (step 0) and reaches its minimum of 1.940 at step 59,000; the last logged value is 1.948 at step 60,000. Most of the change happens by step 20,000."
+  }
+ ]
+}

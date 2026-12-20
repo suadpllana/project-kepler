@@ -1,0 +1,161 @@
+{
+ "id": "c2ec940e498f",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00661",
+  "project": "math-sft",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `math-sft`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "When does val_loss plateau for `baseline-v2`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Checking `baseline-v2` first.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "baseline-v2"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"ablation\", \"baseline\", \"debug\", \"wd-sweep\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 2e-05, \"warmup_steps\": 1000, \"batch_size\": 256, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 9517, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"fp32\", \"d_model\": 512, \"n_layers\": 24, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"wiki\": 0.066, \"dialog\": 0.198, \"forums\": 0.245, \"papers\": 0.059, \"legal\": 0.342, \"news\": 0.097, \"code\": 0.361, \"books\": 0.035}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 1, \"activation_checkpointing\": true, \"zero_stage\": 3, \"compile\": true, \"git_sha\": \"a65bb8c\", \"launcher\": \"torchrun\", \"nodes\": 2}, \"updated_at\": \"2024-09-11T07:06:12Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "baseline-v2",
+      "key": "val_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 4.94861], [500, 4.2652], [1000, 3.94092], [1500, 3.74635], [2000, 3.60314], [2500, 3.47903], [3000, 3.40405], [3500, 3.34054], [4000, 3.28502], [4500, 3.2274], [5000, 3.19397], [5500, 3.13911], [6000, 3.08366], [6500, 3.08591], [7000, 3.01601], [7500, 3.02301], [8000, 2.98782], [8500, 2.96702], [9000, 2.92787], [9500, 2.93281], [10000, 2.94182], [10500, 2.87759], [11000, 2.88452], [11500, 2.8727], [12000, 2.85157], [12500, 2.83284], [13000, 2.8293], [13500, 2.8289], [14000, 2.77937], [14500, 2.78543], [15000, 2.77344], [15500, 2.77787], [16000, 2.7663], [16500, 2.77232], [17000, 2.74412], [17500, 2.7179], [18000, 2.72384], [18500, 2.72105], [19000, 2.71494], [19500, 2.70067], [20000, 2.70497], [20500, 2.67184], [21000, 2.69877], [21500, 2.68056], [22000, 2.66492], [22500, 2.66713], [23000, 2.66837], [23500, 2.64835], [24000, 2.64103], [24500, 2.64655], [25000, 2.62572], [25500, 2.62934], [26000, 2.61952], [26500, 2.61206], [27000, 2.61048], [27500, 2.60359], [28000, 2.60791], [28500, 2.58781], [29000, 2.60071], [29500, 2.61486], [30000, 2.58133], [30500, 2.58148], [31000, 2.58968], [31500, 2.56797], [32000, 2.56409], [32500, 2.57332], [33000, 2.55507], [33500, 2.56137], [34000, 2.56435], [34500, 2.56795], [35000, 2.56376], [35500, 2.55125], [36000, 2.53179], [36500, 2.53631], [37000, 2.53444], [37500, 2.5271], [38000, 2.54407], [38500, 2.53541], [39000, 2.52188], [39500, 2.51856], [40000, 2.54131]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `baseline-v2` stops improving meaningfully around step 32,000: after that it stays within 2% of the total improvement of its best value (2.519)."
+  }
+ ]
+}

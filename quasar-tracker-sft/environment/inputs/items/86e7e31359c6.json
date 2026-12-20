@@ -1,0 +1,177 @@
+{
+ "id": "86e7e31359c6",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00791",
+  "project": "vision-ablate",
+  "template": "best_of_tag",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `vision-ablate`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Which of the `wd-sweep` runs ended with the best val_loss?"
+  },
+  {
+   "role": "assistant",
+   "content": "Listing runs tagged `wd-sweep`.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "list_runs",
+     "arguments": {
+      "tag": "wd-sweep",
+      "limit": 50
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "list_runs",
+   "content": "{\"runs\": [{\"name\": \"repro-1\", \"state\": \"running\", \"tags\": [\"debug\", \"long\", \"wd-sweep\"], \"updated_at\": \"2026-12-20T13:11:52Z\"}, {\"name\": \"vision-rope-500k\", \"state\": \"running\", \"tags\": [\"lr-sweep\", \"sweep\", \"wd-sweep\"], \"updated_at\": \"2026-12-20T13:11:52Z\"}]}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_metric",
+     "arguments": {
+      "run": "repro-1",
+      "key": "val_loss",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_3",
+     "name": "get_metric",
+     "arguments": {
+      "run": "vision-rope-500k",
+      "key": "val_loss",
+      "agg": "last"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 23000, \"value\": 2.57237}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 43500, \"value\": 2.4892}"
+  },
+  {
+   "role": "assistant",
+   "content": "Among runs tagged `wd-sweep`, `vision-rope-500k` has the best final val_loss: 2.489 (still running, so this may change). Next: `repro-1` 2.572."
+  }
+ ]
+}

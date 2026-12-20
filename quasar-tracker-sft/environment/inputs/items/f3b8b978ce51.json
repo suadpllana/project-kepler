@@ -1,0 +1,161 @@
+{
+ "id": "f3b8b978ce51",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00086",
+  "project": "code-sft-v3",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `code-sft-v3`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Can you summarize how val_acc evolved for `code-len-4k`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `code-len-4k` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "code-len-4k"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"debug\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0, \"warmup_steps\": 500, \"batch_size\": 1024, \"seq_len\": 4096, \"weight_decay\": 0.0, \"seed\": 9145, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 1024, \"n_layers\": 24, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"math\": 0.077, \"web\": 0.028, \"forums\": 0.071, \"code\": 0.217, \"legal\": 0.042, \"papers\": 0.389, \"books\": 0.087, \"dialog\": 0.065}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 8, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"e052a55\", \"launcher\": \"slurm\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/098e936250/\", \"eval_tasks\": [\"lambada\", \"nq-open\", \"hellaswag\", \"piqa\", \"mmlu-5shot\", \"ifeval\", \"mbpp\", \"drop\"]}, \"updated_at\": \"2024-08-14T12:21:24Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Now the val_acc curve.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "code-len-4k",
+      "key": "val_acc",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 1000, \"points\": [[0, 0.29574], [1000, 0.37715], [2000, 0.39297], [3000, 0.42357], [4000, 0.42378], [5000, 0.44226], [6000, 0.44096], [7000, 0.4476], [8000, 0.4579], [9000, 0.46743], [10000, 0.46874], [11000, 0.46649], [12000, 0.49979], [13000, 0.48243], [14000, 0.48982], [15000, 0.49605], [16000, 0.50262], [17000, 0.49045], [18000, 0.48836], [19000, 0.48959], [20000, 0.50005], [21000, 0.50344], [22000, 0.4929], [23000, 0.49323], [24000, 0.51453], [25000, 0.50951], [26000, 0.51293], [27000, 0.51206], [28000, 0.51868], [29000, 0.50284], [30000, 0.52095], [31000, 0.53272], [32000, 0.51892], [33000, 0.53411], [34000, 0.52473], [35000, 0.51292], [36000, 0.52004], [37000, 0.52707], [38000, 0.53163], [39000, 0.52742], [40000, 0.52528], [41000, 0.52907], [42000, 0.53217], [43000, 0.53933], [44000, 0.53552], [45000, 0.52847], [46000, 0.52744], [47000, 0.53818], [48000, 0.53467], [49000, 0.53053], [50000, 0.55265], [51000, 0.53174], [52000, 0.54835], [53000, 0.53624], [54000, 0.54354], [55000, 0.53901], [56000, 0.54903], [57000, 0.54789], [58000, 0.53911], [59000, 0.54056], [60000, 0.53061]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_acc for `code-len-4k` starts at 0.2957 (step 0) and reaches its maximum of 0.5526 at step 50,000; the last logged value is 0.5306 at step 60,000. Most of the change happens by step 31,000."
+  }
+ ]
+}

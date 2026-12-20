@@ -1,0 +1,161 @@
+{
+ "id": "f7c0803fad70",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00667",
+  "project": "long-sft",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `long-sft`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "When does train_loss plateau for `long-pack-off`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Checking `long-pack-off` first.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "long-pack-off"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"baseline\", \"long\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 0.0, \"warmup_steps\": 1000, \"batch_size\": 512, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 5792, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 16, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"wiki\": 0.052, \"code\": 0.274, \"dialog\": 0.141, \"web\": 0.307, \"math\": 0.243, \"papers\": 0.168, \"news\": 0.164, \"books\": 0.305}, \"eval_every\": 500, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 2, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"e8e004e\", \"launcher\": \"torchrun\", \"nodes\": 4, \"output_dir\": \"s3://ml-ckpt/9117bb17a4/\", \"eval_tasks\": [\"hellaswag\", \"nq-open\", \"lambada\", \"mmlu-5shot\"]}, \"updated_at\": \"2024-06-18T04:23:30Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Now the train_loss curve.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "long-pack-off",
+      "key": "train_loss",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 5.16005], [250, 4.33693], [500, 3.99813], [750, 3.78418], [1000, 3.59733], [1250, 3.53225], [1500, 3.40521], [1750, 3.35438], [2000, 3.2617], [2250, 3.19078], [2500, 3.16861], [2750, 3.15412], [3000, 3.10835], [3250, 3.09518], [3500, 3.05741], [3750, 3.02051], [4000, 2.98887], [4250, 2.97153], [4500, 2.96986], [4750, 2.95745], [5000, 2.92265], [5250, 2.91563], [5500, 2.9138], [5750, 2.87863], [6000, 2.8874], [6250, 2.87383], [6500, 2.86387], [6750, 2.82815], [7000, 2.83061], [7250, 2.82483], [7500, 2.81408], [7750, 2.80226], [8000, 2.80829], [8250, 2.7895], [8500, 2.79638], [8750, 2.79182], [9000, 2.76571], [9250, 2.74974], [9500, 2.74839], [9750, 2.77357], [10000, 2.75803], [10250, 2.7449], [10500, 2.73416], [10750, 2.70827], [11000, 2.70668], [11250, 2.70442], [11500, 2.72507], [11750, 2.7211], [12000, 2.70185], [12250, 2.69579], [12500, 2.67366], [12750, 2.68129], [13000, 2.68042], [13250, 2.6799], [13500, 2.66816], [13750, 2.68394], [14000, 2.65144], [14250, 2.68153], [14500, 2.68269], [14750, 2.64675], [15000, 2.68422], [15250, 2.65114], [15500, 2.66585], [15750, 2.66239], [16000, 2.639], [16250, 2.67098], [16500, 2.64912], [16750, 2.6383], [17000, 2.64002], [17250, 2.64548], [17500, 2.6328], [17750, 2.63671], [18000, 2.6181], [18250, 2.64614], [18500, 2.64284], [18750, 2.63573], [19000, 2.60923], [19250, 2.6277], [19500, 2.62982], [19750, 2.63071], [20000, 2.61798]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "The train_loss curve for `long-pack-off` flattens out at about step 14,000 (best 2.609)."
+  }
+ ]
+}

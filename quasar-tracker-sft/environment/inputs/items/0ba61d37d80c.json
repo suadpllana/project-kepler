@@ -1,0 +1,180 @@
+{
+ "id": "0ba61d37d80c",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00776",
+  "project": "mup-transfer",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `mup-transfer`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Can you summarize how val_loss evolved for `mup-dedup-strict`?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "mup-dedup-strict"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"ablation\", \"debug\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 6e-05, \"warmup_steps\": 1000, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.0, \"seed\": 5501, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"fp32\", \"d_model\": 1024, \"n_layers\": 16, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"papers\": 0.088, \"books\": 0.383, \"legal\": 0.253, \"forums\": 0.032, \"wiki\": 0.357, \"math\": 0.083, \"web\": 0.169}, \"eval_every\": 500, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 2, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": false, \"git_sha\": \"1b43dde\", \"launcher\": \"slurm\", \"nodes\": 1, \"output_dir\": \"s3://ml-ckpt/1ff7d12062/\", \"eval_tasks\": [\"nq-open\", \"triviaqa\", \"piqa\", \"boolq\", \"hellaswag\", \"arc-e\", \"humaneval\"]}, \"updated_at\": \"2024-08-26T00:54:01Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Fetching the logged val_loss series.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "mup-dedup-strict",
+      "key": "val_loss",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 1000, \"points\": [[0, 4.43087], [1000, 3.687], [2000, 3.38084], [3000, 3.21314], [4000, 3.0936], [5000, 3.0083], [6000, 2.94369], [7000, 2.89498], [8000, 2.85226], [9000, 2.81633], [10000, 2.77755], [11000, 2.75631], [12000, 2.72549], [13000, 2.70908], [14000, 2.68995], [15000, 2.67247], [16000, 2.65837], [17000, 2.64295], [18000, 2.63253], [19000, 2.6155], [20000, 2.60685], [21000, 2.5963], [22000, 2.58871], [23000, 2.57565], [24000, 2.5709], [25000, 2.55872], [26000, 2.55438], [27000, 2.54365], [28000, 2.53884], [29000, 2.53177], [30000, 2.52224], [31000, 2.51965], [32000, 2.51352], [33000, 2.51067], [34000, 2.50115], [35000, 2.50264], [36000, 2.49569], [37000, 2.4876], [38000, 2.48461], [39000, 2.48176], [40000, 2.47148]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Before answering, let me re-check the state of `mup-dedup-strict`.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "mup-dedup-strict"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"ablation\", \"debug\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 6e-05, \"warmup_steps\": 1000, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.0, \"seed\": 5501, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"fp32\", \"d_model\": 1024, \"n_layers\": 16, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"papers\": 0.088, \"books\": 0.383, \"legal\": 0.253, \"forums\": 0.032, \"wiki\": 0.357, \"math\": 0.083, \"web\": 0.169}, \"eval_every\": 500, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 2, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": false, \"git_sha\": \"1b43dde\", \"launcher\": \"slurm\", \"nodes\": 1, \"output_dir\": \"s3://ml-ckpt/1ff7d12062/\", \"eval_tasks\": [\"nq-open\", \"triviaqa\", \"piqa\", \"boolq\", \"hellaswag\", \"arc-e\", \"humaneval\"]}, \"updated_at\": \"2024-08-26T00:54:01Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `mup-dedup-strict` starts at 4.431 (step 0) and reaches its minimum of 2.471 at step 40,000; the last logged value is 2.471 at step 40,000. Most of the change happens by step 16,000."
+  }
+ ]
+}

@@ -1,0 +1,161 @@
+{
+ "id": "bed8e748c94a",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00615",
+  "project": "batch-scaling",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `batch-scaling`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "When does val_loss plateau for `batch-len-4k`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `batch-len-4k` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "batch-len-4k"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"baseline\", \"candidate\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 0.0, \"warmup_steps\": 2000, \"batch_size\": 512, \"seq_len\": 2048, \"weight_decay\": 0.0, \"seed\": 6425, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 12, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"math\": 0.028, \"papers\": 0.324, \"forums\": 0.209, \"news\": 0.218, \"web\": 0.113, \"dialog\": 0.162, \"code\": 0.067, \"legal\": 0.118}, \"eval_every\": 500, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 8, \"activation_checkpointing\": false, \"zero_stage\": 3, \"compile\": false, \"git_sha\": \"f190e35\", \"launcher\": \"slurm\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/44d03d4e36/\", \"eval_tasks\": [\"arc-e\", \"hellaswag\", \"nq-open\", \"boolq\", \"bbh-3shot\", \"math-4shot\", \"triviaqa\"]}, \"updated_at\": \"2024-08-18T20:10:42Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the val_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "batch-len-4k",
+      "key": "val_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 4.26546], [500, 4.26546], [1000, 3.79899], [1500, 3.54952], [2000, 3.38868], [2500, 3.25876], [3000, 3.17052], [3500, 3.10595], [4000, 3.02793], [4500, 2.99101], [5000, 2.95732], [5500, 2.9059], [6000, 2.88191], [6500, 2.85029], [7000, 2.81095], [7500, 2.811], [8000, 2.78096], [8500, 2.7615], [9000, 2.73543], [9500, 2.7217], [10000, 2.71145], [10500, 2.6897], [11000, 2.68604], [11500, 2.66606], [12000, 2.65256], [12500, 2.64403], [13000, 2.64067], [13500, 2.62989], [14000, 2.62105], [14500, 2.6129], [15000, 2.59787], [15500, 2.59322], [16000, 2.59168], [16500, 2.58998], [17000, 2.56908], [17500, 2.55243], [18000, 2.57386], [18500, 2.54085], [19000, 2.56201], [19500, 2.54131], [20000, 2.53154], [20500, 2.54137], [21000, 2.53894], [21500, 2.52587], [22000, 2.5198], [22500, 2.51435], [23000, 2.51508], [23500, 2.51245], [24000, 2.5128], [24500, 2.50744], [25000, 2.50879], [25500, 2.5014], [26000, 2.48708], [26500, 2.5058], [27000, 2.50066], [27500, 2.48199], [28000, 2.49801], [28500, 2.48772], [29000, 2.48912], [29500, 2.47955], [30000, 2.48468], [30500, 2.47554], [31000, 2.46947], [31500, 2.47567], [32000, 2.46241], [32500, 2.4658], [33000, 2.47376], [33500, 2.46631], [34000, 2.47342], [34500, 2.47379], [35000, 2.45978], [35500, 2.46044], [36000, 2.46896], [36500, 2.46431], [37000, 2.47096], [37500, 2.46148], [38000, 2.46651], [38500, 2.47158], [39000, 2.473], [39500, 2.46134], [40000, 2.45707]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `batch-len-4k` stops improving meaningfully around step 26,000: after that it stays within 2% of the total improvement of its best value (2.457)."
+  }
+ ]
+}

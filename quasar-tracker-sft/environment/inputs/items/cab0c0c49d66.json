@@ -1,0 +1,172 @@
+{
+ "id": "cab0c0c49d66",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01468",
+  "project": "lora-rank",
+  "template": "config_diff",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `lora-rank`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Diff the configs of `repro-1` and `sweep-e` for me."
+  },
+  {
+   "role": "assistant",
+   "content": "Let me look at both runs, `repro-1` and `sweep-e`.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "repro-1"
+     }
+    },
+    {
+     "id": "call_2",
+     "name": "get_run",
+     "arguments": {
+      "run": "sweep-e"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"baseline\", \"candidate\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 1e-05, \"warmup_steps\": 1000, \"batch_size\": 512, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 1021, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 0.5, \"dropout\": 0.0, \"precision\": \"fp32\", \"d_model\": 2048, \"n_layers\": 24, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"sp-64k\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"news\": 0.335, \"code\": 0.1, \"dialog\": 0.308, \"papers\": 0.387, \"books\": 0.226, \"forums\": 0.269, \"math\": 0.157}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 1, \"activation_checkpointing\": false, \"zero_stage\": 3, \"compile\": true, \"git_sha\": \"a02eb16\", \"launcher\": \"slurm\", \"nodes\": 8, \"eval_tasks\": [\"arc-c\", \"gsm8k\"]}, \"updated_at\": \"2024-07-18T02:54:45Z\"}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"debug\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 6e-05, \"warmup_steps\": 2000, \"batch_size\": 512, \"seq_len\": 2048, \"weight_decay\": 0.1, \"seed\": 2501, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 16, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"code\": 0.234, \"web\": 0.294, \"books\": 0.228, \"forums\": 0.394, \"legal\": 0.378, \"dialog\": 0.229, \"wiki\": 0.113}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 2, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"2b5f507\", \"launcher\": \"torchrun\", \"nodes\": 4, \"eval_tasks\": [\"arc-c\", \"arc-e\", \"hellaswag\", \"drop\", \"bbh-3shot\", \"lambada\"]}, \"updated_at\": \"2024-09-19T02:11:10Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Quick re-check of `repro-1` so the state I report is current.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "repro-1"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"baseline\", \"candidate\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 1e-05, \"warmup_steps\": 1000, \"batch_size\": 512, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 1021, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 0.5, \"dropout\": 0.0, \"precision\": \"fp32\", \"d_model\": 2048, \"n_layers\": 24, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"sp-64k\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"news\": 0.335, \"code\": 0.1, \"dialog\": 0.308, \"papers\": 0.387, \"books\": 0.226, \"forums\": 0.269, \"math\": 0.157}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 1, \"activation_checkpointing\": false, \"zero_stage\": 3, \"compile\": true, \"git_sha\": \"a02eb16\", \"launcher\": \"slurm\", \"nodes\": 8, \"eval_tasks\": [\"arc-c\", \"gsm8k\"]}, \"updated_at\": \"2024-07-18T02:54:45Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Going from `repro-1` to `sweep-e`, 24 config values change: `activation_checkpointing`: False -> True; `d_model`: 2048 -> 512; `data_mix`: {'news': 0.335, 'code': 0.1, 'dialog': 0.308, 'papers': 0.387, 'books': 0.226, 'forums': 0.269, 'math': 0.157} -> {'code': 0.234, 'web': 0.294, 'books': 0.228, 'forums': 0.394, 'legal': 0.378, 'dialog': 0.229, 'wiki': 0.113}; `dataset`: web-hq-v5 -> mix-2024q2; `ema_decay`: 0.999 -> None; `eval_tasks`: ['arc-c', 'gsm8k'] -> ['arc-c', 'arc-e', 'hellaswag', 'drop', 'bbh-3shot', 'lambada']; `git_sha`: a02eb16 -> 2b5f507; `grad_accum`: 1 -> 2 (and 16 more)."
+  }
+ ]
+}

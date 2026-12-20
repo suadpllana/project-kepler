@@ -1,0 +1,180 @@
+{
+ "id": "b1a47c25a5a7",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01394",
+  "project": "warmup-study",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `warmup-study`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Can you summarize how train_loss evolved for `warmup-kl-0.05`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Checking `warmup-kl-0.05` first.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "warmup-kl-0.05"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"baseline\", \"sweep\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 0.0, \"warmup_steps\": 1000, \"batch_size\": 1024, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 6157, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"fp32\", \"d_model\": 768, \"n_layers\": 16, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"legal\": 0.32, \"books\": 0.262, \"news\": 0.297, \"math\": 0.398, \"papers\": 0.382, \"code\": 0.08, \"dialog\": 0.144, \"forums\": 0.195}, \"eval_every\": 500, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 4, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": false, \"git_sha\": \"aba88ae\", \"launcher\": \"slurm\", \"nodes\": 1, \"output_dir\": \"s3://ml-ckpt/875f1b4879/\", \"eval_tasks\": [\"bbh-3shot\", \"ifeval\", \"boolq\", \"math-4shot\", \"nq-open\"]}, \"updated_at\": \"2024-09-26T11:26:49Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Fetching the logged train_loss series.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "warmup-kl-0.05",
+      "key": "train_loss",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 1000, \"points\": [[0, 4.67152], [1000, 3.3588], [2000, 3.06781], [3000, 2.91926], [4000, 2.84839], [5000, 2.78524], [6000, 2.7244], [7000, 2.69477], [8000, 2.67862], [9000, 2.65721], [10000, 2.61416], [11000, 2.59398], [12000, 2.60251], [13000, 2.57443], [14000, 2.56029], [15000, 2.54344], [16000, 2.53731], [17000, 2.5274], [18000, 2.523], [19000, 2.50146], [20000, 2.49557], [21000, 2.50166], [22000, 2.49446], [23000, 2.48508], [24000, 2.48203], [25000, 2.49605], [26000, 2.4609], [27000, 2.47794], [28000, 2.44078], [29000, 2.48122], [30000, 2.46458], [31000, 2.43568], [32000, 2.43437], [33000, 2.45631], [34000, 2.4313], [35000, 2.4433], [36000, 2.44484], [37000, 2.41865], [38000, 2.4504], [39000, 2.44218], [40000, 2.42802]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Before answering, let me re-check the state of `warmup-kl-0.05`.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "warmup-kl-0.05"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"baseline\", \"sweep\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 0.0, \"warmup_steps\": 1000, \"batch_size\": 1024, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 6157, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"fp32\", \"d_model\": 768, \"n_layers\": 16, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"legal\": 0.32, \"books\": 0.262, \"news\": 0.297, \"math\": 0.398, \"papers\": 0.382, \"code\": 0.08, \"dialog\": 0.144, \"forums\": 0.195}, \"eval_every\": 500, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 4, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": false, \"git_sha\": \"aba88ae\", \"launcher\": \"slurm\", \"nodes\": 1, \"output_dir\": \"s3://ml-ckpt/875f1b4879/\", \"eval_tasks\": [\"bbh-3shot\", \"ifeval\", \"boolq\", \"math-4shot\", \"nq-open\"]}, \"updated_at\": \"2024-09-26T11:26:49Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `warmup-kl-0.05` starts at 4.672 (step 0) and reaches its minimum of 2.419 at step 37,000; the last logged value is 2.428 at step 40,000. Most of the change happens by step 10,000."
+  }
+ ]
+}

@@ -1,0 +1,161 @@
+{
+ "id": "e14975876ffe",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00974",
+  "project": "tok-32k",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `tok-32k`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Around which step did val_loss stop improving in `tok-rank-16`?"
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `tok-rank-16` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "tok-rank-16"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"crashed\", \"step\": 22950, \"total_steps\": 40000, \"tags\": [\"long\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 3e-05, \"warmup_steps\": 1000, \"batch_size\": 256, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 5666, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 8, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"code\": 0.159, \"math\": 0.29, \"dialog\": 0.133, \"papers\": 0.05, \"legal\": 0.176, \"news\": 0.04, \"web\": 0.178, \"forums\": 0.147, \"wiki\": 0.266}, \"eval_every\": 500, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 1, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"e9d8ed7\", \"launcher\": \"slurm\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/5db6992417/\", \"eval_tasks\": [\"boolq\", \"hellaswag\", \"race\", \"gsm8k\", \"winogrande\"]}, \"updated_at\": \"2024-08-27T06:29:37Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "tok-rank-16",
+      "key": "val_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 3.6451], [500, 3.19504], [1000, 3.00214], [1500, 2.88005], [2000, 2.79432], [2500, 2.718], [3000, 2.66314], [3500, 2.61757], [4000, 2.59609], [4500, 2.5573], [5000, 2.53278], [5500, 2.50819], [6000, 2.48763], [6500, 2.47304], [7000, 2.44766], [7500, 2.44549], [8000, 2.43409], [8500, 2.41246], [9000, 2.40576], [9500, 2.39631], [10000, 2.39386], [10500, 2.37943], [11000, 2.37448], [11500, 2.35309], [12000, 2.35361], [12500, 2.35022], [13000, 2.34106], [13500, 2.31836], [14000, 2.33316], [14500, 2.3303], [15000, 2.3234], [15500, 2.30961], [16000, 2.31693], [16500, 2.31609], [17000, 2.30105], [17500, 2.2938], [18000, 2.29069], [18500, 2.28431], [19000, 2.26945], [19500, 2.27965], [20000, 2.27537], [20500, 2.269], [21000, 2.28044], [21500, 2.26804], [22000, 2.2743], [22500, 2.27006]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "The val_loss curve for `tok-rank-16` flattens out at about step 17,500 (best 2.268)."
+  }
+ ]
+}

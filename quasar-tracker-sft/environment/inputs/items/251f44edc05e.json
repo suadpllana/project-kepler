@@ -1,0 +1,161 @@
+{
+ "id": "251f44edc05e",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01122",
+  "project": "rm-pairwise",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `rm-pairwise`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did val_acc look over training for `long-sched`?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "long-sched"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"baseline\", \"sweep\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 0.0, \"warmup_steps\": 500, \"batch_size\": 256, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 7166, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 1024, \"n_layers\": 24, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"forums\": 0.152, \"papers\": 0.129, \"legal\": 0.162, \"math\": 0.386, \"web\": 0.304, \"books\": 0.092}, \"eval_every\": 500, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 8, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"e456990\", \"launcher\": \"torchrun\", \"nodes\": 4, \"eval_tasks\": [\"math-4shot\", \"arc-c\", \"mbpp\", \"humaneval\", \"boolq\", \"hellaswag\"]}, \"updated_at\": \"2024-09-25T19:31:19Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Fetching the logged val_acc series.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "long-sched",
+      "key": "val_acc",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 1000, \"points\": [[0, 0.2736], [1000, 0.41957], [2000, 0.48654], [3000, 0.52701], [4000, 0.5365], [5000, 0.53398], [6000, 0.55482], [7000, 0.5781], [8000, 0.57841], [9000, 0.5938], [10000, 0.60519], [11000, 0.59479], [12000, 0.59099], [13000, 0.60052], [14000, 0.5909], [15000, 0.60102], [16000, 0.59669], [17000, 0.6089], [18000, 0.60272], [19000, 0.60356], [20000, 0.60474], [21000, 0.61605], [22000, 0.5872], [23000, 0.61194], [24000, 0.61699], [25000, 0.6033], [26000, 0.62019], [27000, 0.5997], [28000, 0.63858], [29000, 0.62392], [30000, 0.60602], [31000, 0.60252], [32000, 0.62417], [33000, 0.60726], [34000, 0.60422], [35000, 0.60684], [36000, 0.60538], [37000, 0.62681], [38000, 0.6185], [39000, 0.61071], [40000, 0.5988], [41000, 0.60248], [42000, 0.60988], [43000, 0.61561], [44000, 0.61678], [45000, 0.61317], [46000, 0.59758], [47000, 0.59935], [48000, 0.60688], [49000, 0.59383], [50000, 0.59975], [51000, 0.59295], [52000, 0.59983], [53000, 0.6048], [54000, 0.59391], [55000, 0.59626], [56000, 0.58596], [57000, 0.60328], [58000, 0.61001], [59000, 0.58041], [60000, 0.58196]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_acc for `long-sched` starts at 0.2736 (step 0) and reaches its maximum of 0.6386 at step 28,000; the last logged value is 0.5820 at step 60,000. Most of the change happens by step 10,000."
+  }
+ ]
+}

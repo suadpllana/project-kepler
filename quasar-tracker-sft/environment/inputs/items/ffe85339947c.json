@@ -1,0 +1,180 @@
+{
+ "id": "ffe85339947c",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00200",
+  "project": "optim-lion",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `optim-lion`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did train_loss look over training for `optim-rank-64`?"
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `optim-rank-64` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "optim-rank-64"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"wd-sweep\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0001, \"warmup_steps\": 1000, \"batch_size\": 1024, \"seq_len\": 4096, \"weight_decay\": 0.1, \"seed\": 9247, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"fp32\", \"d_model\": 2048, \"n_layers\": 16, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"wiki\": 0.167, \"web\": 0.259, \"code\": 0.399, \"legal\": 0.124, \"books\": 0.269, \"math\": 0.207, \"papers\": 0.105, \"news\": 0.398, \"dialog\": 0.089}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 4, \"activation_checkpointing\": true, \"zero_stage\": 3, \"compile\": false, \"git_sha\": \"f7faa89\", \"launcher\": \"slurm\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/c767eb81be/\", \"eval_tasks\": [\"arc-c\", \"race\", \"drop\", \"ifeval\", \"bbh-3shot\"]}, \"updated_at\": \"2024-08-14T11:30:15Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the train_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "optim-rank-64",
+      "key": "train_loss",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 1000, \"points\": [[0, 5.14529], [1000, 3.8062], [2000, 3.44528], [3000, 3.26186], [4000, 3.13109], [5000, 3.05462], [6000, 2.96963], [7000, 2.95136], [8000, 2.88358], [9000, 2.83604], [10000, 2.80601], [11000, 2.79956], [12000, 2.75054], [13000, 2.72994], [14000, 2.73024], [15000, 2.69865], [16000, 2.68817], [17000, 2.6842], [18000, 2.65748], [19000, 2.64938], [20000, 2.6282], [21000, 2.61683], [22000, 2.6093], [23000, 2.57771], [24000, 2.59253], [25000, 2.58215], [26000, 2.57403], [27000, 2.55306], [28000, 2.5671], [29000, 2.53641], [30000, 2.54608], [31000, 2.53017], [32000, 2.52398], [33000, 2.53077], [34000, 2.51979], [35000, 2.50297], [36000, 2.51308], [37000, 2.51151], [38000, 2.49174], [39000, 2.49344], [40000, 2.47399], [41000, 2.49907], [42000, 2.47495], [43000, 2.45334], [44000, 2.45924], [45000, 2.46888], [46000, 2.46853], [47000, 2.44705], [48000, 2.46916], [49000, 2.46632], [50000, 2.4464], [51000, 2.4408], [52000, 2.44042], [53000, 2.4333], [54000, 2.45536], [55000, 2.44488], [56000, 2.42566], [57000, 2.41378], [58000, 2.4322], [59000, 2.41938], [60000, 2.4177]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Confirming `optim-rank-64`'s status again.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "optim-rank-64"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"wd-sweep\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0001, \"warmup_steps\": 1000, \"batch_size\": 1024, \"seq_len\": 4096, \"weight_decay\": 0.1, \"seed\": 9247, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"fp32\", \"d_model\": 2048, \"n_layers\": 16, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"wiki\": 0.167, \"web\": 0.259, \"code\": 0.399, \"legal\": 0.124, \"books\": 0.269, \"math\": 0.207, \"papers\": 0.105, \"news\": 0.398, \"dialog\": 0.089}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 4, \"activation_checkpointing\": true, \"zero_stage\": 3, \"compile\": false, \"git_sha\": \"f7faa89\", \"launcher\": \"slurm\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/c767eb81be/\", \"eval_tasks\": [\"arc-c\", \"race\", \"drop\", \"ifeval\", \"bbh-3shot\"]}, \"updated_at\": \"2024-08-14T11:30:15Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `optim-rank-64` starts at 5.145 (step 0) and reaches its minimum of 2.414 at step 57,000; the last logged value is 2.418 at step 60,000. Most of the change happens by step 17,000."
+  }
+ ]
+}

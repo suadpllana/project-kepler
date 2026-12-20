@@ -1,0 +1,161 @@
+{
+ "id": "721dfd6f6ab2",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00313",
+  "project": "kd-ce-mix",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `kd-ce-mix`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Can you summarize how train_loss evolved for `baseline`?"
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `baseline` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "baseline"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"baseline\", \"lr-sweep\", \"seeds\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 0.0, \"warmup_steps\": 500, \"batch_size\": 1024, \"seq_len\": 2048, \"weight_decay\": 0.01, \"seed\": 4596, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"fp32\", \"d_model\": 768, \"n_layers\": 16, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"papers\": 0.192, \"books\": 0.334, \"wiki\": 0.075, \"news\": 0.145, \"math\": 0.284, \"legal\": 0.333, \"code\": 0.307}, \"eval_every\": 500, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 3, \"compile\": false, \"git_sha\": \"433671c\", \"launcher\": \"slurm\", \"nodes\": 4, \"eval_tasks\": [\"humaneval\", \"arc-c\", \"winogrande\"]}, \"updated_at\": \"2024-08-26T00:56:42Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Fetching the logged train_loss series.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "baseline",
+      "key": "train_loss",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 1000, \"points\": [[0, 4.79975], [1000, 3.79671], [2000, 3.55282], [3000, 3.42788], [4000, 3.28715], [5000, 3.24676], [6000, 3.22872], [7000, 3.18537], [8000, 3.12475], [9000, 3.11289], [10000, 3.0533], [11000, 3.08999], [12000, 3.05747], [13000, 3.02305], [14000, 3.00227], [15000, 3.01329], [16000, 2.99929], [17000, 2.96626], [18000, 2.98872], [19000, 2.94427], [20000, 2.94478], [21000, 2.96202], [22000, 2.95735], [23000, 2.91278], [24000, 2.91831], [25000, 2.92481], [26000, 2.92418], [27000, 2.87021], [28000, 2.91029], [29000, 2.92106], [30000, 2.88608], [31000, 2.89917], [32000, 2.87337], [33000, 2.86197], [34000, 2.90855], [35000, 2.87396], [36000, 2.85909], [37000, 2.8727], [38000, 2.8689], [39000, 2.85941], [40000, 2.83246], [41000, 2.87615], [42000, 2.84354], [43000, 2.86526], [44000, 2.87353], [45000, 2.81217], [46000, 2.85679], [47000, 2.83911], [48000, 2.81349], [49000, 2.82118], [50000, 2.81831], [51000, 2.85473], [52000, 2.8216], [53000, 2.84744], [54000, 2.81329], [55000, 2.83567], [56000, 2.8398], [57000, 2.82291], [58000, 2.84673], [59000, 2.83896], [60000, 2.80794]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `baseline` starts at 4.800 (step 0) and reaches its minimum of 2.808 at step 60,000; the last logged value is 2.808 at step 60,000. Most of the change happens by step 14,000."
+  }
+ ]
+}

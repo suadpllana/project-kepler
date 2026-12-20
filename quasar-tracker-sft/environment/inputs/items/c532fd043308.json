@@ -1,0 +1,161 @@
+{
+ "id": "c532fd043308",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01385",
+  "project": "reward-ens",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `reward-ens`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did val_loss look over training for `sweep-a`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `sweep-a` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "sweep-a"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"seeds\", \"sweep\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0001, \"warmup_steps\": 1000, \"batch_size\": 1024, \"seq_len\": 4096, \"weight_decay\": 0.0, \"seed\": 5006, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 1024, \"n_layers\": 12, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"legal\": 0.096, \"math\": 0.164, \"web\": 0.106, \"forums\": 0.054, \"books\": 0.115}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 2, \"activation_checkpointing\": true, \"zero_stage\": 3, \"compile\": true, \"git_sha\": \"080a569\", \"launcher\": \"slurm\", \"nodes\": 8, \"eval_tasks\": [\"winogrande\", \"mbpp\", \"arc-c\", \"mmlu-5shot\", \"arc-e\", \"triviaqa\"]}, \"updated_at\": \"2024-07-16T05:56:00Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "sweep-a",
+      "key": "val_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 5.14044], [500, 4.36182], [1000, 3.92659], [1500, 3.64783], [2000, 3.44879], [2500, 3.33102], [3000, 3.21288], [3500, 3.09971], [4000, 3.01719], [4500, 2.96026], [5000, 2.90413], [5500, 2.83075], [6000, 2.80577], [6500, 2.79249], [7000, 2.73136], [7500, 2.69354], [8000, 2.65624], [8500, 2.67047], [9000, 2.6156], [9500, 2.58572], [10000, 2.5711], [10500, 2.53617], [11000, 2.52998], [11500, 2.5177], [12000, 2.50001], [12500, 2.50194], [13000, 2.46293], [13500, 2.44643], [14000, 2.42861], [14500, 2.42426], [15000, 2.416], [15500, 2.39788], [16000, 2.40071], [16500, 2.3946], [17000, 2.36927], [17500, 2.3742], [18000, 2.34541], [18500, 2.35497], [19000, 2.32285], [19500, 2.32474], [20000, 2.31212]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `sweep-a` starts at 5.140 (step 0) and reaches its minimum of 2.312 at step 20,000; the last logged value is 2.312 at step 20,000. Most of the change happens by step 9,500."
+  }
+ ]
+}

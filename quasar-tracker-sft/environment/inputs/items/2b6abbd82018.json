@@ -1,0 +1,161 @@
+{
+ "id": "2b6abbd82018",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01158",
+  "project": "moe-routing",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `moe-routing`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Around which step did val_loss stop improving in `moe-ctx-8k`?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "moe-ctx-8k"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"seeds\", \"sweep\", \"wd-sweep\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0001, \"warmup_steps\": 1000, \"batch_size\": 512, \"seq_len\": 4096, \"weight_decay\": 0.01, \"seed\": 158, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"fp32\", \"d_model\": 512, \"n_layers\": 12, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"code\": 0.197, \"news\": 0.389, \"web\": 0.357, \"math\": 0.296, \"forums\": 0.367, \"books\": 0.076, \"dialog\": 0.287, \"wiki\": 0.285}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 2, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"498a3e9\", \"launcher\": \"torchrun\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/d76d97e10f/\", \"eval_tasks\": [\"race\", \"boolq\", \"lambada\", \"gsm8k\", \"nq-open\"]}, \"updated_at\": \"2024-07-20T15:40:38Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Fetching the logged val_loss series.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "moe-ctx-8k",
+      "key": "val_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 4.16748], [500, 3.59336], [1000, 3.33272], [1500, 3.19964], [2000, 3.06671], [2500, 2.99716], [3000, 2.94624], [3500, 2.91355], [4000, 2.86358], [4500, 2.83687], [5000, 2.79143], [5500, 2.76721], [6000, 2.75037], [6500, 2.72702], [7000, 2.72369], [7500, 2.69862], [8000, 2.68448], [8500, 2.66849], [9000, 2.63744], [9500, 2.63099], [10000, 2.64048], [10500, 2.62452], [11000, 2.61335], [11500, 2.60642], [12000, 2.5868], [12500, 2.61215], [13000, 2.57711], [13500, 2.58325], [14000, 2.57131], [14500, 2.5784], [15000, 2.54704], [15500, 2.5539], [16000, 2.54741], [16500, 2.56319], [17000, 2.54316], [17500, 2.53212], [18000, 2.54507], [18500, 2.54466], [19000, 2.53259], [19500, 2.51944], [20000, 2.51594], [20500, 2.52376], [21000, 2.52178], [21500, 2.50475], [22000, 2.49464], [22500, 2.50318], [23000, 2.50525], [23500, 2.50283], [24000, 2.48815], [24500, 2.50301], [25000, 2.49437], [25500, 2.48421], [26000, 2.47432], [26500, 2.49358], [27000, 2.48445], [27500, 2.4751], [28000, 2.48355], [28500, 2.48059], [29000, 2.4703], [29500, 2.46648], [30000, 2.45661], [30500, 2.45983], [31000, 2.45647], [31500, 2.45822], [32000, 2.4752], [32500, 2.46347], [33000, 2.45041], [33500, 2.4598], [34000, 2.45334], [34500, 2.45729], [35000, 2.47026], [35500, 2.44806], [36000, 2.45164], [36500, 2.4429], [37000, 2.45812], [37500, 2.43909], [38000, 2.45221], [38500, 2.45001], [39000, 2.44715], [39500, 2.43581], [40000, 2.4313]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `moe-ctx-8k` stops improving meaningfully around step 30,000: after that it stays within 2% of the total improvement of its best value (2.431)."
+  }
+ ]
+}

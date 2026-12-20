@@ -1,0 +1,161 @@
+{
+ "id": "233bb91d3e75",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00795",
+  "project": "instr-mix",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `instr-mix`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did train_loss look over training for `instr-clip-0.2`?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "instr-clip-0.2"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"sweep\", \"wd-sweep\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 6e-05, \"warmup_steps\": 500, \"batch_size\": 1024, \"seq_len\": 2048, \"weight_decay\": 0.01, \"seed\": 5002, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 0.5, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 24, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"sp-64k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"papers\": 0.37, \"legal\": 0.273, \"wiki\": 0.373, \"math\": 0.343, \"dialog\": 0.195, \"books\": 0.308, \"code\": 0.095, \"news\": 0.302}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 2, \"activation_checkpointing\": false, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"0b2908c\", \"launcher\": \"torchrun\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/1a76946174/\", \"eval_tasks\": [\"mbpp\", \"humaneval\", \"bbh-3shot\"]}, \"updated_at\": \"2024-08-17T04:52:21Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the train_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "instr-clip-0.2",
+      "key": "train_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 4.92749], [500, 3.93729], [1000, 3.55973], [1500, 3.30413], [2000, 3.17581], [2500, 3.10539], [3000, 2.99405], [3500, 2.94453], [4000, 2.87117], [4500, 2.8465], [5000, 2.78448], [5500, 2.74277], [6000, 2.76764], [6500, 2.72088], [7000, 2.7598], [7500, 2.69556], [8000, 2.69498], [8500, 2.64643], [9000, 2.62832], [9500, 2.65139], [10000, 2.64017], [10500, 2.60507], [11000, 2.61533], [11500, 2.55056], [12000, 2.57771], [12500, 2.55243], [13000, 2.55571], [13500, 2.57787], [14000, 2.54813], [14500, 2.5464], [15000, 2.53491], [15500, 2.52693], [16000, 2.5183], [16500, 2.50346], [17000, 2.53094], [17500, 2.50793], [18000, 2.5515], [18500, 2.48563], [19000, 2.48912], [19500, 2.50221], [20000, 2.52888]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `instr-clip-0.2` starts at 4.927 (step 0) and reaches its minimum of 2.486 at step 18,500; the last logged value is 2.529 at step 20,000. Most of the change happens by step 6,500."
+  }
+ ]
+}

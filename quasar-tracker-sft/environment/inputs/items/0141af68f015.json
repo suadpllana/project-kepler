@@ -1,0 +1,161 @@
+{
+ "id": "0141af68f015",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00745",
+  "project": "agent-sft",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `agent-sft`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Around which step did val_loss stop improving in `agent-ctx-8k`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Checking `agent-ctx-8k` first.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "agent-ctx-8k"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"ablation\", \"baseline\", \"wd-sweep\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 0.0, \"warmup_steps\": 2000, \"batch_size\": 512, \"seq_len\": 4096, \"weight_decay\": 0.01, \"seed\": 2786, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 1024, \"n_layers\": 16, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"dialog\": 0.157, \"web\": 0.062, \"news\": 0.283, \"forums\": 0.277, \"papers\": 0.193, \"legal\": 0.149, \"wiki\": 0.07, \"books\": 0.049}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 1, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"89af280\", \"launcher\": \"torchrun\", \"nodes\": 1, \"output_dir\": \"s3://ml-ckpt/d6e397b46c/\", \"eval_tasks\": [\"humaneval\", \"lambada\", \"boolq\", \"hellaswag\"]}, \"updated_at\": \"2024-06-10T23:38:53Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the val_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "agent-ctx-8k",
+      "key": "val_loss",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 4.82982], [250, 4.55932], [500, 4.40833], [750, 4.28093], [1000, 4.17208], [1250, 4.08483], [1500, 3.98663], [1750, 3.93988], [2000, 3.84926], [2250, 3.7951], [2500, 3.75933], [2750, 3.73752], [3000, 3.68392], [3250, 3.67025], [3500, 3.62144], [3750, 3.59484], [4000, 3.55467], [4250, 3.53114], [4500, 3.52113], [4750, 3.49902], [5000, 3.46098], [5250, 3.44316], [5500, 3.41633], [5750, 3.4302], [6000, 3.38954], [6250, 3.37761], [6500, 3.38923], [6750, 3.35595], [7000, 3.3242], [7250, 3.31552], [7500, 3.31916], [7750, 3.31832], [8000, 3.30293], [8250, 3.28725], [8500, 3.27797], [8750, 3.27458], [9000, 3.25287], [9250, 3.24479], [9500, 3.25488], [9750, 3.21777], [10000, 3.23241], [10250, 3.23327], [10500, 3.21321], [10750, 3.20924], [11000, 3.21618], [11250, 3.16763], [11500, 3.17765], [11750, 3.18017], [12000, 3.16401], [12250, 3.16604], [12500, 3.15619], [12750, 3.16223], [13000, 3.13519], [13250, 3.14019], [13500, 3.14078], [13750, 3.12127], [14000, 3.13499], [14250, 3.12596], [14500, 3.12025], [14750, 3.13026], [15000, 3.11714], [15250, 3.11774], [15500, 3.10366], [15750, 3.10434], [16000, 3.08251], [16250, 3.09385], [16500, 3.07932], [16750, 3.08156], [17000, 3.08133], [17250, 3.07071], [17500, 3.08587], [17750, 3.07081], [18000, 3.0516], [18250, 3.07325], [18500, 3.05597], [18750, 3.04668], [19000, 3.03734], [19250, 3.03503], [19500, 3.03441], [19750, 3.01879], [20000, 3.03481]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `agent-ctx-8k` stops improving meaningfully around step 18,000: after that it stays within 2% of the total improvement of its best value (3.019)."
+  }
+ ]
+}

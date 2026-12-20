@@ -1,0 +1,180 @@
+{
+ "id": "83e7cf614c49",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00276",
+  "project": "tokenizer-bpe",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `tokenizer-bpe`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Give me a quick description of the val_loss curve of `tokenizer-rank-16`."
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `tokenizer-rank-16` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "tokenizer-rank-16"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"candidate\", \"lr-sweep\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 0.0, \"warmup_steps\": 2000, \"batch_size\": 256, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 6724, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 24, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"math\": 0.043, \"forums\": 0.132, \"books\": 0.077, \"web\": 0.255, \"code\": 0.288}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 4, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"3214439\", \"launcher\": \"torchrun\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/3854ff42fe/\", \"eval_tasks\": [\"triviaqa\", \"race\", \"mmlu-5shot\", \"nq-open\", \"bbh-3shot\", \"humaneval\", \"arc-c\", \"piqa\", \"boolq\", \"gsm8k\", \"mbpp\"]}, \"updated_at\": \"2024-06-22T18:52:11Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the val_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "tokenizer-rank-16",
+      "key": "val_loss",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 1000, \"points\": [[0, 4.93205], [1000, 4.20634], [2000, 3.77553], [3000, 3.55624], [4000, 3.41653], [5000, 3.34614], [6000, 3.23676], [7000, 3.18548], [8000, 3.1345], [9000, 3.08535], [10000, 3.03794], [11000, 3.00739], [12000, 2.97451], [13000, 2.96428], [14000, 2.94938], [15000, 2.92435], [16000, 2.9129], [17000, 2.90424], [18000, 2.88995], [19000, 2.87191], [20000, 2.87059], [21000, 2.83726], [22000, 2.85449], [23000, 2.87369], [24000, 2.82532], [25000, 2.80942], [26000, 2.82297], [27000, 2.81598], [28000, 2.80572], [29000, 2.82394], [30000, 2.80226], [31000, 2.79694], [32000, 2.79333], [33000, 2.78838], [34000, 2.76947], [35000, 2.77919], [36000, 2.78579], [37000, 2.78336], [38000, 2.76647], [39000, 2.77044], [40000, 2.76301]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Before answering, let me re-check the state of `tokenizer-rank-16`.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "tokenizer-rank-16"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"candidate\", \"lr-sweep\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 0.0, \"warmup_steps\": 2000, \"batch_size\": 256, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 6724, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 24, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"math\": 0.043, \"forums\": 0.132, \"books\": 0.077, \"web\": 0.255, \"code\": 0.288}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 4, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"3214439\", \"launcher\": \"torchrun\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/3854ff42fe/\", \"eval_tasks\": [\"triviaqa\", \"race\", \"mmlu-5shot\", \"nq-open\", \"bbh-3shot\", \"humaneval\", \"arc-c\", \"piqa\", \"boolq\", \"gsm8k\", \"mbpp\"]}, \"updated_at\": \"2024-06-22T18:52:11Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `tokenizer-rank-16` starts at 4.932 (step 0) and reaches its minimum of 2.763 at step 40,000; the last logged value is 2.763 at step 40,000. Most of the change happens by step 12,000."
+  }
+ ]
+}

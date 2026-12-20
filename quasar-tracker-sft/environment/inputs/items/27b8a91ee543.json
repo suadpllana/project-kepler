@@ -1,0 +1,161 @@
+{
+ "id": "27b8a91ee543",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00245",
+  "project": "dpo-sweep",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `dpo-sweep`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did val_loss look over training for `dpo-int8-ptq`?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "dpo-int8-ptq"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"long\", \"repro\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 1e-05, \"warmup_steps\": 500, \"batch_size\": 256, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 989, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 0.5, \"dropout\": 0.0, \"precision\": \"fp32\", \"d_model\": 2048, \"n_layers\": 12, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"sp-64k\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"dialog\": 0.356, \"papers\": 0.102, \"wiki\": 0.267, \"forums\": 0.207, \"code\": 0.215, \"news\": 0.389}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 8, \"activation_checkpointing\": false, \"zero_stage\": 3, \"compile\": true, \"git_sha\": \"465f4c1\", \"launcher\": \"slurm\", \"nodes\": 4, \"eval_tasks\": [\"arc-e\", \"triviaqa\"]}, \"updated_at\": \"2024-08-22T21:35:48Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the val_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "dpo-int8-ptq",
+      "key": "val_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 5.3101], [500, 4.58387], [1000, 4.25968], [1500, 4.03703], [2000, 3.90093], [2500, 3.80329], [3000, 3.72069], [3500, 3.642], [4000, 3.62051], [4500, 3.54877], [5000, 3.51163], [5500, 3.47281], [6000, 3.44408], [6500, 3.42877], [7000, 3.37861], [7500, 3.34199], [8000, 3.34931], [8500, 3.33773], [9000, 3.32193], [9500, 3.28413], [10000, 3.26493], [10500, 3.26639], [11000, 3.26247], [11500, 3.20354], [12000, 3.22153], [12500, 3.22116], [13000, 3.19806], [13500, 3.18299], [14000, 3.1814], [14500, 3.16189], [15000, 3.14388], [15500, 3.16866], [16000, 3.14415], [16500, 3.11894], [17000, 3.11071], [17500, 3.12035], [18000, 3.09754], [18500, 3.11603], [19000, 3.08898], [19500, 3.08018], [20000, 3.08763]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `dpo-int8-ptq` starts at 5.310 (step 0) and reaches its minimum of 3.080 at step 19,500; the last logged value is 3.088 at step 20,000. Most of the change happens by step 9,500."
+  }
+ ]
+}

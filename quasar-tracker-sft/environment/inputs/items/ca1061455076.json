@@ -1,0 +1,153 @@
+{
+ "id": "ca1061455076",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00399",
+  "project": "grpo-math",
+  "template": "config_diff",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `grpo-math`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Diff the configs of `grpo-pack-off` and `rerun` for me."
+  },
+  {
+   "role": "assistant",
+   "content": "Let me look at both runs, `grpo-pack-off` and `rerun`.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "grpo-pack-off"
+     }
+    },
+    {
+     "id": "call_2",
+     "name": "get_run",
+     "arguments": {
+      "run": "rerun"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 5000, \"total_steps\": 5000, \"tags\": [\"ablation\", \"lr-sweep\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 0.0, \"warmup_steps\": 1000, \"batch_size\": 512, \"seq_len\": 1024, \"weight_decay\": 0.01, \"seed\": 6698, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 16, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"forums\": 0.229, \"dialog\": 0.15, \"web\": 0.347, \"code\": 0.031, \"news\": 0.19, \"books\": 0.284}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 2, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"6833cab\", \"launcher\": \"torchrun\", \"nodes\": 4, \"output_dir\": \"s3://ml-ckpt/637a9a6a5d/\", \"eval_tasks\": [\"mbpp\", \"piqa\", \"race\", \"mmlu-5shot\", \"ifeval\", \"lambada\", \"boolq\", \"drop\", \"arc-e\", \"arc-c\", \"hellaswag\"]}, \"updated_at\": \"2024-07-24T20:47:14Z\"}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_run",
+   "content": "{\"state\": \"crashed\", \"step\": 35900, \"total_steps\": 60000, \"tags\": [\"ablation\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 0.0, \"warmup_steps\": 500, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.0, \"seed\": 1978, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 16, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"code\": 0.263, \"math\": 0.232, \"books\": 0.376, \"forums\": 0.255, \"legal\": 0.059, \"web\": 0.109}, \"eval_every\": 500, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 2, \"activation_checkpointing\": false, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"7891ff5\", \"launcher\": \"slurm\", \"nodes\": 1, \"eval_tasks\": [\"mbpp\", \"arc-c\", \"arc-e\", \"bbh-3shot\", \"triviaqa\", \"race\", \"math-4shot\", \"humaneval\"]}, \"updated_at\": \"2024-08-14T13:53:15Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Going from `grpo-pack-off` to `rerun`, 22 config values change: `activation_checkpointing`: True -> False; `batch_size`: 512 -> 256; `compile`: False -> True; `d_model`: 2048 -> 512; `data_mix`: {'forums': 0.229, 'dialog': 0.15, 'web': 0.347, 'code': 0.031, 'news': 0.19, 'books': 0.284} -> {'code': 0.263, 'math': 0.232, 'books': 0.376, 'forums': 0.255, 'legal': 0.059, 'web': 0.109}; `dataset`: web-hq-v5 -> mix-2024q2; `eval_tasks`: ['mbpp', 'piqa', 'race', 'mmlu-5shot', 'ifeval', 'lambada', 'boolq', 'drop', 'arc-e', 'arc-c', 'hellaswag'] -> ['mbpp', 'arc-c', 'arc-e', 'bbh-3shot', 'triviaqa', 'race', 'math-4shot', 'humaneval']; `git_sha`: 6833cab -> 7891ff5 (and 14 more)."
+  }
+ ]
+}

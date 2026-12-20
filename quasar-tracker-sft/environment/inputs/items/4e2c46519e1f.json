@@ -1,0 +1,237 @@
+{
+ "id": "4e2c46519e1f",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00793",
+  "project": "instr-mix",
+  "template": "best_of_tag",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `instr-mix`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Which of the `sweep` runs ended with the best train_loss?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "list_runs",
+     "arguments": {
+      "tag": "sweep",
+      "limit": 50
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "list_runs",
+   "content": "{\"runs\": [{\"name\": \"baseline-v2\", \"state\": \"finished\", \"tags\": [\"baseline\", \"sweep\", \"wd-sweep\"], \"updated_at\": \"2024-09-25T19:59:57Z\"}, {\"name\": \"instr-ent-0.01\", \"state\": \"running\", \"tags\": [\"sweep\"], \"updated_at\": \"2026-12-20T13:11:57Z\"}, {\"name\": \"instr-swiglu\", \"state\": \"finished\", \"tags\": [\"baseline\", \"seeds\", \"sweep\"], \"updated_at\": \"2024-08-24T11:49:52Z\"}, {\"name\": \"instr-clip-0.2\", \"state\": \"finished\", \"tags\": [\"sweep\", \"wd-sweep\"], \"updated_at\": \"2024-08-17T04:52:21Z\"}, {\"name\": \"smoke\", \"state\": \"finished\", \"tags\": [\"debug\", \"sweep\"], \"updated_at\": \"2024-08-14T18:45:12Z\"}, {\"name\": \"sweep-d\", \"state\": \"finished\", \"tags\": [\"ablation\", \"sweep\", \"wd-sweep\"], \"updated_at\": \"2024-06-22T06:29:46Z\"}]}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_metric",
+     "arguments": {
+      "run": "baseline-v2",
+      "key": "train_loss",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_3",
+     "name": "get_metric",
+     "arguments": {
+      "run": "instr-ent-0.01",
+      "key": "train_loss",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_4",
+     "name": "get_metric",
+     "arguments": {
+      "run": "instr-swiglu",
+      "key": "train_loss",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_5",
+     "name": "get_metric",
+     "arguments": {
+      "run": "instr-clip-0.2",
+      "key": "train_loss",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_6",
+     "name": "get_metric",
+     "arguments": {
+      "run": "smoke",
+      "key": "train_loss",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_7",
+     "name": "get_metric",
+     "arguments": {
+      "run": "sweep-d",
+      "key": "train_loss",
+      "agg": "last"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 40000, \"value\": 1.91085}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 15900, \"value\": 2.67067}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_4",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 40000, \"value\": 2.89626}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_5",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 20000, \"value\": 2.52888}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_6",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 40000, \"value\": 2.60592}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_7",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 60000, \"value\": 2.51293}"
+  },
+  {
+   "role": "assistant",
+   "content": "Among runs tagged `sweep`, `baseline-v2` has the best final train_loss: 1.911. Next: `sweep-d` 2.513, `instr-clip-0.2` 2.529, `smoke` 2.606."
+  }
+ ]
+}

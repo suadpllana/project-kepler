@@ -1,0 +1,161 @@
+{
+ "id": "038c10511fe4",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00388",
+  "project": "moe-routing",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `moe-routing`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "When does val_acc plateau for `moe-curr-rev`?"
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `moe-curr-rev` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "moe-curr-rev"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"baseline\", \"candidate\", \"wd-sweep\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0001, \"warmup_steps\": 2000, \"batch_size\": 512, \"seq_len\": 4096, \"weight_decay\": 0.1, \"seed\": 4731, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 0.5, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 12, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"web\": 0.106, \"wiki\": 0.024, \"news\": 0.161, \"math\": 0.175, \"papers\": 0.159, \"legal\": 0.314, \"books\": 0.234, \"dialog\": 0.256}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 2, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"be577e6\", \"launcher\": \"slurm\", \"nodes\": 4, \"output_dir\": \"s3://ml-ckpt/8ebe9e3b2a/\", \"eval_tasks\": [\"race\", \"ifeval\", \"drop\", \"hellaswag\"]}, \"updated_at\": \"2024-08-21T10:37:02Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Now the val_acc curve.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "moe-curr-rev",
+      "key": "val_acc",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 0.17129], [500, 0.23749], [1000, 0.27763], [1500, 0.30752], [2000, 0.33027], [2500, 0.34907], [3000, 0.37077], [3500, 0.37892], [4000, 0.39386], [4500, 0.39886], [5000, 0.41022], [5500, 0.41495], [6000, 0.42325], [6500, 0.42441], [7000, 0.43315], [7500, 0.44635], [8000, 0.45719], [8500, 0.45495], [9000, 0.44798], [9500, 0.46215], [10000, 0.46474], [10500, 0.47191], [11000, 0.47484], [11500, 0.47932], [12000, 0.48133], [12500, 0.473], [13000, 0.47417], [13500, 0.4911], [14000, 0.49152], [14500, 0.48251], [15000, 0.4924], [15500, 0.48856], [16000, 0.49973], [16500, 0.49803], [17000, 0.49627], [17500, 0.50144], [18000, 0.50024], [18500, 0.50644], [19000, 0.50594], [19500, 0.50839], [20000, 0.51138], [20500, 0.51278], [21000, 0.51623], [21500, 0.51419], [22000, 0.51324], [22500, 0.52539], [23000, 0.5162], [23500, 0.52966], [24000, 0.52651], [24500, 0.50967], [25000, 0.51748], [25500, 0.52433], [26000, 0.52617], [26500, 0.51912], [27000, 0.53488], [27500, 0.52721], [28000, 0.53173], [28500, 0.53381], [29000, 0.53242], [29500, 0.5354], [30000, 0.53418], [30500, 0.53462], [31000, 0.53353], [31500, 0.53567], [32000, 0.53754], [32500, 0.53226], [33000, 0.54332], [33500, 0.53817], [34000, 0.53861], [34500, 0.54061], [35000, 0.53815], [35500, 0.53847], [36000, 0.54388], [36500, 0.54417], [37000, 0.54488], [37500, 0.54787], [38000, 0.54222], [38500, 0.54485], [39000, 0.54532], [39500, 0.54472], [40000, 0.54533], [40500, 0.55545], [41000, 0.54544], [41500, 0.5524], [42000, 0.54665], [42500, 0.55267], [43000, 0.55791], [43500, 0.55454], [44000, 0.55642], [44500, 0.55069], [45000, 0.55807], [45500, 0.55037], [46000, 0.56071], [46500, 0.55299], [47000, 0.55895], [47500, 0.54957], [48000, 0.56664], [48500, 0.55781], [49000, 0.555], [49500, 0.55659], [50000, 0.55932], [50500, 0.55989], [51000, 0.56178], [51500, 0.56666], [52000, 0.55837], [52500, 0.56073], [53000, 0.55868], [53500, 0.56078], [54000, 0.55738], [54500, 0.55365], [55000, 0.55325], [55500, 0.55686], [56000, 0.56403], [56500, 0.56383], [57000, 0.55525], [57500, 0.55799], [58000, 0.56347], [58500, 0.5718], [59000, 0.56301], [59500, 0.56981], [60000, 0.5632]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "The val_acc curve for `moe-curr-rev` flattens out at about step 48,000 (best 0.5718)."
+  }
+ ]
+}

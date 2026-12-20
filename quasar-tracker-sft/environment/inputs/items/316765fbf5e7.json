@@ -1,0 +1,180 @@
+{
+ "id": "316765fbf5e7",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01363",
+  "project": "mup-transfer",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `mup-transfer`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Can you summarize how train_loss evolved for `sweep-a`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `sweep-a` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "sweep-a"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"repro\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 2e-05, \"warmup_steps\": 1000, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.1, \"seed\": 4549, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 12, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"math\": 0.064, \"books\": 0.264, \"news\": 0.111, \"wiki\": 0.142, \"dialog\": 0.078, \"papers\": 0.324, \"legal\": 0.212}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"9241363\", \"launcher\": \"torchrun\", \"nodes\": 2, \"eval_tasks\": [\"triviaqa\", \"race\"]}, \"updated_at\": \"2024-07-18T06:47:28Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "sweep-a",
+      "key": "train_loss",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 1000, \"points\": [[0, 4.93741], [1000, 4.44919], [2000, 4.20656], [3000, 4.05202], [4000, 3.94289], [5000, 3.84482], [6000, 3.78078], [7000, 3.73324], [8000, 3.66879], [9000, 3.63259], [10000, 3.59107], [11000, 3.54951], [12000, 3.5395], [13000, 3.51516], [14000, 3.4834], [15000, 3.46218], [16000, 3.45349], [17000, 3.43576], [18000, 3.41808], [19000, 3.40303], [20000, 3.38798], [21000, 3.37335], [22000, 3.36079], [23000, 3.34426], [24000, 3.334], [25000, 3.32242], [26000, 3.31756], [27000, 3.30544], [28000, 3.29487], [29000, 3.28244], [30000, 3.27593], [31000, 3.26652], [32000, 3.25521], [33000, 3.25635], [34000, 3.24235], [35000, 3.23349], [36000, 3.23108], [37000, 3.22359], [38000, 3.21751], [39000, 3.20779], [40000, 3.21379]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Confirming `sweep-a`'s status again.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "sweep-a"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"repro\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 2e-05, \"warmup_steps\": 1000, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.1, \"seed\": 4549, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 12, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"math\": 0.064, \"books\": 0.264, \"news\": 0.111, \"wiki\": 0.142, \"dialog\": 0.078, \"papers\": 0.324, \"legal\": 0.212}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"9241363\", \"launcher\": \"torchrun\", \"nodes\": 2, \"eval_tasks\": [\"triviaqa\", \"race\"]}, \"updated_at\": \"2024-07-18T06:47:28Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `sweep-a` starts at 4.937 (step 0) and reaches its minimum of 3.208 at step 39,000; the last logged value is 3.214 at step 40,000. Most of the change happens by step 21,000."
+  }
+ ]
+}

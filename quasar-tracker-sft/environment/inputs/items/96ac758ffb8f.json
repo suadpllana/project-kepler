@@ -1,0 +1,161 @@
+{
+ "id": "96ac758ffb8f",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01105",
+  "project": "grpo-math",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `grpo-math`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did grad_norm look over training for `grpo-rank-16`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Checking `grpo-rank-16` first.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "grpo-rank-16"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 10000, \"total_steps\": 10000, \"tags\": [\"seeds\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 3e-05, \"warmup_steps\": 2000, \"batch_size\": 512, \"seq_len\": 4096, \"weight_decay\": 0.01, \"seed\": 7629, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 8, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"forums\": 0.229, \"books\": 0.354, \"papers\": 0.38, \"wiki\": 0.24, \"code\": 0.057, \"web\": 0.305, \"dialog\": 0.154, \"news\": 0.027}, \"eval_every\": 500, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"cc05088\", \"launcher\": \"torchrun\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/3f549b3fda/\", \"eval_tasks\": [\"mbpp\", \"gsm8k\", \"ifeval\", \"winogrande\"]}, \"updated_at\": \"2024-09-22T19:37:52Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the grad_norm history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "grpo-rank-16",
+      "key": "grad_norm",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 5.51999], [250, 4.82518], [500, 4.53474], [750, 4.20411], [1000, 3.97397], [1250, 3.78122], [1500, 3.73468], [1750, 3.47285], [2000, 3.52446], [2250, 3.36418], [2500, 3.27126], [2750, 3.11552], [3000, 3.09034], [3250, 3.02935], [3500, 3.04737], [3750, 2.87403], [4000, 2.94444], [4250, 2.88781], [4500, 2.72493], [4750, 2.70777], [5000, 2.75335], [5250, 2.64223], [5500, 2.69939], [5750, 2.59581], [6000, 2.51657], [6250, 2.48895], [6500, 2.49224], [6750, 2.49202], [7000, 2.4653], [7250, 2.43806], [7500, 2.48808], [7750, 2.39229], [8000, 2.34551], [8250, 2.34756], [8500, 2.38308], [8750, 2.39619], [9000, 2.32608], [9250, 2.37214], [9500, 2.2446], [9750, 2.25142], [10000, 2.26983]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "grad_norm for `grpo-rank-16` starts at 5.520 (step 0) and reaches its minimum of 2.245 at step 9,500; the last logged value is 2.270 at step 10,000. Most of the change happens by step 6,000."
+  }
+ ]
+}

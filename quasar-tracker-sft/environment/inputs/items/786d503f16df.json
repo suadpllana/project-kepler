@@ -1,0 +1,161 @@
+{
+ "id": "786d503f16df",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01150",
+  "project": "vit-pretrain",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `vit-pretrain`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Around which step did val_acc stop improving in `candidate`?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "candidate"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"candidate\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 0.0, \"warmup_steps\": 1000, \"batch_size\": 1024, \"seq_len\": 2048, \"weight_decay\": 0.1, \"seed\": 316, \"optimizer\": \"lion\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"fp32\", \"d_model\": 768, \"n_layers\": 8, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"forums\": 0.348, \"dialog\": 0.315, \"legal\": 0.177, \"news\": 0.113, \"math\": 0.02, \"code\": 0.188, \"wiki\": 0.313, \"papers\": 0.217}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 8, \"activation_checkpointing\": false, \"zero_stage\": 3, \"compile\": false, \"git_sha\": \"f6ee0f3\", \"launcher\": \"slurm\", \"nodes\": 4, \"eval_tasks\": [\"piqa\", \"boolq\", \"arc-c\", \"hellaswag\"]}, \"updated_at\": \"2024-08-15T03:50:52Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the val_acc history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "candidate",
+      "key": "val_acc",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 0.16537], [500, 0.21134], [1000, 0.20919], [1500, 0.2473], [2000, 0.27544], [2500, 0.292], [3000, 0.2957], [3500, 0.31002], [4000, 0.31608], [4500, 0.30308], [5000, 0.3264], [5500, 0.33859], [6000, 0.31522], [6500, 0.33592], [7000, 0.33417], [7500, 0.3544], [8000, 0.35109], [8500, 0.36164], [9000, 0.35587], [9500, 0.35451], [10000, 0.37587], [10500, 0.35973], [11000, 0.36759], [11500, 0.3739], [12000, 0.37511], [12500, 0.38228], [13000, 0.38557], [13500, 0.37809], [14000, 0.37485], [14500, 0.38254], [15000, 0.40527], [15500, 0.37388], [16000, 0.38859], [16500, 0.39743], [17000, 0.39879], [17500, 0.40263], [18000, 0.38694], [18500, 0.40644], [19000, 0.39778], [19500, 0.40104], [20000, 0.40415], [20500, 0.39496], [21000, 0.4098], [21500, 0.40172], [22000, 0.39818], [22500, 0.40906], [23000, 0.40869], [23500, 0.41274], [24000, 0.40999], [24500, 0.41328], [25000, 0.41173], [25500, 0.43024], [26000, 0.4271], [26500, 0.41258], [27000, 0.41014], [27500, 0.42028], [28000, 0.41749], [28500, 0.40875], [29000, 0.42648], [29500, 0.42418], [30000, 0.4125], [30500, 0.42047], [31000, 0.42558], [31500, 0.42003], [32000, 0.42248], [32500, 0.40745], [33000, 0.41247], [33500, 0.43209], [34000, 0.42069], [34500, 0.43428], [35000, 0.42235], [35500, 0.43352], [36000, 0.43226], [36500, 0.41697], [37000, 0.43489], [37500, 0.42357], [38000, 0.42283], [38500, 0.4209], [39000, 0.42385], [39500, 0.42323], [40000, 0.42155]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_acc for `candidate` stops improving meaningfully around step 25,500: after that it stays within 2% of the total improvement of its best value (0.4349)."
+  }
+ ]
+}

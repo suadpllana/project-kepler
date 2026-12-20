@@ -1,0 +1,161 @@
+{
+ "id": "c8720ade55a8",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00857",
+  "project": "dpo-sweep",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `dpo-sweep`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Around which step did train_loss stop improving in `dpo-kl-0.05`?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "dpo-kl-0.05"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"candidate\", \"seeds\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0, \"warmup_steps\": 500, \"batch_size\": 512, \"seq_len\": 4096, \"weight_decay\": 0.01, \"seed\": 7942, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 768, \"n_layers\": 16, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"wiki\": 0.337, \"code\": 0.115, \"web\": 0.351, \"math\": 0.252, \"dialog\": 0.03, \"books\": 0.374, \"legal\": 0.198, \"papers\": 0.057, \"forums\": 0.242}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 1, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"0b51e39\", \"launcher\": \"slurm\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/9d2c44127c/\", \"eval_tasks\": [\"arc-c\", \"gsm8k\", \"ifeval\", \"arc-e\"]}, \"updated_at\": \"2024-06-11T21:20:37Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "dpo-kl-0.05",
+      "key": "train_loss",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 4.41192], [250, 4.25737], [500, 4.12342], [750, 4.02718], [1000, 3.94902], [1250, 3.87433], [1500, 3.80864], [1750, 3.76177], [2000, 3.70565], [2250, 3.6656], [2500, 3.62329], [2750, 3.5887], [3000, 3.55687], [3250, 3.52956], [3500, 3.5098], [3750, 3.47804], [4000, 3.44651], [4250, 3.42735], [4500, 3.39481], [4750, 3.36977], [5000, 3.36037], [5250, 3.34909], [5500, 3.33081], [5750, 3.31216], [6000, 3.30273], [6250, 3.28095], [6500, 3.2722], [6750, 3.2587], [7000, 3.24559], [7250, 3.23263], [7500, 3.21432], [7750, 3.21667], [8000, 3.20004], [8250, 3.19057], [8500, 3.17285], [8750, 3.1672], [9000, 3.16109], [9250, 3.14551], [9500, 3.14976], [9750, 3.13276], [10000, 3.13033], [10250, 3.11256], [10500, 3.11495], [10750, 3.10387], [11000, 3.10226], [11250, 3.09026], [11500, 3.08685], [11750, 3.08389], [12000, 3.0725], [12250, 3.06065], [12500, 3.05827], [12750, 3.05987], [13000, 3.04462], [13250, 3.04931], [13500, 3.03538], [13750, 3.02869], [14000, 3.02772], [14250, 3.01821], [14500, 3.00678], [14750, 3.00475], [15000, 3.01425], [15250, 3.00477], [15500, 3.00189], [15750, 2.9893], [16000, 2.99246], [16250, 2.98053], [16500, 2.97683], [16750, 2.97571], [17000, 2.97403], [17250, 2.96987], [17500, 2.97368], [17750, 2.9531], [18000, 2.94994], [18250, 2.95028], [18500, 2.94578], [18750, 2.9446], [19000, 2.94521], [19250, 2.93082], [19500, 2.94056], [19750, 2.93716], [20000, 2.93087]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `dpo-kl-0.05` stops improving meaningfully around step 17,750: after that it stays within 2% of the total improvement of its best value (2.931)."
+  }
+ ]
+}

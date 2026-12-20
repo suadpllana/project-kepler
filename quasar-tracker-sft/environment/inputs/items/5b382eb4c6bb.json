@@ -1,0 +1,237 @@
+{
+ "id": "5b382eb4c6bb",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00010",
+  "project": "kd-ce-mix",
+  "template": "best_of_tag",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `kd-ce-mix`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Among runs tagged `seeds`, which one has the best final val_acc?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me find the runs with tag `seeds`.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "list_runs",
+     "arguments": {
+      "tag": "seeds",
+      "limit": 50
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "list_runs",
+   "content": "{\"runs\": [{\"name\": \"ablate-1\", \"state\": \"finished\", \"tags\": [\"baseline\", \"long\", \"seeds\"], \"updated_at\": \"2024-09-10T12:48:22Z\"}, {\"name\": \"kd-len-4k\", \"state\": \"finished\", \"tags\": [\"long\", \"seeds\"], \"updated_at\": \"2024-08-28T19:47:53Z\"}, {\"name\": \"baseline\", \"state\": \"finished\", \"tags\": [\"baseline\", \"lr-sweep\", \"seeds\"], \"updated_at\": \"2024-08-26T00:56:42Z\"}, {\"name\": \"kd-rank-64\", \"state\": \"finished\", \"tags\": [\"baseline\", \"candidate\", \"seeds\"], \"updated_at\": \"2024-08-24T23:26:12Z\"}, {\"name\": \"ema\", \"state\": \"running\", \"tags\": [\"lr-sweep\", \"repro\", \"seeds\"], \"updated_at\": \"2026-12-20T12:40:47Z\"}, {\"name\": \"kd-shard-v2\", \"state\": \"finished\", \"tags\": [\"ablation\", \"repro\", \"seeds\"], \"updated_at\": \"2024-07-23T21:30:21Z\"}]}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_metric",
+     "arguments": {
+      "run": "ablate-1",
+      "key": "val_acc",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_3",
+     "name": "get_metric",
+     "arguments": {
+      "run": "kd-len-4k",
+      "key": "val_acc",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_4",
+     "name": "get_metric",
+     "arguments": {
+      "run": "baseline",
+      "key": "val_acc",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_5",
+     "name": "get_metric",
+     "arguments": {
+      "run": "kd-rank-64",
+      "key": "val_acc",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_6",
+     "name": "get_metric",
+     "arguments": {
+      "run": "ema",
+      "key": "val_acc",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_7",
+     "name": "get_metric",
+     "arguments": {
+      "run": "kd-shard-v2",
+      "key": "val_acc",
+      "agg": "last"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 20000, \"value\": 0.58153}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 10000, \"value\": 0.44743}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_4",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 60000, \"value\": 0.74543}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_5",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 40000, \"value\": 0.56537}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_6",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 11000, \"value\": 0.40479}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_7",
+   "name": "get_metric",
+   "content": "{\"agg\": \"last\", \"step\": 40000, \"value\": 0.5759}"
+  },
+  {
+   "role": "assistant",
+   "content": "`ema` comes out on top for final val_acc among the `seeds` runs, at 0.4048 (still running, so this may change). Next: `kd-len-4k` 0.4474, `kd-rank-64` 0.5654, `kd-shard-v2` 0.5759."
+  }
+ ]
+}

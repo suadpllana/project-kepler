@@ -1,0 +1,161 @@
+{
+ "id": "69090d935802",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01250",
+  "project": "warmup-study",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `warmup-study`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "When does val_loss plateau for `warmup-kl-0.05`?"
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `warmup-kl-0.05` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "warmup-kl-0.05"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"baseline\", \"sweep\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 0.0, \"warmup_steps\": 1000, \"batch_size\": 1024, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 6157, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"fp32\", \"d_model\": 768, \"n_layers\": 16, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"legal\": 0.32, \"books\": 0.262, \"news\": 0.297, \"math\": 0.398, \"papers\": 0.382, \"code\": 0.08, \"dialog\": 0.144, \"forums\": 0.195}, \"eval_every\": 500, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 4, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": false, \"git_sha\": \"aba88ae\", \"launcher\": \"slurm\", \"nodes\": 1, \"output_dir\": \"s3://ml-ckpt/875f1b4879/\", \"eval_tasks\": [\"bbh-3shot\", \"ifeval\", \"boolq\", \"math-4shot\", \"nq-open\"]}, \"updated_at\": \"2024-09-26T11:26:49Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the val_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "warmup-kl-0.05",
+      "key": "val_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 4.76707], [500, 3.81004], [1000, 3.48154], [1500, 3.30619], [2000, 3.19215], [2500, 3.12406], [3000, 3.04439], [3500, 2.99603], [4000, 2.95632], [4500, 2.92088], [5000, 2.89042], [5500, 2.85067], [6000, 2.83863], [6500, 2.82593], [7000, 2.80602], [7500, 2.79557], [8000, 2.77237], [8500, 2.77062], [9000, 2.75931], [9500, 2.75034], [10000, 2.73386], [10500, 2.70934], [11000, 2.71873], [11500, 2.7104], [12000, 2.70822], [12500, 2.68039], [13000, 2.68925], [13500, 2.67389], [14000, 2.67246], [14500, 2.66599], [15000, 2.65473], [15500, 2.66207], [16000, 2.6559], [16500, 2.64269], [17000, 2.64653], [17500, 2.64128], [18000, 2.63922], [18500, 2.62175], [19000, 2.62278], [19500, 2.62902], [20000, 2.61875], [20500, 2.61445], [21000, 2.6086], [21500, 2.62092], [22000, 2.60403], [22500, 2.60715], [23000, 2.60073], [23500, 2.59046], [24000, 2.58884], [24500, 2.5872], [25000, 2.59031], [25500, 2.58105], [26000, 2.58507], [26500, 2.56685], [27000, 2.58016], [27500, 2.57724], [28000, 2.57579], [28500, 2.56137], [29000, 2.57667], [29500, 2.56182], [30000, 2.57129], [30500, 2.56122], [31000, 2.56493], [31500, 2.5664], [32000, 2.57243], [32500, 2.5627], [33000, 2.55586], [33500, 2.55453], [34000, 2.55297], [34500, 2.55085], [35000, 2.55903], [35500, 2.54341], [36000, 2.53538], [36500, 2.54173], [37000, 2.54347], [37500, 2.54574], [38000, 2.53355], [38500, 2.52689], [39000, 2.54553], [39500, 2.54411], [40000, 2.5248]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "The val_loss curve for `warmup-kl-0.05` flattens out at about step 26,500 (best 2.525)."
+  }
+ ]
+}

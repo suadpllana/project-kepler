@@ -70,5 +70,6 @@ and per-upstream counters.
 
 `agentrun export` reads a job's session records, keeps sessions that ended
 `ok` with a final answer and no `tracker_error`/`bad_arguments` tool
-result, drops exact duplicates, and writes one JSON file per example plus a
-manifest. The split is by project.
+result and that fit the student's context (estimated tokens, cap in
+`export/filters.py`), drops exact duplicates, and writes one JSON file per
+example plus a manifest. The split is by project.

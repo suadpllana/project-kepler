@@ -1,0 +1,180 @@
+{
+ "id": "d481a9fb2473",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00794",
+  "project": "instr-mix",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `instr-mix`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Give me a quick description of the val_loss curve of `repro-0`."
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `repro-0` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "repro-0"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"wd-sweep\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 6e-05, \"warmup_steps\": 2000, \"batch_size\": 256, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 8465, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 768, \"n_layers\": 16, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"news\": 0.036, \"wiki\": 0.28, \"papers\": 0.065, \"forums\": 0.366, \"books\": 0.135, \"dialog\": 0.177}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 4, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"36e85f1\", \"launcher\": \"slurm\", \"nodes\": 2, \"eval_tasks\": [\"gsm8k\", \"mmlu-5shot\"]}, \"updated_at\": \"2024-09-26T20:03:44Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Now the val_loss curve.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "repro-0",
+      "key": "val_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 4.37164], [500, 3.68406], [1000, 3.32752], [1500, 3.09934], [2000, 2.95709], [2500, 2.85376], [3000, 2.73787], [3500, 2.67297], [4000, 2.6373], [4500, 2.60269], [5000, 2.52302], [5500, 2.48624], [6000, 2.47571], [6500, 2.45415], [7000, 2.42333], [7500, 2.3964], [8000, 2.39831], [8500, 2.35139], [9000, 2.34837], [9500, 2.34738], [10000, 2.30957], [10500, 2.28995], [11000, 2.30557], [11500, 2.2938], [12000, 2.2772], [12500, 2.29297], [13000, 2.28554], [13500, 2.24535], [14000, 2.24806], [14500, 2.25046], [15000, 2.23684], [15500, 2.23145], [16000, 2.19711], [16500, 2.20867], [17000, 2.20663], [17500, 2.21021], [18000, 2.19006], [18500, 2.18957], [19000, 2.175], [19500, 2.17665], [20000, 2.19621]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Before answering, let me re-check the state of `repro-0`.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "repro-0"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"wd-sweep\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 6e-05, \"warmup_steps\": 2000, \"batch_size\": 256, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 8465, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 768, \"n_layers\": 16, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"news\": 0.036, \"wiki\": 0.28, \"papers\": 0.065, \"forums\": 0.366, \"books\": 0.135, \"dialog\": 0.177}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 4, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"36e85f1\", \"launcher\": \"slurm\", \"nodes\": 2, \"eval_tasks\": [\"gsm8k\", \"mmlu-5shot\"]}, \"updated_at\": \"2024-09-26T20:03:44Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `repro-0` starts at 4.372 (step 0) and reaches its minimum of 2.175 at step 19,000; the last logged value is 2.196 at step 20,000. Most of the change happens by step 8,500."
+  }
+ ]
+}

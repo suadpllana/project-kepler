@@ -1,0 +1,161 @@
+{
+ "id": "95b3c8369e39",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00475",
+  "project": "sparse-attn",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `sparse-attn`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "When does train_loss plateau for `sparse-ent-0.01`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Checking `sparse-ent-0.01` first.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "sparse-ent-0.01"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"ablation\", \"baseline\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 3e-05, \"warmup_steps\": 2000, \"batch_size\": 1024, \"seq_len\": 4096, \"weight_decay\": 0.1, \"seed\": 189, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 0.5, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 1024, \"n_layers\": 16, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"legal\": 0.323, \"books\": 0.284, \"dialog\": 0.151, \"news\": 0.367, \"math\": 0.133, \"forums\": 0.135, \"wiki\": 0.077, \"code\": 0.161, \"papers\": 0.07}, \"eval_every\": 500, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 1, \"activation_checkpointing\": false, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"81d43e5\", \"launcher\": \"torchrun\", \"nodes\": 4, \"output_dir\": \"s3://ml-ckpt/1f6c7aef42/\", \"eval_tasks\": [\"triviaqa\"]}, \"updated_at\": \"2024-08-23T12:40:30Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "sparse-ent-0.01",
+      "key": "train_loss",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 4.06647], [250, 3.8797], [500, 3.67495], [750, 3.51059], [1000, 3.43186], [1250, 3.34332], [1500, 3.20811], [1750, 3.16952], [2000, 3.10819], [2250, 3.06966], [2500, 2.99246], [2750, 2.98029], [3000, 2.9258], [3250, 2.89029], [3500, 2.83972], [3750, 2.8367], [4000, 2.78651], [4250, 2.73763], [4500, 2.74277], [4750, 2.71618], [5000, 2.69268], [5250, 2.6669], [5500, 2.65206], [5750, 2.64782], [6000, 2.61164], [6250, 2.57284], [6500, 2.56287], [6750, 2.52751], [7000, 2.54126], [7250, 2.53798], [7500, 2.52792], [7750, 2.50106], [8000, 2.4642], [8250, 2.4806], [8500, 2.50085], [8750, 2.44762], [9000, 2.44779], [9250, 2.46905], [9500, 2.39021], [9750, 2.41287], [10000, 2.38717], [10250, 2.39605], [10500, 2.37246], [10750, 2.39978], [11000, 2.3488], [11250, 2.37563], [11500, 2.36532], [11750, 2.35468], [12000, 2.36787], [12250, 2.32992], [12500, 2.34115], [12750, 2.33275], [13000, 2.30917], [13250, 2.33041], [13500, 2.31495], [13750, 2.31081], [14000, 2.31381], [14250, 2.30402], [14500, 2.30853], [14750, 2.26043], [15000, 2.27152], [15250, 2.25808], [15500, 2.30201], [15750, 2.25894], [16000, 2.25296], [16250, 2.25603], [16500, 2.25363], [16750, 2.22536], [17000, 2.2287], [17250, 2.25843], [17500, 2.22814], [17750, 2.24436], [18000, 2.20722], [18250, 2.23601], [18500, 2.22266], [18750, 2.20183], [19000, 2.19339], [19250, 2.18097], [19500, 2.20771], [19750, 2.19815], [20000, 2.18433]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `sparse-ent-0.01` stops improving meaningfully around step 18,000: after that it stays within 2% of the total improvement of its best value (2.181)."
+  }
+ ]
+}

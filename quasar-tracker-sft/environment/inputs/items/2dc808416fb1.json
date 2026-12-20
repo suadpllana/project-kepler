@@ -1,0 +1,153 @@
+{
+ "id": "2dc808416fb1",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00194",
+  "project": "moe-routing",
+  "template": "config_diff",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `moe-routing`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "What's different between the configs of `moe-tau-0.05` and `sweep-c`?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "moe-tau-0.05"
+     }
+    },
+    {
+     "id": "call_2",
+     "name": "get_run",
+     "arguments": {
+      "run": "sweep-c"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"baseline\", \"seeds\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 6e-05, \"warmup_steps\": 1000, \"batch_size\": 512, \"seq_len\": 2048, \"weight_decay\": 0.0, \"seed\": 5349, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"fp32\", \"d_model\": 2048, \"n_layers\": 12, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"news\": 0.181, \"wiki\": 0.201, \"books\": 0.364, \"legal\": 0.358, \"dialog\": 0.375, \"code\": 0.219, \"math\": 0.123}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 2, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"977772e\", \"launcher\": \"torchrun\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/cf616a6045/\", \"eval_tasks\": [\"triviaqa\", \"ifeval\", \"arc-e\", \"nq-open\", \"mmlu-5shot\", \"gsm8k\"]}, \"updated_at\": \"2024-09-20T17:23:53Z\"}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_run",
+   "content": "{\"state\": \"running\", \"step\": 13750, \"total_steps\": 20000, \"tags\": [\"baseline\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 0.0, \"warmup_steps\": 2000, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.1, \"seed\": 4849, \"optimizer\": \"lion\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 768, \"n_layers\": 24, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"wiki\": 0.063, \"legal\": 0.137, \"forums\": 0.117, \"math\": 0.06, \"news\": 0.042}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 8, \"activation_checkpointing\": false, \"zero_stage\": 3, \"compile\": true, \"git_sha\": \"ff12d76\", \"launcher\": \"slurm\", \"nodes\": 4, \"eval_tasks\": [\"ifeval\", \"piqa\", \"hellaswag\", \"triviaqa\", \"bbh-3shot\", \"race\", \"math-4shot\"]}, \"updated_at\": \"2026-12-20T12:48:18Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Going from `moe-tau-0.05` to `sweep-c`, 25 config values change: `activation_checkpointing`: True -> False; `batch_size`: 512 -> 256; `beta2`: 0.98 -> 0.999; `d_model`: 2048 -> 768; `data_mix`: {'news': 0.181, 'wiki': 0.201, 'books': 0.364, 'legal': 0.358, 'dialog': 0.375, 'code': 0.219, 'math': 0.123} -> {'wiki': 0.063, 'legal': 0.137, 'forums': 0.117, 'math': 0.06, 'news': 0.042}; `dataset`: mix-2024q2 -> web-hq-v5; `eval_tasks`: ['triviaqa', 'ifeval', 'arc-e', 'nq-open', 'mmlu-5shot', 'gsm8k'] -> ['ifeval', 'piqa', 'hellaswag', 'triviaqa', 'bbh-3shot', 'race', 'math-4shot']; `git_sha`: 977772e -> ff12d76 (and 17 more)."
+  }
+ ]
+}

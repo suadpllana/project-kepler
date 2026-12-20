@@ -1,0 +1,153 @@
+{
+ "id": "c44a594003a0",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00729",
+  "project": "kd-ce-mix",
+  "template": "config_diff",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `kd-ce-mix`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "What's different between the configs of `kd-int8-ptq` and `kd-rope-500k`?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "kd-int8-ptq"
+     }
+    },
+    {
+     "id": "call_2",
+     "name": "get_run",
+     "arguments": {
+      "run": "kd-rope-500k"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"lr-sweep\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 1e-05, \"warmup_steps\": 500, \"batch_size\": 1024, \"seq_len\": 4096, \"weight_decay\": 0.0, \"seed\": 1314, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 1024, \"n_layers\": 16, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"wiki\": 0.377, \"dialog\": 0.317, \"math\": 0.032, \"papers\": 0.298, \"web\": 0.174, \"books\": 0.165, \"code\": 0.381, \"forums\": 0.387}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 1, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"e28f033\", \"launcher\": \"slurm\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/72cf34552d/\", \"eval_tasks\": [\"nq-open\", \"winogrande\", \"humaneval\", \"mmlu-5shot\", \"drop\"]}, \"updated_at\": \"2024-08-25T15:02:21Z\"}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"long\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0, \"warmup_steps\": 1000, \"batch_size\": 1024, \"seq_len\": 2048, \"weight_decay\": 0.01, \"seed\": 6990, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 0.5, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 768, \"n_layers\": 12, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"sp-64k\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"legal\": 0.152, \"books\": 0.318, \"code\": 0.368, \"web\": 0.041, \"forums\": 0.208, \"math\": 0.204, \"news\": 0.328, \"dialog\": 0.128}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 1, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": false, \"git_sha\": \"4e9ee77\", \"launcher\": \"slurm\", \"nodes\": 4, \"output_dir\": \"s3://ml-ckpt/f34c1af1d2/\", \"eval_tasks\": [\"hellaswag\", \"lambada\", \"piqa\", \"arc-c\", \"ifeval\", \"humaneval\", \"mmlu-5shot\"]}, \"updated_at\": \"2024-08-18T10:29:48Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Going from `kd-int8-ptq` to `kd-rope-500k`, 23 config values change: `beta2`: 0.95 -> 0.999; `compile`: True -> False; `d_model`: 1024 -> 768; `data_mix`: {'wiki': 0.377, 'dialog': 0.317, 'math': 0.032, 'papers': 0.298, 'web': 0.174, 'books': 0.165, 'code': 0.381, 'forums': 0.387} -> {'legal': 0.152, 'books': 0.318, 'code': 0.368, 'web': 0.041, 'forums': 0.208, 'math': 0.204, 'news': 0.328, 'dialog': 0.128}; `dropout`: 0.1 -> 0.0; `ema_decay`: None -> 0.999; `eval_tasks`: ['nq-open', 'winogrande', 'humaneval', 'mmlu-5shot', 'drop'] -> ['hellaswag', 'lambada', 'piqa', 'arc-c', 'ifeval', 'humaneval', 'mmlu-5shot']; `git_sha`: e28f033 -> 4e9ee77 (and 15 more)."
+  }
+ ]
+}

@@ -1,0 +1,161 @@
+{
+ "id": "0ec7b91ea080",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00744",
+  "project": "rm-pairwise",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `rm-pairwise`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did train_loss look over training for `ablate-2`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Checking `ablate-2` first.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "ablate-2"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"baseline\", \"lr-sweep\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 0.0, \"warmup_steps\": 500, \"batch_size\": 256, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 9459, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"fp32\", \"d_model\": 768, \"n_layers\": 24, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"legal\": 0.292, \"code\": 0.315, \"math\": 0.312, \"dialog\": 0.216, \"wiki\": 0.285, \"web\": 0.227}, \"eval_every\": 500, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 2, \"activation_checkpointing\": false, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"13d2e08\", \"launcher\": \"torchrun\", \"nodes\": 1, \"eval_tasks\": [\"humaneval\", \"drop\", \"mmlu-5shot\", \"ifeval\", \"nq-open\"]}, \"updated_at\": \"2024-07-25T18:41:41Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "ablate-2",
+      "key": "train_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 5.03364], [500, 3.69084], [1000, 3.28656], [1500, 3.10259], [2000, 2.97899], [2500, 2.88973], [3000, 2.84154], [3500, 2.78848], [4000, 2.73973], [4500, 2.70373], [5000, 2.66909], [5500, 2.65497], [6000, 2.63174], [6500, 2.61472], [7000, 2.61776], [7500, 2.58374], [8000, 2.57669], [8500, 2.56355], [9000, 2.5536], [9500, 2.5448], [10000, 2.53767], [10500, 2.52401], [11000, 2.52484], [11500, 2.53123], [12000, 2.50201], [12500, 2.51113], [13000, 2.49204], [13500, 2.50668], [14000, 2.49535], [14500, 2.48282], [15000, 2.47377], [15500, 2.48694], [16000, 2.46681], [16500, 2.48135], [17000, 2.45593], [17500, 2.46821], [18000, 2.46966], [18500, 2.4548], [19000, 2.45758], [19500, 2.44603], [20000, 2.46365]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `ablate-2` starts at 5.034 (step 0) and reaches its minimum of 2.446 at step 19,500; the last logged value is 2.464 at step 20,000. Most of the change happens by step 4,500."
+  }
+ ]
+}

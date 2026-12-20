@@ -1,0 +1,161 @@
+{
+ "id": "156d082b7b59",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00415",
+  "project": "longctx-rope",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `longctx-rope`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Give me a quick description of the grad_norm curve of `longctx-tau-0.05`."
+  },
+  {
+   "role": "assistant",
+   "content": "Checking `longctx-tau-0.05` first.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "longctx-tau-0.05"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"crashed\", \"step\": 30700, \"total_steps\": 60000, \"tags\": [\"baseline\", \"long\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0, \"warmup_steps\": 500, \"batch_size\": 256, \"seq_len\": 4096, \"weight_decay\": 0.1, \"seed\": 756, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 16, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"math\": 0.035, \"code\": 0.262, \"forums\": 0.165, \"news\": 0.296, \"legal\": 0.112}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 1, \"activation_checkpointing\": false, \"zero_stage\": 3, \"compile\": false, \"git_sha\": \"a64cb1d\", \"launcher\": \"torchrun\", \"nodes\": 4, \"output_dir\": \"s3://ml-ckpt/dc9ec6441c/\", \"eval_tasks\": [\"bbh-3shot\", \"nq-open\", \"triviaqa\", \"gsm8k\", \"mmlu-5shot\", \"boolq\", \"arc-c\", \"arc-e\", \"piqa\", \"ifeval\", \"drop\"]}, \"updated_at\": \"2024-07-21T10:04:27Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Now the grad_norm curve.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "longctx-tau-0.05",
+      "key": "grad_norm",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 1000, \"points\": [[0, 3.72558], [1000, 2.91515], [2000, 2.35332], [3000, 1.90246], [4000, 1.68598], [5000, 1.61336], [6000, 1.51552], [7000, 1.46045], [8000, 1.43146], [9000, 1.37835], [10000, 1.31196], [11000, 1.31883], [12000, 1.2237], [13000, 1.25], [14000, 1.43993], [15000, 1.4066], [16000, 1.33731], [17000, 1.24378], [18000, 1.24117], [19000, 1.40801], [20000, 1.43056], [21000, 1.28727], [22000, 1.00217], [23000, 1.0556], [24000, 1.27238], [25000, 1.46447], [26000, 1.16663], [27000, 1.23718], [28000, 1.09365], [29000, 0.958], [30000, 1.04718]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "grad_norm for `longctx-tau-0.05` starts at 3.726 (step 0) and reaches its minimum of 0.9580 at step 29,000; the last logged value is 1.047 at step 30,000. Most of the change happens by step 12,000."
+  }
+ ]
+}

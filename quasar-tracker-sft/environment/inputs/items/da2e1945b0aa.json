@@ -1,0 +1,161 @@
+{
+ "id": "da2e1945b0aa",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01269",
+  "project": "optim-lion",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `optim-lion`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "When does val_loss plateau for `optim-shard-v2`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `optim-shard-v2` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "optim-shard-v2"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"baseline\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 3e-05, \"warmup_steps\": 1000, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.0, \"seed\": 6577, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 768, \"n_layers\": 8, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"code\": 0.248, \"news\": 0.141, \"wiki\": 0.219, \"web\": 0.282, \"dialog\": 0.32, \"books\": 0.261, \"forums\": 0.213, \"math\": 0.084}, \"eval_every\": 500, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 2, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"8b427e7\", \"launcher\": \"slurm\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/81796066e0/\", \"eval_tasks\": [\"winogrande\", \"piqa\", \"drop\", \"hellaswag\", \"humaneval\", \"ifeval\", \"lambada\"]}, \"updated_at\": \"2024-06-12T07:31:28Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the val_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "optim-shard-v2",
+      "key": "val_loss",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 4.78627], [500, 4.18768], [1000, 3.9141], [1500, 3.74684], [2000, 3.62972], [2500, 3.54023], [3000, 3.47649], [3500, 3.41336], [4000, 3.37226], [4500, 3.33639], [5000, 3.29228], [5500, 3.26936], [6000, 3.23575], [6500, 3.21999], [7000, 3.2013], [7500, 3.17182], [8000, 3.15031], [8500, 3.14069], [9000, 3.13022], [9500, 3.11311], [10000, 3.0938], [10500, 3.08727], [11000, 3.07735], [11500, 3.06198], [12000, 3.06911], [12500, 3.04557], [13000, 3.03397], [13500, 3.01599], [14000, 3.01415], [14500, 2.99506], [15000, 3.00241], [15500, 2.99347], [16000, 2.99302], [16500, 2.97944], [17000, 2.97381], [17500, 2.97239], [18000, 2.96326], [18500, 2.94933], [19000, 2.95465], [19500, 2.96322], [20000, 2.94091]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `optim-shard-v2` stops improving meaningfully around step 17,000: after that it stays within 2% of the total improvement of its best value (2.941)."
+  }
+ ]
+}

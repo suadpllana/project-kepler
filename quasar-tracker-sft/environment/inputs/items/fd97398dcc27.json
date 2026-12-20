@@ -1,0 +1,180 @@
+{
+ "id": "fd97398dcc27",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00312",
+  "project": "dpo-sweep",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `dpo-sweep`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Can you summarize how train_loss evolved for `dpo-rank-64`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `dpo-rank-64` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "dpo-rank-64"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"repro\", \"sweep\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0, \"warmup_steps\": 500, \"batch_size\": 512, \"seq_len\": 1024, \"weight_decay\": 0.01, \"seed\": 5448, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 0.5, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 16, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"code\": 0.058, \"papers\": 0.251, \"legal\": 0.1, \"forums\": 0.217, \"web\": 0.366, \"wiki\": 0.367, \"books\": 0.218, \"dialog\": 0.097}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 4, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"4ebdf3e\", \"launcher\": \"torchrun\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/ab68661612/\", \"eval_tasks\": [\"piqa\", \"triviaqa\", \"bbh-3shot\", \"winogrande\", \"lambada\", \"drop\", \"gsm8k\", \"mmlu-5shot\"]}, \"updated_at\": \"2024-09-23T12:16:47Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the train_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "dpo-rank-64",
+      "key": "train_loss",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 1000, \"points\": [[0, 3.59267], [1000, 2.84757], [2000, 2.57959], [3000, 2.41168], [4000, 2.34951], [5000, 2.28936], [6000, 2.23937], [7000, 2.23326], [8000, 2.18488], [9000, 2.16337], [10000, 2.12211], [11000, 2.10119], [12000, 2.09937], [13000, 2.08536], [14000, 2.07473], [15000, 2.07454], [16000, 2.09324], [17000, 2.04991], [18000, 2.04241], [19000, 2.07635], [20000, 2.03515], [21000, 2.03407], [22000, 2.01905], [23000, 2.01304], [24000, 2.01456], [25000, 2.01879], [26000, 2.01048], [27000, 1.99483], [28000, 1.99722], [29000, 1.99371], [30000, 1.98657], [31000, 2.00141], [32000, 2.01102], [33000, 1.99675], [34000, 1.99649], [35000, 1.97478], [36000, 1.96611], [37000, 1.96119], [38000, 1.98083], [39000, 1.96057], [40000, 1.97391]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Quick re-check of `dpo-rank-64` so the state I report is current.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "dpo-rank-64"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"repro\", \"sweep\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0, \"warmup_steps\": 500, \"batch_size\": 512, \"seq_len\": 1024, \"weight_decay\": 0.01, \"seed\": 5448, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 0.5, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 16, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"code\": 0.058, \"papers\": 0.251, \"legal\": 0.1, \"forums\": 0.217, \"web\": 0.366, \"wiki\": 0.367, \"books\": 0.218, \"dialog\": 0.097}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 4, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"4ebdf3e\", \"launcher\": \"torchrun\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/ab68661612/\", \"eval_tasks\": [\"piqa\", \"triviaqa\", \"bbh-3shot\", \"winogrande\", \"lambada\", \"drop\", \"gsm8k\", \"mmlu-5shot\"]}, \"updated_at\": \"2024-09-23T12:16:47Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `dpo-rank-64` starts at 3.593 (step 0) and reaches its minimum of 1.961 at step 39,000; the last logged value is 1.974 at step 40,000. Most of the change happens by step 10,000."
+  }
+ ]
+}

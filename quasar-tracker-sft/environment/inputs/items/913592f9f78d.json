@@ -1,0 +1,153 @@
+{
+ "id": "913592f9f78d",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00562",
+  "project": "retrieval-ft",
+  "template": "config_diff",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `retrieval-ft`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Diff the configs of `ablate-1` and `pilot` for me."
+  },
+  {
+   "role": "assistant",
+   "content": "Let me look at both runs, `ablate-1` and `pilot`.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "ablate-1"
+     }
+    },
+    {
+     "id": "call_2",
+     "name": "get_run",
+     "arguments": {
+      "run": "pilot"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 10000, \"total_steps\": 10000, \"tags\": [\"debug\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 2e-05, \"warmup_steps\": 2000, \"batch_size\": 512, \"seq_len\": 4096, \"weight_decay\": 0.01, \"seed\": 7580, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 1024, \"n_layers\": 8, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"books\": 0.234, \"forums\": 0.345, \"news\": 0.154, \"math\": 0.19, \"dialog\": 0.264, \"web\": 0.376, \"wiki\": 0.223, \"legal\": 0.145}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 4, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"9ac74fc\", \"launcher\": \"slurm\", \"nodes\": 1, \"eval_tasks\": [\"humaneval\", \"drop\"]}, \"updated_at\": \"2024-09-12T16:44:46Z\"}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"debug\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 0.0, \"warmup_steps\": 1000, \"batch_size\": 256, \"seq_len\": 1024, \"weight_decay\": 0.1, \"seed\": 4906, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 1024, \"n_layers\": 8, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"news\": 0.273, \"math\": 0.081, \"papers\": 0.128, \"wiki\": 0.398, \"forums\": 0.269}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 1, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"6d09ec4\", \"launcher\": \"torchrun\", \"nodes\": 8, \"eval_tasks\": [\"gsm8k\", \"humaneval\", \"bbh-3shot\", \"arc-e\", \"hellaswag\", \"piqa\"]}, \"updated_at\": \"2024-09-25T11:36:18Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Going from `ablate-1` to `pilot`, 22 config values change: `activation_checkpointing`: True -> False; `batch_size`: 512 -> 256; `beta2`: 0.95 -> 0.98; `compile`: True -> False; `data_mix`: {'books': 0.234, 'forums': 0.345, 'news': 0.154, 'math': 0.19, 'dialog': 0.264, 'web': 0.376, 'wiki': 0.223, 'legal': 0.145} -> {'news': 0.273, 'math': 0.081, 'papers': 0.128, 'wiki': 0.398, 'forums': 0.269}; `dataset`: mix-2024q2 -> code-mix-v3; `eval_tasks`: ['humaneval', 'drop'] -> ['gsm8k', 'humaneval', 'bbh-3shot', 'arc-e', 'hellaswag', 'piqa']; `git_sha`: 9ac74fc -> 6d09ec4 (and 14 more)."
+  }
+ ]
+}

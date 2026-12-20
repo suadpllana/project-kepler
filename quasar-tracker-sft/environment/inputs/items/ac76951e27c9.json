@@ -1,0 +1,180 @@
+{
+ "id": "ac76951e27c9",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01272",
+  "project": "optim-lion",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `optim-lion`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Give me a quick description of the train_loss curve of `probe`."
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "probe"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"sweep\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 0.0, \"warmup_steps\": 500, \"batch_size\": 1024, \"seq_len\": 4096, \"weight_decay\": 0.01, \"seed\": 2551, \"optimizer\": \"lion\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"fp32\", \"d_model\": 512, \"n_layers\": 24, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"books\": 0.156, \"math\": 0.068, \"forums\": 0.399, \"wiki\": 0.301, \"dialog\": 0.386, \"legal\": 0.034, \"news\": 0.105}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 2, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"a04cadb\", \"launcher\": \"slurm\", \"nodes\": 4, \"eval_tasks\": [\"drop\", \"mbpp\", \"triviaqa\", \"boolq\", \"piqa\", \"lambada\"]}, \"updated_at\": \"2024-09-22T08:43:45Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Fetching the logged train_loss series.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "probe",
+      "key": "train_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 4.63681], [500, 4.13719], [1000, 3.82659], [1500, 3.67618], [2000, 3.56214], [2500, 3.45491], [3000, 3.38092], [3500, 3.32916], [4000, 3.2772], [4500, 3.2426], [5000, 3.21156], [5500, 3.15273], [6000, 3.13337], [6500, 3.13029], [7000, 3.06285], [7500, 3.04094], [8000, 3.03514], [8500, 3.00739], [9000, 3.00685], [9500, 2.98], [10000, 2.99478], [10500, 2.97447], [11000, 2.96366], [11500, 2.95857], [12000, 2.95675], [12500, 2.91368], [13000, 2.91041], [13500, 2.9081], [14000, 2.87242], [14500, 2.88193], [15000, 2.88363], [15500, 2.869], [16000, 2.8572], [16500, 2.89502], [17000, 2.8375], [17500, 2.82439], [18000, 2.84772], [18500, 2.81018], [19000, 2.81171], [19500, 2.81096], [20000, 2.81491]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Quick re-check of `probe` so the state I report is current.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "probe"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"sweep\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 0.0, \"warmup_steps\": 500, \"batch_size\": 1024, \"seq_len\": 4096, \"weight_decay\": 0.01, \"seed\": 2551, \"optimizer\": \"lion\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"fp32\", \"d_model\": 512, \"n_layers\": 24, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"books\": 0.156, \"math\": 0.068, \"forums\": 0.399, \"wiki\": 0.301, \"dialog\": 0.386, \"legal\": 0.034, \"news\": 0.105}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 2, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"a04cadb\", \"launcher\": \"slurm\", \"nodes\": 4, \"eval_tasks\": [\"drop\", \"mbpp\", \"triviaqa\", \"boolq\", \"piqa\", \"lambada\"]}, \"updated_at\": \"2024-09-22T08:43:45Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `probe` starts at 4.637 (step 0) and reaches its minimum of 2.810 at step 18,500; the last logged value is 2.815 at step 20,000. Most of the change happens by step 9,500."
+  }
+ ]
+}

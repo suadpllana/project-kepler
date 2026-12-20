@@ -1,10 +1,12 @@
 """Rough token counts for exported examples.
 
-The trainer packs examples to 8k tokens and drops longer ones; the exporter
-estimates lengths up front so the drop is visible in the export counts
-rather than silent at train time.  The estimate (about 3.6 characters per
-token for this JSON-heavy text, plus per-message overhead) was fitted on a
-previous export against the real tokenizer and is within ~6%.
+The student is trained at a 1536-token context and the trainer drops
+longer examples; the exporter estimates lengths up front so the drop is
+visible in the export counts rather than silent at train time.  The
+estimate (about 3.6 characters per token for this JSON-heavy text, plus
+per-message overhead) was fitted on a previous export against the real
+tokenizer and is within ~6%; the exporter's cap (filters.MAX_TOKENS)
+keeps 128 tokens of the context back for the chat template and that error.
 """
 from __future__ import annotations
 

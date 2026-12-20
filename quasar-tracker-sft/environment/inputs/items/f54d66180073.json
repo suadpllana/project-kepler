@@ -1,0 +1,161 @@
+{
+ "id": "f54d66180073",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01265",
+  "project": "kv-quant",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `kv-quant`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Around which step did val_loss stop improving in `sweep-e`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Checking `sweep-e` first.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "sweep-e"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"seeds\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 3e-05, \"warmup_steps\": 1000, \"batch_size\": 1024, \"seq_len\": 2048, \"weight_decay\": 0.01, \"seed\": 7074, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 12, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"sp-64k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"papers\": 0.384, \"math\": 0.208, \"wiki\": 0.026, \"web\": 0.119, \"legal\": 0.335, \"forums\": 0.131, \"books\": 0.246, \"news\": 0.085}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 8, \"activation_checkpointing\": true, \"zero_stage\": 3, \"compile\": true, \"git_sha\": \"ded2ec6\", \"launcher\": \"torchrun\", \"nodes\": 1, \"eval_tasks\": [\"winogrande\"]}, \"updated_at\": \"2024-06-28T00:43:11Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the val_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "sweep-e",
+      "key": "val_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 4.3306], [500, 3.39478], [1000, 3.06948], [1500, 2.87289], [2000, 2.76093], [2500, 2.66618], [3000, 2.61233], [3500, 2.55361], [4000, 2.50341], [4500, 2.4727], [5000, 2.43427], [5500, 2.409], [6000, 2.38113], [6500, 2.36593], [7000, 2.33355], [7500, 2.32668], [8000, 2.30807], [8500, 2.28668], [9000, 2.27359], [9500, 2.25039], [10000, 2.25446], [10500, 2.24715], [11000, 2.23065], [11500, 2.21568], [12000, 2.22331], [12500, 2.21396], [13000, 2.20799], [13500, 2.18342], [14000, 2.18313], [14500, 2.16848], [15000, 2.16434], [15500, 2.16147], [16000, 2.16051], [16500, 2.15795], [17000, 2.15224], [17500, 2.15298], [18000, 2.12755], [18500, 2.1288], [19000, 2.13986], [19500, 2.13111], [20000, 2.12872], [20500, 2.12689], [21000, 2.11524], [21500, 2.10481], [22000, 2.11313], [22500, 2.10725], [23000, 2.0956], [23500, 2.09445], [24000, 2.09452], [24500, 2.09221], [25000, 2.10532], [25500, 2.09607], [26000, 2.0918], [26500, 2.08115], [27000, 2.08678], [27500, 2.08485], [28000, 2.07629], [28500, 2.08148], [29000, 2.07369], [29500, 2.08643], [30000, 2.08096], [30500, 2.0739], [31000, 2.06876], [31500, 2.06283], [32000, 2.07717], [32500, 2.07252], [33000, 2.07196], [33500, 2.07202], [34000, 2.06289], [34500, 2.06207], [35000, 2.07484], [35500, 2.07392], [36000, 2.07389], [36500, 2.05253], [37000, 2.06674], [37500, 2.07124], [38000, 2.06486], [38500, 2.05795], [39000, 2.06598], [39500, 2.06837], [40000, 2.06337], [40500, 2.06168], [41000, 2.05508], [41500, 2.05232], [42000, 2.05679], [42500, 2.05472], [43000, 2.06364], [43500, 2.05124], [44000, 2.06333], [44500, 2.07587], [45000, 2.06067], [45500, 2.06276], [46000, 2.05009], [46500, 2.06412], [47000, 2.06347], [47500, 2.07067], [48000, 2.06162], [48500, 2.06012], [49000, 2.05989], [49500, 2.06543], [50000, 2.07869], [50500, 2.05682], [51000, 2.08001], [51500, 2.06971], [52000, 2.06602], [52500, 2.07238], [53000, 2.0761], [53500, 2.0762], [54000, 2.05968], [54500, 2.06987], [55000, 2.0753], [55500, 2.08092], [56000, 2.08515], [56500, 2.0639], [57000, 2.07695], [57500, 2.07989], [58000, 2.07913], [58500, 2.06879], [59000, 2.08204], [59500, 2.08246], [60000, 2.08715]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "The val_loss curve for `sweep-e` flattens out at about step 23,000 (best 2.050)."
+  }
+ ]
+}

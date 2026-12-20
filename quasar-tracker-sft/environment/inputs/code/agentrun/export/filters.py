@@ -5,7 +5,8 @@ from typing import Any
 
 from .tokens import estimate_example
 
-MAX_TOKENS = 8192
+# student context 1536 tokens, less 128 for the chat template and the estimate's error (see tokens.py)
+MAX_TOKENS = 1408
 
 
 def tool_errors(messages: list[dict[str, Any]]) -> list[str]:

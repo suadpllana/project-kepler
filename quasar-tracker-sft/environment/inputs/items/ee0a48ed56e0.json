@@ -1,0 +1,180 @@
+{
+ "id": "ee0a48ed56e0",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01362",
+  "project": "mup-transfer",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `mup-transfer`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Give me a quick description of the train_loss curve of `mup-rope-500k`."
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `mup-rope-500k` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "mup-rope-500k"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"candidate\", \"wd-sweep\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 2e-05, \"warmup_steps\": 2000, \"batch_size\": 256, \"seq_len\": 4096, \"weight_decay\": 0.01, \"seed\": 7322, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 768, \"n_layers\": 12, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"code\": 0.384, \"books\": 0.066, \"math\": 0.096, \"dialog\": 0.368, \"wiki\": 0.136, \"legal\": 0.177, \"forums\": 0.253}, \"eval_every\": 500, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 8, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"564bcc4\", \"launcher\": \"torchrun\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/c05dcabb90/\", \"eval_tasks\": [\"bbh-3shot\", \"nq-open\", \"math-4shot\", \"drop\", \"piqa\", \"ifeval\"]}, \"updated_at\": \"2024-07-13T19:45:25Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the train_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "mup-rope-500k",
+      "key": "train_loss",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 1000, \"points\": [[0, 4.94185], [1000, 3.58589], [2000, 3.10098], [3000, 2.8319], [4000, 2.66487], [5000, 2.54081], [6000, 2.44506], [7000, 2.39269], [8000, 2.34261], [9000, 2.27607], [10000, 2.24609], [11000, 2.22182], [12000, 2.17313], [13000, 2.13156], [14000, 2.13004], [15000, 2.12137], [16000, 2.08304], [17000, 2.05933], [18000, 2.04252], [19000, 2.03296], [20000, 2.0144], [21000, 2.02356], [22000, 2.01342], [23000, 1.9797], [24000, 1.97603], [25000, 1.98778], [26000, 1.97314], [27000, 1.95758], [28000, 1.94787], [29000, 1.95013], [30000, 1.96042], [31000, 1.93647], [32000, 1.93403], [33000, 1.91451], [34000, 1.92535], [35000, 1.91229], [36000, 1.89912], [37000, 1.90895], [38000, 1.88449], [39000, 1.89388], [40000, 1.88896]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Before answering, let me re-check the state of `mup-rope-500k`.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "mup-rope-500k"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"candidate\", \"wd-sweep\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 2e-05, \"warmup_steps\": 2000, \"batch_size\": 256, \"seq_len\": 4096, \"weight_decay\": 0.01, \"seed\": 7322, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 768, \"n_layers\": 12, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"code\": 0.384, \"books\": 0.066, \"math\": 0.096, \"dialog\": 0.368, \"wiki\": 0.136, \"legal\": 0.177, \"forums\": 0.253}, \"eval_every\": 500, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 8, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"564bcc4\", \"launcher\": \"torchrun\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/c05dcabb90/\", \"eval_tasks\": [\"bbh-3shot\", \"nq-open\", \"math-4shot\", \"drop\", \"piqa\", \"ifeval\"]}, \"updated_at\": \"2024-07-13T19:45:25Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `mup-rope-500k` starts at 4.942 (step 0) and reaches its minimum of 1.884 at step 38,000; the last logged value is 1.889 at step 40,000. Most of the change happens by step 12,000."
+  }
+ ]
+}

@@ -1,0 +1,161 @@
+{
+ "id": "f3c63a17f229",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01343",
+  "project": "asr-conformer",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `asr-conformer`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Can you summarize how train_loss evolved for `asr-gqa-4`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Checking `asr-gqa-4` first.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "asr-gqa-4"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"running\", \"step\": 9950, \"total_steps\": 10000, \"tags\": [\"lr-sweep\", \"repro\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0, \"warmup_steps\": 1000, \"batch_size\": 512, \"seq_len\": 1024, \"weight_decay\": 0.01, \"seed\": 2156, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 24, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"papers\": 0.348, \"news\": 0.4, \"dialog\": 0.29, \"math\": 0.213, \"legal\": 0.393, \"code\": 0.374, \"web\": 0.252, \"books\": 0.257}, \"eval_every\": 500, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 2, \"activation_checkpointing\": true, \"zero_stage\": 3, \"compile\": false, \"git_sha\": \"996fd0e\", \"launcher\": \"slurm\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/224c480627/\", \"eval_tasks\": [\"race\", \"mbpp\", \"winogrande\", \"gsm8k\", \"bbh-3shot\", \"hellaswag\", \"triviaqa\", \"arc-e\"]}, \"updated_at\": \"2026-12-20T13:33:57Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "asr-gqa-4",
+      "key": "train_loss",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 5.5694], [250, 5.24139], [500, 4.9934], [750, 4.78883], [1000, 4.6559], [1250, 4.5433], [1500, 4.41545], [1750, 4.33014], [2000, 4.2719], [2250, 4.19839], [2500, 4.13522], [2750, 4.07685], [3000, 4.03618], [3250, 3.99867], [3500, 3.94834], [3750, 3.91908], [4000, 3.87919], [4250, 3.84734], [4500, 3.82909], [4750, 3.78171], [5000, 3.78076], [5250, 3.7488], [5500, 3.7233], [5750, 3.72251], [6000, 3.68137], [6250, 3.67272], [6500, 3.6429], [6750, 3.63247], [7000, 3.6322], [7250, 3.61534], [7500, 3.58551], [7750, 3.57921], [8000, 3.56207], [8250, 3.54078], [8500, 3.53846], [8750, 3.53663], [9000, 3.51584], [9250, 3.49467], [9500, 3.4856], [9750, 3.48436]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `asr-gqa-4` starts at 5.569 (step 0) and reaches its minimum of 3.484 at step 9,750; the last logged value is 3.484 at step 9,750. Most of the change happens by step 6,000. The run is still going, so the end of the curve isn't final."
+  }
+ ]
+}

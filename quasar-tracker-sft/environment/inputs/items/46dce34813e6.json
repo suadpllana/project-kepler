@@ -1,0 +1,161 @@
+{
+ "id": "46dce34813e6",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00450",
+  "project": "retrieval-ft",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `retrieval-ft`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Can you summarize how grad_norm evolved for `baseline-v2`?"
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `baseline-v2` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "baseline-v2"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"running\", \"step\": 6600, \"total_steps\": 20000, \"tags\": [\"baseline\", \"debug\", \"long\", \"lr-sweep\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 0.0, \"warmup_steps\": 2000, \"batch_size\": 1024, \"seq_len\": 1024, \"weight_decay\": 0.1, \"seed\": 2520, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"fp32\", \"d_model\": 2048, \"n_layers\": 12, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"web\": 0.178, \"papers\": 0.316, \"dialog\": 0.397, \"books\": 0.18, \"code\": 0.267, \"wiki\": 0.235, \"math\": 0.024, \"news\": 0.358}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"ee17e7f\", \"launcher\": \"torchrun\", \"nodes\": 2}, \"updated_at\": \"2026-12-20T12:58:31Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the grad_norm history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "baseline-v2",
+      "key": "grad_norm",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 2.13652], [500, 1.95191], [1000, 1.83358], [1500, 1.75159], [2000, 1.64172], [2500, 1.5296], [3000, 1.46341], [3500, 1.52676], [4000, 1.5767], [4500, 1.56299], [5000, 1.42618], [5500, 1.43843], [6000, 1.3305], [6500, 1.40765]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "grad_norm for `baseline-v2` starts at 2.137 (step 0) and reaches its minimum of 1.331 at step 6,000; the last logged value is 1.408 at step 6,500. Most of the change happens by step 6,000. The run is still going, so the end of the curve isn't final."
+  }
+ ]
+}

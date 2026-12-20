@@ -1,0 +1,161 @@
+{
+ "id": "24c4de12b147",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01404",
+  "project": "math-sft",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `math-sft`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Give me a quick description of the val_loss curve of `math-pack-off`."
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `math-pack-off` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "math-pack-off"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"repro\", \"seeds\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 0.0, \"warmup_steps\": 2000, \"batch_size\": 1024, \"seq_len\": 1024, \"weight_decay\": 0.01, \"seed\": 9901, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 768, \"n_layers\": 24, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"books\": 0.329, \"news\": 0.277, \"forums\": 0.126, \"wiki\": 0.151, \"code\": 0.335, \"legal\": 0.322, \"papers\": 0.126, \"dialog\": 0.351, \"web\": 0.142}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 4, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"a744e26\", \"launcher\": \"torchrun\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/81d6286f72/\", \"eval_tasks\": [\"ifeval\", \"mbpp\", \"gsm8k\", \"arc-c\", \"hellaswag\", \"bbh-3shot\", \"math-4shot\"]}, \"updated_at\": \"2024-06-28T18:21:17Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "math-pack-off",
+      "key": "val_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 4.78542], [500, 3.967], [1000, 3.61335], [1500, 3.36945], [2000, 3.22392], [2500, 3.14767], [3000, 3.07535], [3500, 3.00801], [4000, 2.94745], [4500, 2.91201], [5000, 2.8702], [5500, 2.8304], [6000, 2.8417], [6500, 2.76685], [7000, 2.7655], [7500, 2.73997], [8000, 2.72017], [8500, 2.67151], [9000, 2.68674], [9500, 2.67417], [10000, 2.66155], [10500, 2.64036], [11000, 2.62863], [11500, 2.61809], [12000, 2.61779], [12500, 2.59952], [13000, 2.5981], [13500, 2.59971], [14000, 2.59454], [14500, 2.57942], [15000, 2.5728], [15500, 2.55992], [16000, 2.55729], [16500, 2.54833], [17000, 2.53354], [17500, 2.53173], [18000, 2.53872], [18500, 2.53528], [19000, 2.51901], [19500, 2.51581], [20000, 2.50524]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `math-pack-off` starts at 4.785 (step 0) and reaches its minimum of 2.505 at step 20,000; the last logged value is 2.505 at step 20,000. Most of the change happens by step 8,000."
+  }
+ ]
+}

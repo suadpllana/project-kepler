@@ -1,0 +1,180 @@
+{
+ "id": "1f2e0483759a",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00468",
+  "project": "reward-ens",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `reward-ens`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did grad_norm look over training for `ablate-1`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `ablate-1` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "ablate-1"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 10000, \"total_steps\": 10000, \"tags\": [\"lr-sweep\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 2e-05, \"warmup_steps\": 1000, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.01, \"seed\": 2074, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"fp32\", \"d_model\": 2048, \"n_layers\": 12, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"legal\": 0.308, \"web\": 0.161, \"forums\": 0.368, \"dialog\": 0.168, \"code\": 0.127, \"books\": 0.253, \"papers\": 0.263, \"math\": 0.227, \"wiki\": 0.164}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 2, \"activation_checkpointing\": true, \"zero_stage\": 3, \"compile\": false, \"git_sha\": \"7e32dc5\", \"launcher\": \"slurm\", \"nodes\": 1, \"eval_tasks\": [\"gsm8k\"]}, \"updated_at\": \"2024-09-22T18:16:40Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "ablate-1",
+      "key": "grad_norm",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 3.25958], [250, 2.82035], [500, 2.43958], [750, 2.29534], [1000, 2.13331], [1250, 1.98151], [1500, 1.90723], [1750, 1.93396], [2000, 1.81669], [2250, 1.76215], [2500, 1.71053], [2750, 1.62499], [3000, 1.64398], [3250, 1.59232], [3500, 1.59978], [3750, 1.51228], [4000, 1.49682], [4250, 1.45163], [4500, 1.48482], [4750, 1.41088], [5000, 1.38313], [5250, 1.46912], [5500, 1.34525], [5750, 1.35711], [6000, 1.36675], [6250, 1.28619], [6500, 1.36319], [6750, 1.2711], [7000, 1.33231], [7250, 1.27531], [7500, 1.2592], [7750, 1.22126], [8000, 1.26253], [8250, 1.22492], [8500, 1.18379], [8750, 1.19061], [9000, 1.17331], [9250, 1.2407], [9500, 1.17585], [9750, 1.20908], [10000, 1.22583]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Confirming `ablate-1`'s status again.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "ablate-1"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 10000, \"total_steps\": 10000, \"tags\": [\"lr-sweep\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 2e-05, \"warmup_steps\": 1000, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.01, \"seed\": 2074, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"fp32\", \"d_model\": 2048, \"n_layers\": 12, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"legal\": 0.308, \"web\": 0.161, \"forums\": 0.368, \"dialog\": 0.168, \"code\": 0.127, \"books\": 0.253, \"papers\": 0.263, \"math\": 0.227, \"wiki\": 0.164}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 2, \"activation_checkpointing\": true, \"zero_stage\": 3, \"compile\": false, \"git_sha\": \"7e32dc5\", \"launcher\": \"slurm\", \"nodes\": 1, \"eval_tasks\": [\"gsm8k\"]}, \"updated_at\": \"2024-09-22T18:16:40Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "grad_norm for `ablate-1` starts at 3.260 (step 0) and reaches its minimum of 1.173 at step 9,000; the last logged value is 1.226 at step 10,000. Most of the change happens by step 5,500."
+  }
+ ]
+}

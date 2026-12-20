@@ -1,0 +1,161 @@
+{
+ "id": "0ccb33f2704f",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01114",
+  "project": "curriculum-len",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `curriculum-len`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did grad_norm look over training for `curriculum-alibi`?"
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `curriculum-alibi` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "curriculum-alibi"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"seeds\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 1e-05, \"warmup_steps\": 2000, \"batch_size\": 1024, \"seq_len\": 2048, \"weight_decay\": 0.1, \"seed\": 512, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 24, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"sp-64k\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"books\": 0.316, \"forums\": 0.378, \"math\": 0.131, \"papers\": 0.299, \"code\": 0.104, \"web\": 0.07, \"dialog\": 0.052, \"news\": 0.398, \"legal\": 0.317}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"9c036f9\", \"launcher\": \"torchrun\", \"nodes\": 1, \"output_dir\": \"s3://ml-ckpt/ddfcca62de/\", \"eval_tasks\": [\"mbpp\", \"drop\", \"mmlu-5shot\"]}, \"updated_at\": \"2024-08-25T01:08:10Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the grad_norm history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "curriculum-alibi",
+      "key": "grad_norm",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 5.92408], [500, 4.54456], [1000, 3.85418], [1500, 3.535], [2000, 3.28595], [2500, 3.06326], [3000, 2.90775], [3500, 2.90998], [4000, 2.69191], [4500, 2.57549], [5000, 2.51515], [5500, 2.59033], [6000, 2.48249], [6500, 2.35284], [7000, 2.27248], [7500, 2.23622], [8000, 2.42565], [8500, 2.40508], [9000, 2.11761], [9500, 2.24019], [10000, 2.39309], [10500, 2.11138], [11000, 2.12063], [11500, 2.10814], [12000, 1.95422], [12500, 1.93794], [13000, 2.00494], [13500, 2.06674], [14000, 1.93313], [14500, 2.00299], [15000, 1.9603], [15500, 2.10368], [16000, 2.03465], [16500, 1.98921], [17000, 1.84267], [17500, 1.75773], [18000, 1.79567], [18500, 1.79978], [19000, 1.86945], [19500, 1.84389], [20000, 1.90018]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "grad_norm for `curriculum-alibi` starts at 5.924 (step 0) and reaches its minimum of 1.758 at step 17,500; the last logged value is 1.900 at step 20,000. Most of the change happens by step 9,000."
+  }
+ ]
+}

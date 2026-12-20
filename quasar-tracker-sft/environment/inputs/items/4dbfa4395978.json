@@ -1,0 +1,161 @@
+{
+ "id": "4dbfa4395978",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00572",
+  "project": "grpo-math",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `grpo-math`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Give me a quick description of the val_loss curve of `grpo-kl-0.05`."
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "grpo-kl-0.05"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 10000, \"total_steps\": 10000, \"tags\": [\"candidate\", \"long\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 0.0, \"warmup_steps\": 1000, \"batch_size\": 1024, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 1024, \"optimizer\": \"lion\", \"scheduler\": \"cosine\", \"grad_clip\": 0.5, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 12, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"web\": 0.028, \"books\": 0.277, \"papers\": 0.059, \"dialog\": 0.354, \"math\": 0.355, \"code\": 0.135, \"forums\": 0.304, \"legal\": 0.146, \"wiki\": 0.261}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"0860f3d\", \"launcher\": \"torchrun\", \"nodes\": 8, \"eval_tasks\": [\"bbh-3shot\", \"piqa\", \"ifeval\", \"mmlu-5shot\", \"math-4shot\", \"arc-e\", \"nq-open\"], \"output_dir\": \"s3://ml-ckpt/5478141a9d/\"}, \"updated_at\": \"2024-09-24T04:31:59Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the val_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "grpo-kl-0.05",
+      "key": "val_loss",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 4.574], [500, 3.34183], [1000, 2.97267], [1500, 2.78548], [2000, 2.66923], [2500, 2.58769], [3000, 2.52043], [3500, 2.48661], [4000, 2.44163], [4500, 2.40416], [5000, 2.38714], [5500, 2.36037], [6000, 2.34385], [6500, 2.32752], [7000, 2.31238], [7500, 2.29629], [8000, 2.29223], [8500, 2.27257], [9000, 2.26163], [9500, 2.25599], [10000, 2.25308], [10500, 2.24462], [11000, 2.23561], [11500, 2.23136], [12000, 2.226], [12500, 2.21537], [13000, 2.21416], [13500, 2.20669], [14000, 2.20216], [14500, 2.20238], [15000, 2.19582], [15500, 2.18684], [16000, 2.1816], [16500, 2.17555], [17000, 2.17807], [17500, 2.17057], [18000, 2.17214], [18500, 2.17081], [19000, 2.17032], [19500, 2.15225], [20000, 2.16325], [20500, 2.15576], [21000, 2.15796], [21500, 2.14604], [22000, 2.14859], [22500, 2.14494], [23000, 2.1465], [23500, 2.14262], [24000, 2.14648], [24500, 2.14137], [25000, 2.14199], [25500, 2.14371], [26000, 2.13792], [26500, 2.13512], [27000, 2.13029], [27500, 2.12637], [28000, 2.12847], [28500, 2.12979], [29000, 2.12426], [29500, 2.12672], [30000, 2.12598], [30500, 2.12593], [31000, 2.1198], [31500, 2.12323], [32000, 2.12176], [32500, 2.12489], [33000, 2.11758], [33500, 2.11543], [34000, 2.11515], [34500, 2.11056], [35000, 2.11163], [35500, 2.11303], [36000, 2.11015], [36500, 2.10311], [37000, 2.11036], [37500, 2.10963], [38000, 2.10407], [38500, 2.10797], [39000, 2.1075], [39500, 2.09867], [40000, 2.10382]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `grpo-kl-0.05` starts at 4.574 (step 0) and reaches its minimum of 2.099 at step 39,500; the last logged value is 2.104 at step 40,000. Most of the change happens by step 6,000."
+  }
+ ]
+}

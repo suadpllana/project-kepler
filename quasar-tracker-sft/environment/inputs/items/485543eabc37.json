@@ -1,0 +1,161 @@
+{
+ "id": "485543eabc37",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00939",
+  "project": "data-mix-q3",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `data-mix-q3`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Around which step did train_loss stop improving in `ablate-4`?"
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `ablate-4` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "ablate-4"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"baseline\", \"sweep\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 6e-05, \"warmup_steps\": 500, \"batch_size\": 256, \"seq_len\": 1024, \"weight_decay\": 0.01, \"seed\": 2941, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 24, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"books\": 0.164, \"news\": 0.071, \"dialog\": 0.291, \"papers\": 0.294, \"web\": 0.247, \"math\": 0.331, \"forums\": 0.15, \"legal\": 0.264}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 1, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"75a0a73\", \"launcher\": \"slurm\", \"nodes\": 4, \"eval_tasks\": [\"bbh-3shot\"]}, \"updated_at\": \"2024-07-18T09:04:46Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "ablate-4",
+      "key": "train_loss",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 4.2312], [250, 3.91399], [500, 3.68387], [750, 3.51599], [1000, 3.40116], [1250, 3.30459], [1500, 3.21147], [1750, 3.1415], [2000, 3.07921], [2250, 3.03776], [2500, 2.9928], [2750, 2.94672], [3000, 2.90172], [3250, 2.87217], [3500, 2.85431], [3750, 2.8205], [4000, 2.79095], [4250, 2.75887], [4500, 2.74673], [4750, 2.73055], [5000, 2.70753], [5250, 2.69005], [5500, 2.69145], [5750, 2.67327], [6000, 2.6389], [6250, 2.62807], [6500, 2.6232], [6750, 2.62952], [7000, 2.61153], [7250, 2.58244], [7500, 2.57929], [7750, 2.57792], [8000, 2.56132], [8250, 2.54683], [8500, 2.53609], [8750, 2.52476], [9000, 2.52658], [9250, 2.52258], [9500, 2.51333], [9750, 2.5039], [10000, 2.49182], [10250, 2.48343], [10500, 2.48817], [10750, 2.47994], [11000, 2.47758], [11250, 2.47725], [11500, 2.4532], [11750, 2.4699], [12000, 2.46003], [12250, 2.4386], [12500, 2.43295], [12750, 2.44748], [13000, 2.43818], [13250, 2.42131], [13500, 2.42831], [13750, 2.42369], [14000, 2.41298], [14250, 2.40761], [14500, 2.41414], [14750, 2.41749], [15000, 2.39803], [15250, 2.3967], [15500, 2.38311], [15750, 2.38692], [16000, 2.38005], [16250, 2.3927], [16500, 2.38754], [16750, 2.38333], [17000, 2.38472], [17250, 2.3727], [17500, 2.37477], [17750, 2.36441], [18000, 2.36795], [18250, 2.3628], [18500, 2.35369], [18750, 2.36897], [19000, 2.34217], [19250, 2.35919], [19500, 2.33416], [19750, 2.33585], [20000, 2.34116]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `ablate-4` stops improving meaningfully around step 17,750: after that it stays within 2% of the total improvement of its best value (2.334)."
+  }
+ ]
+}

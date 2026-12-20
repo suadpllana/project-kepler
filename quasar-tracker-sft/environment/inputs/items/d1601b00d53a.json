@@ -1,0 +1,161 @@
+{
+ "id": "d1601b00d53a",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01451",
+  "project": "kd-ce-mix",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `kd-ce-mix`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did val_acc look over training for `kd-alibi`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `kd-alibi` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "kd-alibi"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"ablation\", \"long\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 2e-05, \"warmup_steps\": 2000, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.01, \"seed\": 3399, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 0.5, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 12, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"web\": 0.083, \"papers\": 0.318, \"dialog\": 0.358, \"wiki\": 0.4, \"code\": 0.113, \"news\": 0.061, \"math\": 0.347, \"legal\": 0.374}, \"eval_every\": 500, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 3, \"compile\": false, \"git_sha\": \"cc7c955\", \"launcher\": \"slurm\", \"nodes\": 1, \"output_dir\": \"s3://ml-ckpt/5bd7bd2a4f/\", \"eval_tasks\": [\"gsm8k\", \"nq-open\", \"boolq\", \"mmlu-5shot\"]}, \"updated_at\": \"2024-08-10T00:32:35Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the val_acc history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "kd-alibi",
+      "key": "val_acc",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 0.34154], [500, 0.46246], [1000, 0.50124], [1500, 0.53748], [2000, 0.55286], [2500, 0.57254], [3000, 0.58008], [3500, 0.59071], [4000, 0.59363], [4500, 0.59957], [5000, 0.60619], [5500, 0.61111], [6000, 0.62225], [6500, 0.61478], [7000, 0.61853], [7500, 0.62277], [8000, 0.62626], [8500, 0.63467], [9000, 0.63391], [9500, 0.63066], [10000, 0.6263], [10500, 0.63867], [11000, 0.63469], [11500, 0.63405], [12000, 0.63477], [12500, 0.63912], [13000, 0.64442], [13500, 0.64418], [14000, 0.6409], [14500, 0.6438], [15000, 0.63855], [15500, 0.64056], [16000, 0.64751], [16500, 0.64581], [17000, 0.64329], [17500, 0.63594], [18000, 0.64467], [18500, 0.64175], [19000, 0.64446], [19500, 0.64255], [20000, 0.64213]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_acc for `kd-alibi` starts at 0.3415 (step 0) and reaches its maximum of 0.6475 at step 16,000; the last logged value is 0.6421 at step 20,000. Most of the change happens by step 6,000."
+  }
+ ]
+}

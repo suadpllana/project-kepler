@@ -1,0 +1,161 @@
+{
+ "id": "4b1ce1924758",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00335",
+  "project": "rm-pairwise",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `rm-pairwise`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Give me a quick description of the train_loss curve of `rm-alibi`."
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `rm-alibi` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "rm-alibi"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"long\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 1e-05, \"warmup_steps\": 2000, \"batch_size\": 256, \"seq_len\": 1024, \"weight_decay\": 0.01, \"seed\": 812, \"optimizer\": \"lion\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"fp32\", \"d_model\": 768, \"n_layers\": 12, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"news\": 0.149, \"legal\": 0.214, \"dialog\": 0.063, \"code\": 0.339, \"wiki\": 0.105, \"papers\": 0.132, \"forums\": 0.179, \"books\": 0.046, \"web\": 0.092}, \"eval_every\": 500, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 1, \"activation_checkpointing\": false, \"zero_stage\": 3, \"compile\": false, \"git_sha\": \"db6a7f9\", \"launcher\": \"torchrun\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/14d25053f6/\", \"eval_tasks\": [\"hellaswag\", \"mmlu-5shot\", \"race\", \"lambada\", \"boolq\"]}, \"updated_at\": \"2024-07-12T00:59:03Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the train_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "rm-alibi",
+      "key": "train_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 4.79202], [500, 4.47564], [1000, 4.27433], [1500, 4.12171], [2000, 3.99202], [2500, 3.91611], [3000, 3.83628], [3500, 3.76871], [4000, 3.71733], [4500, 3.66227], [5000, 3.62259], [5500, 3.59817], [6000, 3.54712], [6500, 3.53013], [7000, 3.4916], [7500, 3.4719], [8000, 3.45746], [8500, 3.43029], [9000, 3.39374], [9500, 3.38541], [10000, 3.36579], [10500, 3.33893], [11000, 3.32383], [11500, 3.32048], [12000, 3.30169], [12500, 3.30235], [13000, 3.2681], [13500, 3.26463], [14000, 3.25154], [14500, 3.25457], [15000, 3.22972], [15500, 3.22053], [16000, 3.21547], [16500, 3.19856], [17000, 3.19769], [17500, 3.18132], [18000, 3.17916], [18500, 3.1625], [19000, 3.15474], [19500, 3.15412], [20000, 3.15462]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `rm-alibi` starts at 4.792 (step 0) and reaches its minimum of 3.154 at step 19,500; the last logged value is 3.155 at step 20,000. Most of the change happens by step 12,000."
+  }
+ ]
+}

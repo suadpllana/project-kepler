@@ -1,0 +1,153 @@
+{
+ "id": "d30daff6226f",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01325",
+  "project": "multilingual-mt",
+  "template": "config_diff",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `multilingual-mt`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "What's different between the configs of `multilingual-clip-0.2` and `multilingual-n-gram-13`?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "multilingual-clip-0.2"
+     }
+    },
+    {
+     "id": "call_2",
+     "name": "get_run",
+     "arguments": {
+      "run": "multilingual-n-gram-13"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"debug\", \"sweep\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 0.0, \"warmup_steps\": 1000, \"batch_size\": 1024, \"seq_len\": 4096, \"weight_decay\": 0.1, \"seed\": 3106, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"fp32\", \"d_model\": 1024, \"n_layers\": 12, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"legal\": 0.274, \"dialog\": 0.381, \"books\": 0.19, \"wiki\": 0.301, \"code\": 0.284, \"papers\": 0.034, \"news\": 0.12, \"math\": 0.267, \"web\": 0.158}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 8, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"2982806\", \"launcher\": \"torchrun\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/b5047c0ee2/\", \"eval_tasks\": [\"gsm8k\", \"boolq\", \"math-4shot\", \"triviaqa\", \"ifeval\"]}, \"updated_at\": \"2024-09-13T20:56:53Z\"}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"long\", \"sweep\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0, \"warmup_steps\": 1000, \"batch_size\": 256, \"seq_len\": 1024, \"weight_decay\": 0.1, \"seed\": 2224, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 8, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"news\": 0.129, \"dialog\": 0.397, \"web\": 0.287, \"books\": 0.339, \"code\": 0.075, \"math\": 0.296, \"legal\": 0.138, \"papers\": 0.148}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 8, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": false, \"git_sha\": \"ad5067c\", \"launcher\": \"torchrun\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/52ee921516/\", \"eval_tasks\": [\"hellaswag\", \"nq-open\", \"mbpp\", \"bbh-3shot\", \"piqa\"]}, \"updated_at\": \"2024-08-16T03:59:41Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Going from `multilingual-clip-0.2` to `multilingual-n-gram-13`, 20 config values change: `activation_checkpointing`: False -> True; `batch_size`: 1024 -> 256; `beta2`: 0.999 -> 0.95; `d_model`: 1024 -> 512; `data_mix`: {'legal': 0.274, 'dialog': 0.381, 'books': 0.19, 'wiki': 0.301, 'code': 0.284, 'papers': 0.034, 'news': 0.12, 'math': 0.267, 'web': 0.158} -> {'news': 0.129, 'dialog': 0.397, 'web': 0.287, 'books': 0.339, 'code': 0.075, 'math': 0.296, 'legal': 0.138, 'papers': 0.148}; `eval_tasks`: ['gsm8k', 'boolq', 'math-4shot', 'triviaqa', 'ifeval'] -> ['hellaswag', 'nq-open', 'mbpp', 'bbh-3shot', 'piqa']; `git_sha`: 2982806 -> ad5067c; `grad_clip`: 1.0 -> 0.5 (and 12 more)."
+  }
+ ]
+}

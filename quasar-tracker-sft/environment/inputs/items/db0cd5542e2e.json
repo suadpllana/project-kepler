@@ -1,0 +1,161 @@
+{
+ "id": "db0cd5542e2e",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00577",
+  "project": "agent-sft",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `agent-sft`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "When does val_loss plateau for `pilot`?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "pilot"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"ablation\", \"candidate\", \"sweep\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 0.0, \"warmup_steps\": 500, \"batch_size\": 256, \"seq_len\": 4096, \"weight_decay\": 0.1, \"seed\": 4977, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 768, \"n_layers\": 8, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"papers\": 0.183, \"forums\": 0.115, \"wiki\": 0.214, \"math\": 0.194, \"news\": 0.385, \"code\": 0.074, \"dialog\": 0.213, \"legal\": 0.148, \"web\": 0.31}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 2, \"activation_checkpointing\": false, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"0f1be6e\", \"launcher\": \"torchrun\", \"nodes\": 1}, \"updated_at\": \"2024-09-22T07:12:22Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the val_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "pilot",
+      "key": "val_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 4.63428], [500, 4.08104], [1000, 3.83259], [1500, 3.67648], [2000, 3.57743], [2500, 3.49227], [3000, 3.42152], [3500, 3.3874], [4000, 3.33469], [4500, 3.29463], [5000, 3.26361], [5500, 3.23182], [6000, 3.21174], [6500, 3.1995], [7000, 3.17373], [7500, 3.15686], [8000, 3.1331], [8500, 3.12787], [9000, 3.10307], [9500, 3.10433], [10000, 3.08524], [10500, 3.07999], [11000, 3.06242], [11500, 3.04918], [12000, 3.03885], [12500, 3.03536], [13000, 3.02088], [13500, 3.00987], [14000, 3.01509], [14500, 3.01687], [15000, 3.00858], [15500, 2.98807], [16000, 2.98694], [16500, 2.98413], [17000, 2.98475], [17500, 2.97756], [18000, 2.96548], [18500, 2.9473], [19000, 2.96106], [19500, 2.95595], [20000, 2.93335], [20500, 2.94482], [21000, 2.94002], [21500, 2.94871], [22000, 2.93], [22500, 2.93016], [23000, 2.92627], [23500, 2.93098], [24000, 2.92892], [24500, 2.9214], [25000, 2.92146], [25500, 2.90959], [26000, 2.89599], [26500, 2.89603], [27000, 2.89055], [27500, 2.90701], [28000, 2.89776], [28500, 2.88916], [29000, 2.88001], [29500, 2.88498], [30000, 2.88705], [30500, 2.87766], [31000, 2.87504], [31500, 2.88053], [32000, 2.87132], [32500, 2.86969], [33000, 2.89102], [33500, 2.87874], [34000, 2.8682], [34500, 2.87118], [35000, 2.86466], [35500, 2.86394], [36000, 2.85778], [36500, 2.86267], [37000, 2.85662], [37500, 2.86339], [38000, 2.84587], [38500, 2.84272], [39000, 2.84266], [39500, 2.85045], [40000, 2.8436]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "The val_loss curve for `pilot` flattens out at about step 30,500 (best 2.843)."
+  }
+ ]
+}

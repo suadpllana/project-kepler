@@ -1,0 +1,180 @@
+{
+ "id": "93e28cebc697",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00763",
+  "project": "agent-sft",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `agent-sft`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Give me a quick description of the train_loss curve of `agent-clip-0.2`."
+  },
+  {
+   "role": "assistant",
+   "content": "Checking `agent-clip-0.2` first.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "agent-clip-0.2"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 10000, \"total_steps\": 10000, \"tags\": [\"debug\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 3e-05, \"warmup_steps\": 2000, \"batch_size\": 1024, \"seq_len\": 2048, \"weight_decay\": 0.1, \"seed\": 8003, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 24, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"code\": 0.325, \"legal\": 0.272, \"dialog\": 0.221, \"wiki\": 0.38, \"math\": 0.159, \"news\": 0.383}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 1, \"compile\": false, \"git_sha\": \"f77efd8\", \"launcher\": \"slurm\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/4417eddc66/\", \"eval_tasks\": [\"bbh-3shot\", \"mbpp\", \"race\", \"ifeval\", \"mmlu-5shot\", \"drop\", \"winogrande\", \"humaneval\", \"arc-c\"]}, \"updated_at\": \"2024-09-10T20:26:38Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "agent-clip-0.2",
+      "key": "train_loss",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 3.68101], [250, 3.06262], [500, 2.78044], [750, 2.61259], [1000, 2.5185], [1250, 2.42047], [1500, 2.35935], [1750, 2.32971], [2000, 2.26993], [2250, 2.2315], [2500, 2.20505], [2750, 2.17327], [3000, 2.16361], [3250, 2.14417], [3500, 2.12095], [3750, 2.11031], [4000, 2.10612], [4250, 2.09209], [4500, 2.07474], [4750, 2.052], [5000, 2.05256], [5250, 2.02194], [5500, 2.03659], [5750, 2.03335], [6000, 2.02404], [6250, 1.99475], [6500, 2.00517], [6750, 1.97427], [7000, 1.99636], [7250, 1.98344], [7500, 1.9946], [7750, 1.97802], [8000, 1.97892], [8250, 1.97834], [8500, 1.96504], [8750, 1.95488], [9000, 1.9692], [9250, 1.9588], [9500, 1.95216], [9750, 1.96386], [10000, 1.9385]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Quick re-check of `agent-clip-0.2` so the state I report is current.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "agent-clip-0.2"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 10000, \"total_steps\": 10000, \"tags\": [\"debug\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 3e-05, \"warmup_steps\": 2000, \"batch_size\": 1024, \"seq_len\": 2048, \"weight_decay\": 0.1, \"seed\": 8003, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 24, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"code\": 0.325, \"legal\": 0.272, \"dialog\": 0.221, \"wiki\": 0.38, \"math\": 0.159, \"news\": 0.383}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 1, \"compile\": false, \"git_sha\": \"f77efd8\", \"launcher\": \"slurm\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/4417eddc66/\", \"eval_tasks\": [\"bbh-3shot\", \"mbpp\", \"race\", \"ifeval\", \"mmlu-5shot\", \"drop\", \"winogrande\", \"humaneval\", \"arc-c\"]}, \"updated_at\": \"2024-09-10T20:26:38Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `agent-clip-0.2` starts at 3.681 (step 0) and reaches its minimum of 1.938 at step 10,000; the last logged value is 1.938 at step 10,000. Most of the change happens by step 3,750."
+  }
+ ]
+}

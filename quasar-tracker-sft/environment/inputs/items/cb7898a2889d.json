@@ -1,0 +1,161 @@
+{
+ "id": "cb7898a2889d",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00839",
+  "project": "retrieval-ft",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `retrieval-ft`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "When does val_loss plateau for `probe`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `probe` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "probe"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"baseline\", \"debug\", \"repro\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0001, \"warmup_steps\": 2000, \"batch_size\": 512, \"seq_len\": 2048, \"weight_decay\": 0.0, \"seed\": 2917, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 768, \"n_layers\": 16, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"wiki\": 0.229, \"forums\": 0.105, \"books\": 0.143, \"dialog\": 0.169, \"legal\": 0.103, \"news\": 0.153, \"papers\": 0.119, \"code\": 0.048, \"math\": 0.313}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 1, \"compile\": false, \"git_sha\": \"8293e34\", \"launcher\": \"torchrun\", \"nodes\": 1}, \"updated_at\": \"2024-07-16T09:39:02Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "probe",
+      "key": "val_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 4.05743], [500, 3.40863], [1000, 3.13235], [1500, 2.97141], [2000, 2.86417], [2500, 2.78347], [3000, 2.72305], [3500, 2.67086], [4000, 2.63388], [4500, 2.60935], [5000, 2.57995], [5500, 2.55213], [6000, 2.53189], [6500, 2.52107], [7000, 2.49292], [7500, 2.47968], [8000, 2.47154], [8500, 2.45164], [9000, 2.44442], [9500, 2.43556], [10000, 2.431], [10500, 2.41137], [11000, 2.4123], [11500, 2.40128], [12000, 2.3892], [12500, 2.38232], [13000, 2.38444], [13500, 2.38249], [14000, 2.36852], [14500, 2.36856], [15000, 2.36599], [15500, 2.36086], [16000, 2.35806], [16500, 2.35355], [17000, 2.34474], [17500, 2.34078], [18000, 2.33804], [18500, 2.34166], [19000, 2.32695], [19500, 2.3297], [20000, 2.32921], [20500, 2.32334], [21000, 2.32268], [21500, 2.32354], [22000, 2.31443], [22500, 2.31817], [23000, 2.32147], [23500, 2.31635], [24000, 2.31145], [24500, 2.31063], [25000, 2.31231], [25500, 2.30821], [26000, 2.31578], [26500, 2.31363], [27000, 2.31045], [27500, 2.3118], [28000, 2.31298], [28500, 2.30681], [29000, 2.31317], [29500, 2.30613], [30000, 2.30622], [30500, 2.30636], [31000, 2.31112], [31500, 2.31188], [32000, 2.31388], [32500, 2.32109], [33000, 2.30959], [33500, 2.31676], [34000, 2.31163], [34500, 2.31755], [35000, 2.31519], [35500, 2.31729], [36000, 2.31084], [36500, 2.31626], [37000, 2.31188], [37500, 2.31148], [38000, 2.32076], [38500, 2.3238], [39000, 2.32017], [39500, 2.31756], [40000, 2.32022]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `probe` stops improving meaningfully around step 17,500: after that it stays within 2% of the total improvement of its best value (2.306)."
+  }
+ ]
+}

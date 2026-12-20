@@ -1,0 +1,180 @@
+{
+ "id": "486be88aa3b9",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01330",
+  "project": "code-sft-v3",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `code-sft-v3`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Give me a quick description of the grad_norm curve of `code-clip-0.2`."
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "code-clip-0.2"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"long\", \"repro\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 0.0, \"warmup_steps\": 500, \"batch_size\": 512, \"seq_len\": 4096, \"weight_decay\": 0.1, \"seed\": 1527, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"fp32\", \"d_model\": 2048, \"n_layers\": 8, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"papers\": 0.203, \"forums\": 0.252, \"dialog\": 0.287, \"wiki\": 0.38, \"code\": 0.274, \"news\": 0.132}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 8, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"b1919fd\", \"launcher\": \"torchrun\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/b1537c8474/\", \"eval_tasks\": [\"arc-c\", \"gsm8k\", \"mbpp\", \"nq-open\", \"triviaqa\", \"math-4shot\", \"lambada\", \"humaneval\", \"arc-e\"]}, \"updated_at\": \"2024-07-22T15:28:50Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Now the grad_norm curve.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "code-clip-0.2",
+      "key": "grad_norm",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 1000, \"points\": [[0, 4.22937], [1000, 3.01105], [2000, 2.72554], [3000, 2.51926], [4000, 2.20986], [5000, 2.02657], [6000, 2.00083], [7000, 2.11388], [8000, 1.82622], [9000, 1.80948], [10000, 1.72861], [11000, 1.79458], [12000, 1.61914], [13000, 1.6884], [14000, 1.49276], [15000, 1.47858], [16000, 1.4439], [17000, 1.60498], [18000, 1.48469], [19000, 1.40046], [20000, 1.55655], [21000, 1.39729], [22000, 1.46586], [23000, 1.42091], [24000, 1.39188], [25000, 1.32228], [26000, 1.41253], [27000, 1.29606], [28000, 1.44518], [29000, 1.24506], [30000, 1.24834], [31000, 1.19005], [32000, 1.30442], [33000, 1.23013], [34000, 1.23329], [35000, 1.19032], [36000, 1.32154], [37000, 1.16688], [38000, 1.17722], [39000, 1.31663], [40000, 1.396], [41000, 1.12583], [42000, 1.08976], [43000, 1.18297], [44000, 1.14797], [45000, 1.37336], [46000, 1.06668], [47000, 1.25949], [48000, 1.11163], [49000, 1.18548], [50000, 1.09637], [51000, 1.14375], [52000, 1.12018], [53000, 1.15339], [54000, 1.07224], [55000, 0.99997], [56000, 0.99464], [57000, 1.0113], [58000, 1.10921], [59000, 1.0155], [60000, 1.14985]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Confirming `code-clip-0.2`'s status again.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "code-clip-0.2"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"long\", \"repro\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 0.0, \"warmup_steps\": 500, \"batch_size\": 512, \"seq_len\": 4096, \"weight_decay\": 0.1, \"seed\": 1527, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"fp32\", \"d_model\": 2048, \"n_layers\": 8, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"papers\": 0.203, \"forums\": 0.252, \"dialog\": 0.287, \"wiki\": 0.38, \"code\": 0.274, \"news\": 0.132}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 8, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"b1919fd\", \"launcher\": \"torchrun\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/b1537c8474/\", \"eval_tasks\": [\"arc-c\", \"gsm8k\", \"mbpp\", \"nq-open\", \"triviaqa\", \"math-4shot\", \"lambada\", \"humaneval\", \"arc-e\"]}, \"updated_at\": \"2024-07-22T15:28:50Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "grad_norm for `code-clip-0.2` starts at 4.229 (step 0) and reaches its minimum of 0.9946 at step 56,000; the last logged value is 1.150 at step 60,000. Most of the change happens by step 27,000."
+  }
+ ]
+}

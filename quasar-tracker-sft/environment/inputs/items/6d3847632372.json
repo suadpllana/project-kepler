@@ -1,0 +1,180 @@
+{
+ "id": "6d3847632372",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00438",
+  "project": "curriculum-len",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `curriculum-len`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Can you summarize how val_loss evolved for `curriculum-mix-code-30`?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "curriculum-mix-code-30"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"candidate\", \"seeds\", \"sweep\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 0.0, \"warmup_steps\": 500, \"batch_size\": 512, \"seq_len\": 2048, \"weight_decay\": 0.1, \"seed\": 6399, \"optimizer\": \"lion\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 24, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"dialog\": 0.317, \"forums\": 0.101, \"math\": 0.262, \"web\": 0.373, \"code\": 0.275, \"legal\": 0.166, \"wiki\": 0.337, \"books\": 0.029, \"news\": 0.345}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 8, \"activation_checkpointing\": true, \"zero_stage\": 3, \"compile\": false, \"git_sha\": \"f138b03\", \"launcher\": \"torchrun\", \"nodes\": 4, \"eval_tasks\": [\"mmlu-5shot\", \"humaneval\", \"arc-c\", \"mbpp\", \"piqa\", \"winogrande\", \"bbh-3shot\", \"hellaswag\"], \"output_dir\": \"s3://ml-ckpt/54b8480398/\"}, \"updated_at\": \"2024-06-27T13:49:47Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "curriculum-mix-code-30",
+      "key": "val_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 3.62494], [500, 3.2589], [1000, 3.03474], [1500, 2.88846], [2000, 2.77463], [2500, 2.69252], [3000, 2.60602], [3500, 2.5565], [4000, 2.50457], [4500, 2.47405], [5000, 2.43547], [5500, 2.41067], [6000, 2.38552], [6500, 2.34761], [7000, 2.33059], [7500, 2.3105], [8000, 2.28396], [8500, 2.25834], [9000, 2.2667], [9500, 2.24442], [10000, 2.22243], [10500, 2.20811], [11000, 2.19872], [11500, 2.19404], [12000, 2.17971], [12500, 2.17259], [13000, 2.16142], [13500, 2.15672], [14000, 2.15145], [14500, 2.13924], [15000, 2.12807], [15500, 2.11974], [16000, 2.11921], [16500, 2.11381], [17000, 2.11538], [17500, 2.09169], [18000, 2.08567], [18500, 2.0888], [19000, 2.0836], [19500, 2.07242], [20000, 2.06284]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Confirming `curriculum-mix-code-30`'s status again.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "curriculum-mix-code-30"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"candidate\", \"seeds\", \"sweep\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 0.0, \"warmup_steps\": 500, \"batch_size\": 512, \"seq_len\": 2048, \"weight_decay\": 0.1, \"seed\": 6399, \"optimizer\": \"lion\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 24, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"dialog\": 0.317, \"forums\": 0.101, \"math\": 0.262, \"web\": 0.373, \"code\": 0.275, \"legal\": 0.166, \"wiki\": 0.337, \"books\": 0.029, \"news\": 0.345}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 8, \"activation_checkpointing\": true, \"zero_stage\": 3, \"compile\": false, \"git_sha\": \"f138b03\", \"launcher\": \"torchrun\", \"nodes\": 4, \"eval_tasks\": [\"mmlu-5shot\", \"humaneval\", \"arc-c\", \"mbpp\", \"piqa\", \"winogrande\", \"bbh-3shot\", \"hellaswag\"], \"output_dir\": \"s3://ml-ckpt/54b8480398/\"}, \"updated_at\": \"2024-06-27T13:49:47Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `curriculum-mix-code-30` starts at 3.625 (step 0) and reaches its minimum of 2.063 at step 20,000; the last logged value is 2.063 at step 20,000. Most of the change happens by step 10,500."
+  }
+ ]
+}

@@ -1,0 +1,180 @@
+{
+ "id": "d9716c2b2d5c",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01328",
+  "project": "multilingual-mt",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `multilingual-mt`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Can you summarize how val_loss evolved for `ablate-1`?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "ablate-1"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"debug\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 2e-05, \"warmup_steps\": 500, \"batch_size\": 256, \"seq_len\": 1024, \"weight_decay\": 0.01, \"seed\": 277, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 8, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"legal\": 0.399, \"books\": 0.339, \"wiki\": 0.236, \"math\": 0.274, \"code\": 0.235, \"papers\": 0.208, \"web\": 0.11, \"forums\": 0.208}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 8, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"e06d02b\", \"launcher\": \"torchrun\", \"nodes\": 4, \"eval_tasks\": [\"mmlu-5shot\", \"drop\", \"winogrande\"]}, \"updated_at\": \"2024-08-13T01:00:51Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Fetching the logged val_loss series.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "ablate-1",
+      "key": "val_loss",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 1000, \"points\": [[0, 4.90358], [1000, 3.4533], [2000, 3.11972], [3000, 2.9485], [4000, 2.86388], [5000, 2.77625], [6000, 2.72714], [7000, 2.6691], [8000, 2.64973], [9000, 2.60732], [10000, 2.56758], [11000, 2.55576], [12000, 2.54838], [13000, 2.53133], [14000, 2.49076], [15000, 2.49352], [16000, 2.47738], [17000, 2.47486], [18000, 2.47456], [19000, 2.43986], [20000, 2.45061], [21000, 2.42906], [22000, 2.44747], [23000, 2.42976], [24000, 2.41123], [25000, 2.41888], [26000, 2.40444], [27000, 2.40701], [28000, 2.38392], [29000, 2.39728], [30000, 2.37701], [31000, 2.3762], [32000, 2.38228], [33000, 2.38338], [34000, 2.36482], [35000, 2.37567], [36000, 2.38113], [37000, 2.35536], [38000, 2.3543], [39000, 2.36157], [40000, 2.34399], [41000, 2.34828], [42000, 2.34468], [43000, 2.34261], [44000, 2.33217], [45000, 2.34754], [46000, 2.33698], [47000, 2.31659], [48000, 2.32696], [49000, 2.32224], [50000, 2.339], [51000, 2.32192], [52000, 2.31553], [53000, 2.33418], [54000, 2.30913], [55000, 2.30042], [56000, 2.31571], [57000, 2.30461], [58000, 2.31716], [59000, 2.30388], [60000, 2.29042]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Quick re-check of `ablate-1` so the state I report is current.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "ablate-1"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"debug\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 2e-05, \"warmup_steps\": 500, \"batch_size\": 256, \"seq_len\": 1024, \"weight_decay\": 0.01, \"seed\": 277, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 8, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"legal\": 0.399, \"books\": 0.339, \"wiki\": 0.236, \"math\": 0.274, \"code\": 0.235, \"papers\": 0.208, \"web\": 0.11, \"forums\": 0.208}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 8, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"e06d02b\", \"launcher\": \"torchrun\", \"nodes\": 4, \"eval_tasks\": [\"mmlu-5shot\", \"drop\", \"winogrande\"]}, \"updated_at\": \"2024-08-13T01:00:51Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `ablate-1` starts at 4.904 (step 0) and reaches its minimum of 2.290 at step 60,000; the last logged value is 2.290 at step 60,000. Most of the change happens by step 12,000."
+  }
+ ]
+}

@@ -1,0 +1,161 @@
+{
+ "id": "2c3d95baaeea",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01348",
+  "project": "math-sft",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `math-sft`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Around which step did val_loss stop improving in `math-filter-hq`?"
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `math-filter-hq` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "math-filter-hq"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"wd-sweep\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 2e-05, \"warmup_steps\": 1000, \"batch_size\": 512, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 3480, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 16, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"papers\": 0.365, \"web\": 0.084, \"forums\": 0.301, \"news\": 0.29, \"math\": 0.068, \"code\": 0.215, \"books\": 0.278, \"legal\": 0.197}, \"eval_every\": 500, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 8, \"activation_checkpointing\": false, \"zero_stage\": 1, \"compile\": false, \"git_sha\": \"c7fdafa\", \"launcher\": \"slurm\", \"nodes\": 4, \"output_dir\": \"s3://ml-ckpt/d2d9c629b9/\", \"eval_tasks\": [\"race\", \"arc-e\", \"hellaswag\", \"gsm8k\", \"humaneval\", \"nq-open\"]}, \"updated_at\": \"2024-06-11T04:06:23Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the val_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "math-filter-hq",
+      "key": "val_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 3.99177], [500, 3.66288], [1000, 3.45203], [1500, 3.30411], [2000, 3.18362], [2500, 3.09083], [3000, 3.02051], [3500, 2.956], [4000, 2.90619], [4500, 2.86067], [5000, 2.81049], [5500, 2.77872], [6000, 2.74509], [6500, 2.71969], [7000, 2.6943], [7500, 2.6672], [8000, 2.64053], [8500, 2.6239], [9000, 2.60712], [9500, 2.58436], [10000, 2.56924], [10500, 2.55452], [11000, 2.53402], [11500, 2.53056], [12000, 2.51662], [12500, 2.493], [13000, 2.49102], [13500, 2.47891], [14000, 2.47538], [14500, 2.46207], [15000, 2.4505], [15500, 2.44655], [16000, 2.43635], [16500, 2.42315], [17000, 2.41019], [17500, 2.41489], [18000, 2.40039], [18500, 2.39623], [19000, 2.39169], [19500, 2.37848], [20000, 2.38461], [20500, 2.37452], [21000, 2.36698], [21500, 2.35834], [22000, 2.35528], [22500, 2.35102], [23000, 2.34587], [23500, 2.35025], [24000, 2.33755], [24500, 2.34238], [25000, 2.32967], [25500, 2.32305], [26000, 2.32566], [26500, 2.32284], [27000, 2.31053], [27500, 2.31256], [28000, 2.31367], [28500, 2.3058], [29000, 2.3107], [29500, 2.29759], [30000, 2.301], [30500, 2.2949], [31000, 2.28976], [31500, 2.29115], [32000, 2.29192], [32500, 2.28111], [33000, 2.28272], [33500, 2.27591], [34000, 2.28233], [34500, 2.28396], [35000, 2.27327], [35500, 2.26944], [36000, 2.27205], [36500, 2.2753], [37000, 2.26537], [37500, 2.26892], [38000, 2.26106], [38500, 2.27016], [39000, 2.26302], [39500, 2.26873], [40000, 2.26553], [40500, 2.26466], [41000, 2.25824], [41500, 2.26085], [42000, 2.25654], [42500, 2.26012], [43000, 2.25298], [43500, 2.25219], [44000, 2.24972], [44500, 2.25128], [45000, 2.2531], [45500, 2.25017], [46000, 2.25127], [46500, 2.25193], [47000, 2.25125], [47500, 2.25346], [48000, 2.24729], [48500, 2.24913], [49000, 2.24745], [49500, 2.25504], [50000, 2.25011], [50500, 2.24869], [51000, 2.25078], [51500, 2.25037], [52000, 2.24959], [52500, 2.2552], [53000, 2.24503], [53500, 2.24949], [54000, 2.25447], [54500, 2.25326], [55000, 2.25216], [55500, 2.24706], [56000, 2.25299], [56500, 2.25103], [57000, 2.24815], [57500, 2.2472], [58000, 2.25593], [58500, 2.25578], [59000, 2.25246], [59500, 2.25266], [60000, 2.25205]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `math-filter-hq` stops improving meaningfully around step 33,500: after that it stays within 2% of the total improvement of its best value (2.245)."
+  }
+ ]
+}

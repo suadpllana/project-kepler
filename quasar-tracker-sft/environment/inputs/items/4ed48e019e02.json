@@ -1,0 +1,161 @@
+{
+ "id": "4ed48e019e02",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00988",
+  "project": "reward-ens",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `reward-ens`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Around which step did val_loss stop improving in `smoke`?"
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `smoke` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "smoke"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 10000, \"total_steps\": 10000, \"tags\": [\"debug\", \"lr-sweep\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0001, \"warmup_steps\": 1000, \"batch_size\": 1024, \"seq_len\": 4096, \"weight_decay\": 0.1, \"seed\": 219, \"optimizer\": \"lion\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 768, \"n_layers\": 24, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"wiki\": 0.168, \"web\": 0.224, \"books\": 0.299, \"papers\": 0.083, \"news\": 0.279, \"code\": 0.265}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 8, \"activation_checkpointing\": false, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"5a8ba9b\", \"launcher\": \"torchrun\", \"nodes\": 2, \"eval_tasks\": [\"arc-c\", \"lambada\", \"winogrande\"]}, \"updated_at\": \"2024-06-23T18:45:43Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the val_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "smoke",
+      "key": "val_loss",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 4.98268], [250, 4.64881], [500, 4.42436], [750, 4.24342], [1000, 4.11733], [1250, 4.00922], [1500, 3.91958], [1750, 3.84479], [2000, 3.77552], [2250, 3.72161], [2500, 3.67137], [2750, 3.62453], [3000, 3.58531], [3250, 3.55092], [3500, 3.52049], [3750, 3.4856], [4000, 3.46322], [4250, 3.43284], [4500, 3.41199], [4750, 3.39672], [5000, 3.38016], [5250, 3.36013], [5500, 3.34158], [5750, 3.31281], [6000, 3.30541], [6250, 3.30086], [6500, 3.29126], [6750, 3.27907], [7000, 3.26333], [7250, 3.2536], [7500, 3.24795], [7750, 3.23383], [8000, 3.22032], [8250, 3.22869], [8500, 3.2122], [8750, 3.20816], [9000, 3.20373], [9250, 3.19035], [9500, 3.18059], [9750, 3.18825], [10000, 3.17636]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "The val_loss curve for `smoke` flattens out at about step 8,500 (best 3.176)."
+  }
+ ]
+}

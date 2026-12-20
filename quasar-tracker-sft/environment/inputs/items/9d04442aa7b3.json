@@ -1,0 +1,161 @@
+{
+ "id": "9d04442aa7b3",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01400",
+  "project": "curriculum-len",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `curriculum-len`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Give me a quick description of the train_loss curve of `curriculum-len-4k`."
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `curriculum-len-4k` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "curriculum-len-4k"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"running\", \"step\": 19950, \"total_steps\": 20000, \"tags\": [\"repro\", \"wd-sweep\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 0.0, \"warmup_steps\": 2000, \"batch_size\": 512, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 3923, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 768, \"n_layers\": 24, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"web\": 0.211, \"math\": 0.22, \"wiki\": 0.188, \"code\": 0.035, \"news\": 0.336, \"papers\": 0.317}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 2, \"activation_checkpointing\": false, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"7ed01f6\", \"launcher\": \"torchrun\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/5df427d8f9/\", \"eval_tasks\": [\"lambada\", \"piqa\", \"mmlu-5shot\", \"arc-c\", \"humaneval\", \"race\", \"hellaswag\", \"winogrande\", \"boolq\"]}, \"updated_at\": \"2026-12-20T13:36:26Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "curriculum-len-4k",
+      "key": "train_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 3.6079], [500, 2.83663], [1000, 2.62158], [1500, 2.53479], [2000, 2.45424], [2500, 2.39986], [3000, 2.36967], [3500, 2.32916], [4000, 2.33698], [4500, 2.26081], [5000, 2.28662], [5500, 2.29392], [6000, 2.26602], [6500, 2.24681], [7000, 2.2414], [7500, 2.2345], [8000, 2.24172], [8500, 2.22629], [9000, 2.2249], [9500, 2.18579], [10000, 2.21005], [10500, 2.17918], [11000, 2.21563], [11500, 2.19124], [12000, 2.19162], [12500, 2.19105], [13000, 2.18799], [13500, 2.17518], [14000, 2.1758], [14500, 2.17542], [15000, 2.16806], [15500, 2.17954], [16000, 2.19039], [16500, 2.14992], [17000, 2.14284], [17500, 2.18157], [18000, 2.17522], [18500, 2.17757], [19000, 2.17699], [19500, 2.134]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `curriculum-len-4k` starts at 3.608 (step 0) and reaches its minimum of 2.134 at step 19,500; the last logged value is 2.134 at step 19,500. Most of the change happens by step 4,500. The run is still going, so the end of the curve isn't final."
+  }
+ ]
+}

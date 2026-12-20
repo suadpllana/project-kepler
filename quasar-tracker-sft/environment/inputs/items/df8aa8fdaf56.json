@@ -1,0 +1,161 @@
+{
+ "id": "df8aa8fdaf56",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01065",
+  "project": "distill-1b",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `distill-1b`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Around which step did train_loss stop improving in `distill-rope-500k`?"
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `distill-rope-500k` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "distill-rope-500k"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 10000, \"total_steps\": 10000, \"tags\": [\"baseline\", \"debug\", \"seeds\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0, \"warmup_steps\": 500, \"batch_size\": 256, \"seq_len\": 4096, \"weight_decay\": 0.1, \"seed\": 6987, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 8, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"sp-64k\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"news\": 0.336, \"forums\": 0.361, \"papers\": 0.176, \"wiki\": 0.394, \"web\": 0.083, \"legal\": 0.364, \"math\": 0.34, \"dialog\": 0.081}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 8, \"activation_checkpointing\": true, \"zero_stage\": 3, \"compile\": true, \"git_sha\": \"cdea3f6\", \"launcher\": \"slurm\", \"nodes\": 2}, \"updated_at\": \"2024-09-26T06:51:25Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the train_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "distill-rope-500k",
+      "key": "train_loss",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 5.3818], [250, 4.48136], [500, 4.04645], [750, 3.80471], [1000, 3.61775], [1250, 3.4818], [1500, 3.40692], [1750, 3.30261], [2000, 3.2026], [2250, 3.14736], [2500, 3.0946], [2750, 3.03727], [3000, 3.02281], [3250, 2.97451], [3500, 2.95459], [3750, 2.88714], [4000, 2.91632], [4250, 2.87468], [4500, 2.83448], [4750, 2.81815], [5000, 2.79039], [5250, 2.78918], [5500, 2.7598], [5750, 2.74906], [6000, 2.72927], [6250, 2.72204], [6500, 2.68117], [6750, 2.68957], [7000, 2.69523], [7250, 2.69989], [7500, 2.65334], [7750, 2.66465], [8000, 2.6608], [8250, 2.6312], [8500, 2.61307], [8750, 2.60214], [9000, 2.58613], [9250, 2.58079], [9500, 2.6064], [9750, 2.5847], [10000, 2.55603], [10250, 2.57239], [10500, 2.56408], [10750, 2.56397], [11000, 2.55631], [11250, 2.55335], [11500, 2.55365], [11750, 2.51164], [12000, 2.5113], [12250, 2.56465]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "The train_loss curve for `distill-rope-500k` flattens out at about step 10,000 (best 2.511)."
+  }
+ ]
+}

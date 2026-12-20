@@ -1,0 +1,153 @@
+{
+ "id": "522369060f6a",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01564",
+  "project": "code-sft-v3",
+  "template": "config_diff",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `code-sft-v3`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Diff the configs of `candidate` and `code-kl-0.05` for me."
+  },
+  {
+   "role": "assistant",
+   "content": "Pulling `candidate` and `code-kl-0.05`.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "candidate"
+     }
+    },
+    {
+     "id": "call_2",
+     "name": "get_run",
+     "arguments": {
+      "run": "code-kl-0.05"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 5000, \"total_steps\": 5000, \"tags\": [\"lr-sweep\", \"repro\", \"wd-sweep\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 0.0, \"warmup_steps\": 500, \"batch_size\": 512, \"seq_len\": 1024, \"weight_decay\": 0.01, \"seed\": 538, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 24, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"math\": 0.188, \"web\": 0.034, \"wiki\": 0.312, \"forums\": 0.053, \"dialog\": 0.335, \"papers\": 0.392}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 2, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"e897f7f\", \"launcher\": \"slurm\", \"nodes\": 8, \"eval_tasks\": [\"mmlu-5shot\", \"mbpp\"]}, \"updated_at\": \"2024-07-27T19:47:58Z\"}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_run",
+   "content": "{\"state\": \"crashed\", \"step\": 29750, \"total_steps\": 40000, \"tags\": [\"candidate\", \"lr-sweep\", \"seeds\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 1e-05, \"warmup_steps\": 2000, \"batch_size\": 1024, \"seq_len\": 2048, \"weight_decay\": 0.0, \"seed\": 8004, \"optimizer\": \"lion\", \"scheduler\": \"linear\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 8, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"papers\": 0.341, \"web\": 0.061, \"math\": 0.255, \"forums\": 0.077, \"dialog\": 0.023, \"code\": 0.339, \"news\": 0.046}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 8, \"activation_checkpointing\": false, \"zero_stage\": 3, \"compile\": false, \"git_sha\": \"22a4fd8\", \"launcher\": \"slurm\", \"nodes\": 4, \"output_dir\": \"s3://ml-ckpt/6d1a35ecf7/\", \"eval_tasks\": [\"gsm8k\", \"hellaswag\", \"lambada\", \"piqa\", \"winogrande\"]}, \"updated_at\": \"2024-06-24T02:24:59Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Going from `candidate` to `code-kl-0.05`, 24 config values change: `activation_checkpointing`: True -> False; `batch_size`: 512 -> 1024; `beta2`: 0.98 -> 0.95; `compile`: True -> False; `d_model`: 512 -> 2048; `data_mix`: {'math': 0.188, 'web': 0.034, 'wiki': 0.312, 'forums': 0.053, 'dialog': 0.335, 'papers': 0.392} -> {'papers': 0.341, 'web': 0.061, 'math': 0.255, 'forums': 0.077, 'dialog': 0.023, 'code': 0.339, 'news': 0.046}; `dataset`: mix-2024q2 -> code-mix-v3; `ema_decay`: None -> 0.999 (and 16 more)."
+  }
+ ]
+}

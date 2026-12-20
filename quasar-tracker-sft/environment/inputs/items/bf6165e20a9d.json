@@ -1,0 +1,161 @@
+{
+ "id": "bf6165e20a9d",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00860",
+  "project": "dpo-sweep",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `dpo-sweep`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did val_loss look over training for `ablate-3`?"
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `ablate-3` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "ablate-3"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"sweep\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 6e-05, \"warmup_steps\": 500, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.01, \"seed\": 8417, \"optimizer\": \"lion\", \"scheduler\": \"cosine\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"fp32\", \"d_model\": 1024, \"n_layers\": 12, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"code\": 0.031, \"news\": 0.326, \"wiki\": 0.107, \"forums\": 0.157, \"papers\": 0.164}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 4, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": false, \"git_sha\": \"9c5b23e\", \"launcher\": \"slurm\", \"nodes\": 4, \"eval_tasks\": [\"bbh-3shot\", \"mbpp\", \"triviaqa\", \"lambada\", \"gsm8k\"]}, \"updated_at\": \"2024-07-15T03:21:21Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Now the val_loss curve.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "ablate-3",
+      "key": "val_loss",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 1000, \"points\": [[0, 4.21243], [1000, 3.62724], [2000, 3.3879], [3000, 3.2388], [4000, 3.14407], [5000, 3.06621], [6000, 3.01238], [7000, 2.96954], [8000, 2.9239], [9000, 2.89403], [10000, 2.86661], [11000, 2.83997], [12000, 2.8233], [13000, 2.80016], [14000, 2.78152], [15000, 2.76605], [16000, 2.75016], [17000, 2.74115], [18000, 2.73008], [19000, 2.71363], [20000, 2.70127], [21000, 2.7058], [22000, 2.68341], [23000, 2.68006], [24000, 2.67619], [25000, 2.65815], [26000, 2.65434], [27000, 2.64617], [28000, 2.63922], [29000, 2.63665], [30000, 2.63127], [31000, 2.6215], [32000, 2.62275], [33000, 2.6094], [34000, 2.60476], [35000, 2.6003], [36000, 2.5931], [37000, 2.59568], [38000, 2.59393], [39000, 2.58365], [40000, 2.57665]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `ablate-3` starts at 4.212 (step 0) and reaches its minimum of 2.577 at step 40,000; the last logged value is 2.577 at step 40,000. Most of the change happens by step 18,000."
+  }
+ ]
+}

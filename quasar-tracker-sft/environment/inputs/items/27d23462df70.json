@@ -1,0 +1,161 @@
+{
+ "id": "27d23462df70",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00368",
+  "project": "long-sft",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `long-sft`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did train_loss look over training for `long-beta-0.1`?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "long-beta-0.1"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"long\", \"repro\", \"wd-sweep\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 1e-05, \"warmup_steps\": 2000, \"batch_size\": 1024, \"seq_len\": 1024, \"weight_decay\": 0.1, \"seed\": 524, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"fp32\", \"d_model\": 768, \"n_layers\": 24, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"wiki\": 0.284, \"code\": 0.127, \"books\": 0.179, \"papers\": 0.172, \"forums\": 0.072, \"web\": 0.057, \"dialog\": 0.036}, \"eval_every\": 500, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 2, \"activation_checkpointing\": false, \"zero_stage\": 1, \"compile\": false, \"git_sha\": \"1160b45\", \"launcher\": \"slurm\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/d4cd0c9179/\", \"eval_tasks\": [\"nq-open\", \"boolq\", \"ifeval\", \"humaneval\", \"hellaswag\"]}, \"updated_at\": \"2024-09-14T18:36:52Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the train_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "long-beta-0.1",
+      "key": "train_loss",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 1000, \"points\": [[0, 5.23437], [1000, 3.88289], [2000, 3.44586], [3000, 3.20854], [4000, 3.05143], [5000, 2.92676], [6000, 2.87276], [7000, 2.78115], [8000, 2.74873], [9000, 2.66083], [10000, 2.6368], [11000, 2.60683], [12000, 2.572], [13000, 2.57678], [14000, 2.53868], [15000, 2.48828], [16000, 2.46481], [17000, 2.45472], [18000, 2.44808], [19000, 2.42221], [20000, 2.42605], [21000, 2.41018], [22000, 2.3736], [23000, 2.38708], [24000, 2.3822], [25000, 2.33845], [26000, 2.34603], [27000, 2.34028], [28000, 2.32587], [29000, 2.31436], [30000, 2.31374], [31000, 2.31736], [32000, 2.29268], [33000, 2.30039], [34000, 2.30367], [35000, 2.27212], [36000, 2.26415], [37000, 2.26881], [38000, 2.25109], [39000, 2.2378], [40000, 2.23715]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `long-beta-0.1` starts at 5.234 (step 0) and reaches its minimum of 2.237 at step 40,000; the last logged value is 2.237 at step 40,000. Most of the change happens by step 15,000."
+  }
+ ]
+}

@@ -1,0 +1,180 @@
+{
+ "id": "e09b0a405f79",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01232",
+  "project": "nightly-small",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `nightly-small`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Can you summarize how val_loss evolved for `nightly-top2`?"
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `nightly-top2` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "nightly-top2"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"seeds\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 0.0, \"warmup_steps\": 500, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.01, \"seed\": 7100, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 1024, \"n_layers\": 16, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"forums\": 0.333, \"news\": 0.084, \"code\": 0.102, \"math\": 0.372, \"web\": 0.165, \"books\": 0.135, \"legal\": 0.078}, \"eval_every\": 500, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 3, \"compile\": true, \"git_sha\": \"8bf0dab\", \"launcher\": \"slurm\", \"nodes\": 4, \"output_dir\": \"s3://ml-ckpt/0980304693/\", \"eval_tasks\": [\"boolq\", \"drop\", \"triviaqa\", \"arc-e\", \"hellaswag\", \"lambada\", \"nq-open\"]}, \"updated_at\": \"2024-07-15T05:54:37Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Now the val_loss curve.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "nightly-top2",
+      "key": "val_loss",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 1000, \"points\": [[0, 4.7295], [1000, 3.67979], [2000, 3.28798], [3000, 3.06225], [4000, 2.92383], [5000, 2.81849], [6000, 2.75439], [7000, 2.68103], [8000, 2.64001], [9000, 2.59237], [10000, 2.55557], [11000, 2.52702], [12000, 2.50365], [13000, 2.4817], [14000, 2.45987], [15000, 2.44422], [16000, 2.41977], [17000, 2.40825], [18000, 2.3975], [19000, 2.38096], [20000, 2.3743], [21000, 2.35721], [22000, 2.35017], [23000, 2.34332], [24000, 2.33056], [25000, 2.31918], [26000, 2.31551], [27000, 2.30672], [28000, 2.30338], [29000, 2.29331], [30000, 2.28375], [31000, 2.27858], [32000, 2.27878], [33000, 2.27408], [34000, 2.25847], [35000, 2.25807], [36000, 2.25528], [37000, 2.24346], [38000, 2.24372], [39000, 2.2313], [40000, 2.23401]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Quick re-check of `nightly-top2` so the state I report is current.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "nightly-top2"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"seeds\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 0.0, \"warmup_steps\": 500, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.01, \"seed\": 7100, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 1024, \"n_layers\": 16, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"forums\": 0.333, \"news\": 0.084, \"code\": 0.102, \"math\": 0.372, \"web\": 0.165, \"books\": 0.135, \"legal\": 0.078}, \"eval_every\": 500, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 3, \"compile\": true, \"git_sha\": \"8bf0dab\", \"launcher\": \"slurm\", \"nodes\": 4, \"output_dir\": \"s3://ml-ckpt/0980304693/\", \"eval_tasks\": [\"boolq\", \"drop\", \"triviaqa\", \"arc-e\", \"hellaswag\", \"lambada\", \"nq-open\"]}, \"updated_at\": \"2024-07-15T05:54:37Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `nightly-top2` starts at 4.729 (step 0) and reaches its minimum of 2.231 at step 39,000; the last logged value is 2.234 at step 40,000. Most of the change happens by step 14,000."
+  }
+ ]
+}

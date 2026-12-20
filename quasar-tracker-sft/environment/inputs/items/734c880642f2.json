@@ -1,0 +1,153 @@
+{
+ "id": "734c880642f2",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00888",
+  "project": "safety-rm",
+  "template": "config_diff",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `safety-rm`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Diff the configs of `sweep-e` and `safety-ctx-8k` for me."
+  },
+  {
+   "role": "assistant",
+   "content": "Pulling `sweep-e` and `safety-ctx-8k`.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "sweep-e"
+     }
+    },
+    {
+     "id": "call_2",
+     "name": "get_run",
+     "arguments": {
+      "run": "safety-ctx-8k"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 10000, \"total_steps\": 10000, \"tags\": [\"ablation\", \"baseline\", \"debug\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 0.0, \"warmup_steps\": 1000, \"batch_size\": 512, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 6539, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 1024, \"n_layers\": 12, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"forums\": 0.231, \"dialog\": 0.386, \"news\": 0.087, \"books\": 0.056, \"web\": 0.08, \"legal\": 0.066, \"code\": 0.351}, \"eval_every\": 500, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 1, \"activation_checkpointing\": true, \"zero_stage\": 3, \"compile\": false, \"git_sha\": \"6e1e172\", \"launcher\": \"torchrun\", \"nodes\": 1, \"eval_tasks\": [\"ifeval\", \"mmlu-5shot\", \"piqa\", \"arc-e\"]}, \"updated_at\": \"2024-08-12T19:34:15Z\"}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"baseline\", \"repro\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0001, \"warmup_steps\": 2000, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.0, \"seed\": 987, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 1024, \"n_layers\": 16, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"papers\": 0.335, \"math\": 0.363, \"forums\": 0.39, \"books\": 0.185, \"legal\": 0.084, \"dialog\": 0.252}, \"eval_every\": 500, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 2, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"c96d652\", \"launcher\": \"slurm\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/7630f3fd6e/\", \"eval_tasks\": [\"hellaswag\", \"race\", \"lambada\", \"piqa\", \"humaneval\", \"bbh-3shot\", \"math-4shot\"]}, \"updated_at\": \"2024-09-23T05:29:28Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Going from `sweep-e` to `safety-ctx-8k`, 22 config values change: `activation_checkpointing`: True -> False; `batch_size`: 512 -> 256; `beta2`: 0.98 -> 0.999; `data_mix`: {'forums': 0.231, 'dialog': 0.386, 'news': 0.087, 'books': 0.056, 'web': 0.08, 'legal': 0.066, 'code': 0.351} -> {'papers': 0.335, 'math': 0.363, 'forums': 0.39, 'books': 0.185, 'legal': 0.084, 'dialog': 0.252}; `dataset`: mix-2024q3 -> web-hq-v5; `eval_tasks`: ['ifeval', 'mmlu-5shot', 'piqa', 'arc-e'] -> ['hellaswag', 'race', 'lambada', 'piqa', 'humaneval', 'bbh-3shot', 'math-4shot']; `git_sha`: 6e1e172 -> c96d652; `grad_accum`: 1 -> 2 (and 14 more)."
+  }
+ ]
+}

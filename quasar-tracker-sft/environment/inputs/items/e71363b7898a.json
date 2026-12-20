@@ -1,0 +1,161 @@
+{
+ "id": "e71363b7898a",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00298",
+  "project": "embed-contrastive",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `embed-contrastive`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Around which step did val_loss stop improving in `embed-shard-v2`?"
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `embed-shard-v2` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "embed-shard-v2"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"crashed\", \"step\": 33000, \"total_steps\": 40000, \"tags\": [\"lr-sweep\", \"seeds\", \"sweep\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 2e-05, \"warmup_steps\": 2000, \"batch_size\": 256, \"seq_len\": 4096, \"weight_decay\": 0.1, \"seed\": 7342, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"fp32\", \"d_model\": 1024, \"n_layers\": 24, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"papers\": 0.034, \"legal\": 0.339, \"web\": 0.353, \"dialog\": 0.095, \"forums\": 0.191, \"news\": 0.218, \"books\": 0.2, \"wiki\": 0.056, \"code\": 0.133}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 8, \"activation_checkpointing\": false, \"zero_stage\": 1, \"compile\": false, \"git_sha\": \"acbecce\", \"launcher\": \"slurm\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/359f90ed8f/\", \"eval_tasks\": [\"nq-open\"]}, \"updated_at\": \"2024-08-28T07:11:24Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Fetching the logged val_loss series.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "embed-shard-v2",
+      "key": "val_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 500, \"points\": [[0, 4.00719], [500, 3.02592], [1000, 2.7309], [1500, 2.58501], [2000, 2.47659], [2500, 2.42259], [3000, 2.35954], [3500, 2.32088], [4000, 2.29394], [4500, 2.26639], [5000, 2.25257], [5500, 2.22067], [6000, 2.19566], [6500, 2.18341], [7000, 2.17663], [7500, 2.16823], [8000, 2.15762], [8500, 2.14044], [9000, 2.13707], [9500, 2.13279], [10000, 2.11118], [10500, 2.10909], [11000, 2.10274], [11500, 2.10347], [12000, 2.09812], [12500, 2.09383], [13000, 2.08796], [13500, 2.07677], [14000, 2.08393], [14500, 2.07272], [15000, 2.07201], [15500, 2.06994], [16000, 2.07305], [16500, 2.05787], [17000, 2.05206], [17500, 2.05865], [18000, 2.05437], [18500, 2.04555], [19000, 2.04203], [19500, 2.03739], [20000, 2.03977], [20500, 2.0431], [21000, 2.03331], [21500, 2.03388], [22000, 2.03046], [22500, 2.0152], [23000, 2.0218], [23500, 2.0206], [24000, 2.00426], [24500, 2.02663], [25000, 2.01394], [25500, 2.00834], [26000, 2.02568], [26500, 2.00639], [27000, 2.00484], [27500, 2.00432], [28000, 2.01672], [28500, 2.00667], [29000, 2.01525], [29500, 2.00547], [30000, 1.99721], [30500, 1.99284], [31000, 2.0078], [31500, 2.00226], [32000, 2.01216], [32500, 1.99101], [33000, 1.99333]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `embed-shard-v2` stops improving meaningfully around step 22,000: after that it stays within 2% of the total improvement of its best value (1.991)."
+  }
+ ]
+}

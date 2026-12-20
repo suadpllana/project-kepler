@@ -1,0 +1,161 @@
+{
+ "id": "251c8c5d4dd6",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00024",
+  "project": "code-sft-v3",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `code-sft-v3`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "When does val_loss plateau for `code-filter-hq`?"
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `code-filter-hq` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "code-filter-hq"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"debug\", \"lr-sweep\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 0.0, \"warmup_steps\": 1000, \"batch_size\": 256, \"seq_len\": 1024, \"weight_decay\": 0.01, \"seed\": 6724, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"fp32\", \"d_model\": 2048, \"n_layers\": 12, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"dialog\": 0.38, \"forums\": 0.134, \"math\": 0.223, \"papers\": 0.34, \"wiki\": 0.389, \"web\": 0.122}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 8, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"ee8a082\", \"launcher\": \"torchrun\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/a18ab333a5/\", \"eval_tasks\": [\"arc-c\", \"boolq\", \"winogrande\", \"mmlu-5shot\", \"piqa\", \"race\", \"ifeval\", \"hellaswag\"]}, \"updated_at\": \"2024-07-26T19:44:15Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the val_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "code-filter-hq",
+      "key": "val_loss",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 5.14029], [250, 4.68045], [500, 4.36622], [750, 4.13356], [1000, 3.96811], [1250, 3.8245], [1500, 3.72875], [1750, 3.64184], [2000, 3.55241], [2250, 3.49562], [2500, 3.42497], [2750, 3.36803], [3000, 3.33528], [3250, 3.30177], [3500, 3.24], [3750, 3.22503], [4000, 3.18679], [4250, 3.15264], [4500, 3.12693], [4750, 3.11379], [5000, 3.08708], [5250, 3.06706], [5500, 3.03468], [5750, 3.0296], [6000, 3.00432], [6250, 3.00066], [6500, 2.96977], [6750, 2.96002], [7000, 2.94467], [7250, 2.92216], [7500, 2.91391], [7750, 2.90962], [8000, 2.8965], [8250, 2.88635], [8500, 2.87867], [8750, 2.8687], [9000, 2.85667], [9250, 2.85327], [9500, 2.84288], [9750, 2.84481], [10000, 2.83141], [10250, 2.82331], [10500, 2.81453], [10750, 2.79121], [11000, 2.79921], [11250, 2.79672], [11500, 2.79368], [11750, 2.7756], [12000, 2.76829], [12250, 2.77386], [12500, 2.76069], [12750, 2.75965], [13000, 2.76639], [13250, 2.75299], [13500, 2.74399], [13750, 2.74475], [14000, 2.73675], [14250, 2.72269], [14500, 2.73151], [14750, 2.72264], [15000, 2.7187], [15250, 2.71363], [15500, 2.71377], [15750, 2.71389], [16000, 2.69594], [16250, 2.70466], [16500, 2.69661], [16750, 2.69587], [17000, 2.68862], [17250, 2.68143], [17500, 2.67845], [17750, 2.67013], [18000, 2.65719], [18250, 2.67515], [18500, 2.66498], [18750, 2.6716], [19000, 2.67415], [19250, 2.66117], [19500, 2.65286], [19750, 2.66252], [20000, 2.65952]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `code-filter-hq` stops improving meaningfully around step 16,000: after that it stays within 2% of the total improvement of its best value (2.653)."
+  }
+ ]
+}

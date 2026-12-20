@@ -1,0 +1,161 @@
+{
+ "id": "6447152d61d6",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00843",
+  "project": "optim-lion",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `optim-lion`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Can you summarize how train_loss evolved for `optim-ctx-8k`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Checking `optim-ctx-8k` first.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "optim-ctx-8k"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"candidate\", \"long\", \"lr-sweep\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 3e-05, \"warmup_steps\": 500, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.01, \"seed\": 8540, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 1024, \"n_layers\": 16, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"math\": 0.281, \"dialog\": 0.217, \"forums\": 0.072, \"wiki\": 0.389, \"books\": 0.337, \"papers\": 0.037, \"news\": 0.206}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 1, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"3e8344c\", \"launcher\": \"slurm\", \"nodes\": 1, \"output_dir\": \"s3://ml-ckpt/ff90c7a0fd/\", \"eval_tasks\": [\"gsm8k\", \"piqa\", \"drop\", \"nq-open\", \"math-4shot\"]}, \"updated_at\": \"2024-07-11T20:45:27Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "optim-ctx-8k",
+      "key": "train_loss",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 1000, \"points\": [[0, 3.95911], [1000, 3.25646], [2000, 3.0161], [3000, 2.8578], [4000, 2.79048], [5000, 2.73683], [6000, 2.67056], [7000, 2.66826], [8000, 2.60591], [9000, 2.55579], [10000, 2.56981], [11000, 2.48956], [12000, 2.50252], [13000, 2.49578], [14000, 2.46108], [15000, 2.47119], [16000, 2.42733], [17000, 2.42652], [18000, 2.40429], [19000, 2.41522], [20000, 2.42799], [21000, 2.38907], [22000, 2.35806], [23000, 2.34829], [24000, 2.37048], [25000, 2.3761], [26000, 2.31304], [27000, 2.33204], [28000, 2.30954], [29000, 2.28316], [30000, 2.31482], [31000, 2.30483], [32000, 2.28762], [33000, 2.3129], [34000, 2.28708], [35000, 2.31055], [36000, 2.28832], [37000, 2.30564], [38000, 2.23633], [39000, 2.27613], [40000, 2.266]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `optim-ctx-8k` starts at 3.959 (step 0) and reaches its minimum of 2.236 at step 38,000; the last logged value is 2.266 at step 40,000. Most of the change happens by step 18,000."
+  }
+ ]
+}

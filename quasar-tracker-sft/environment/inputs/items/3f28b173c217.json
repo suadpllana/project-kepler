@@ -1,0 +1,161 @@
+{
+ "id": "3f28b173c217",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01089",
+  "project": "data-mix-q3",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `data-mix-q3`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did val_loss look over training for `baseline-v2`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Checking `baseline-v2` first.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "baseline-v2"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"running\", \"step\": 9950, \"total_steps\": 10000, \"tags\": [\"ablation\", \"baseline\", \"long\", \"seeds\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 2e-05, \"warmup_steps\": 2000, \"batch_size\": 512, \"seq_len\": 4096, \"weight_decay\": 0.0, \"seed\": 7902, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 24, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"forums\": 0.122, \"wiki\": 0.39, \"books\": 0.108, \"papers\": 0.385, \"math\": 0.111, \"dialog\": 0.273, \"news\": 0.207}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 8, \"activation_checkpointing\": false, \"zero_stage\": 1, \"compile\": false, \"git_sha\": \"73640b8\", \"launcher\": \"slurm\", \"nodes\": 2, \"eval_tasks\": [\"bbh-3shot\"]}, \"updated_at\": \"2026-12-20T13:24:00Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Now the val_loss curve.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "baseline-v2",
+      "key": "val_loss",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 4.04013], [250, 3.32992], [500, 3.0055], [750, 2.82737], [1000, 2.70183], [1250, 2.61716], [1500, 2.56279], [1750, 2.49258], [2000, 2.46154], [2250, 2.41756], [2500, 2.38759], [2750, 2.36393], [3000, 2.33789], [3250, 2.32043], [3500, 2.30142], [3750, 2.28573], [4000, 2.26262], [4250, 2.24712], [4500, 2.2387], [4750, 2.22971], [5000, 2.2128], [5250, 2.21061], [5500, 2.19832], [5750, 2.19104], [6000, 2.17717], [6250, 2.17427], [6500, 2.16583], [6750, 2.16327], [7000, 2.15686], [7250, 2.14882], [7500, 2.14255], [7750, 2.14371], [8000, 2.13416], [8250, 2.14006], [8500, 2.12243], [8750, 2.12413], [9000, 2.11929], [9250, 2.11787], [9500, 2.11484], [9750, 2.10696]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `baseline-v2` starts at 4.040 (step 0) and reaches its minimum of 2.107 at step 9,750; the last logged value is 2.107 at step 9,750. Most of the change happens by step 3,750. The run is still going, so the end of the curve isn't final."
+  }
+ ]
+}

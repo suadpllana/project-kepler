@@ -1,0 +1,161 @@
+{
+ "id": "4217c74e137d",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-01305",
+  "project": "math-sft",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `math-sft`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Can you summarize how val_acc evolved for `math-ctx-8k`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `math-ctx-8k` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "math-ctx-8k"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"ablation\", \"lr-sweep\", \"wd-sweep\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 0.0, \"warmup_steps\": 500, \"batch_size\": 512, \"seq_len\": 4096, \"weight_decay\": 0.0, \"seed\": 3888, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"fp32\", \"d_model\": 1024, \"n_layers\": 24, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"forums\": 0.286, \"dialog\": 0.099, \"legal\": 0.256, \"books\": 0.384, \"papers\": 0.185, \"news\": 0.047}, \"eval_every\": 500, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 2, \"activation_checkpointing\": true, \"zero_stage\": 3, \"compile\": true, \"git_sha\": \"01acd46\", \"launcher\": \"slurm\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/5373d74601/\", \"eval_tasks\": [\"winogrande\", \"race\", \"arc-e\", \"mmlu-5shot\", \"math-4shot\", \"boolq\", \"arc-c\", \"mbpp\", \"ifeval\"]}, \"updated_at\": \"2024-06-27T09:57:38Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the val_acc history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "math-ctx-8k",
+      "key": "val_acc",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 1000, \"points\": [[0, 0.37263], [1000, 0.43657], [2000, 0.47051], [3000, 0.5026], [4000, 0.52137], [5000, 0.52444], [6000, 0.53863], [7000, 0.54304], [8000, 0.56515], [9000, 0.5708], [10000, 0.57058], [11000, 0.58629], [12000, 0.58798], [13000, 0.58727], [14000, 0.59106], [15000, 0.59239], [16000, 0.59072], [17000, 0.59396], [18000, 0.59993], [19000, 0.60113], [20000, 0.61536], [21000, 0.61497], [22000, 0.60865], [23000, 0.6144], [24000, 0.61183], [25000, 0.60223], [26000, 0.6102], [27000, 0.61657], [28000, 0.62392], [29000, 0.62768], [30000, 0.61345], [31000, 0.61587], [32000, 0.61295], [33000, 0.63104], [34000, 0.63181], [35000, 0.63734], [36000, 0.62043], [37000, 0.62542], [38000, 0.62669], [39000, 0.63595], [40000, 0.63317]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_acc for `math-ctx-8k` starts at 0.3726 (step 0) and reaches its maximum of 0.6373 at step 35,000; the last logged value is 0.6332 at step 40,000. Most of the change happens by step 20,000."
+  }
+ ]
+}

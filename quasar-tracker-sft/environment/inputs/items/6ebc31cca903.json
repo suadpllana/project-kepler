@@ -1,0 +1,161 @@
+{
+ "id": "6ebc31cca903",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00106",
+  "project": "code-sft-v3",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-3",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `code-sft-v3`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Can you summarize how grad_norm evolved for `code-rank-16`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Checking `code-rank-16` first.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "code-rank-16"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"state\": \"running\", \"step\": 8300, \"total_steps\": 10000, \"tags\": [\"ablation\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0, \"warmup_steps\": 2000, \"batch_size\": 1024, \"seq_len\": 2048, \"weight_decay\": 0.1, \"seed\": 2507, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 8, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"forums\": 0.342, \"wiki\": 0.204, \"books\": 0.16, \"papers\": 0.273, \"dialog\": 0.073, \"code\": 0.353, \"news\": 0.385, \"web\": 0.28}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 1, \"activation_checkpointing\": false, \"zero_stage\": 3, \"compile\": false, \"git_sha\": \"ef1b67b\", \"launcher\": \"slurm\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/a320bfa442/\", \"eval_tasks\": [\"winogrande\", \"hellaswag\", \"mbpp\", \"arc-e\", \"nq-open\", \"gsm8k\", \"triviaqa\", \"race\"]}, \"updated_at\": \"2026-12-20T12:44:56Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Fetching the logged grad_norm series.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "code-rank-16",
+      "key": "grad_norm",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"every\": 250, \"points\": [[0, 2.52133], [250, 2.40085], [500, 2.38141], [750, 2.05825], [1000, 1.94526], [1250, 2.02858], [1500, 1.93211], [1750, 1.74245], [2000, 1.79252], [2250, 1.75967], [2500, 1.6648], [2750, 1.60286], [3000, 1.5846], [3250, 1.5503], [3500, 1.51133], [3750, 1.46683], [4000, 1.7735], [4250, 1.53646], [4500, 1.57381], [4750, 1.45797], [5000, 1.45506], [5250, 1.70973], [5500, 1.38132], [5750, 1.42058], [6000, 1.56451], [6250, 1.26228], [6500, 1.52913], [6750, 1.33047], [7000, 1.26382], [7250, 1.4358], [7500, 1.24689], [7750, 1.26256], [8000, 1.2028], [8250, 1.18637]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "grad_norm for `code-rank-16` starts at 2.521 (step 0) and reaches its minimum of 1.186 at step 8,250; the last logged value is 1.186 at step 8,250. Most of the change happens by step 6,250. The run is still going, so the end of the curve isn't final."
+  }
+ ]
+}
