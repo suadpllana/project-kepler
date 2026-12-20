@@ -1,0 +1,161 @@
+{
+ "id": "70de2d11d647",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00234",
+  "project": "dedup-ablate",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-2",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `dedup-ablate`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did train_loss look over training for `dedup-top2`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Checking `dedup-top2` first.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "dedup-top2"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"name\": \"dedup-top2\", \"state\": \"finished\", \"step\": 10000, \"total_steps\": 10000, \"tags\": [\"baseline\", \"lr-sweep\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 0.0, \"warmup_steps\": 2000, \"batch_size\": 512, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 2553, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"fp32\", \"d_model\": 1024, \"n_layers\": 12, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"math\": 0.261, \"web\": 0.26, \"wiki\": 0.37, \"news\": 0.126, \"papers\": 0.289}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 1, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"0042276\", \"launcher\": \"slurm\", \"nodes\": 4, \"output_dir\": \"s3://ml-ckpt/dedup-top2-b569b5/\", \"eval_tasks\": [\"arc-c\", \"winogrande\", \"nq-open\", \"humaneval\", \"drop\", \"math-4shot\", \"piqa\", \"triviaqa\"]}, \"created_at\": \"2024-07-22T15:36:05Z\", \"updated_at\": \"2024-07-22T15:36:05Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the train_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "dedup-top2",
+      "key": "train_loss",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"key\": \"train_loss\", \"every\": 250, \"points\": [[0, 4.1402], [250, 3.60112], [500, 3.31788], [750, 3.22793], [1000, 3.10177], [1250, 3.01432], [1500, 2.96252], [1750, 2.88374], [2000, 2.86125], [2250, 2.81975], [2500, 2.76875], [2750, 2.74665], [3000, 2.72966], [3250, 2.71916], [3500, 2.69866], [3750, 2.66555], [4000, 2.65887], [4250, 2.62609], [4500, 2.65889], [4750, 2.6338], [5000, 2.59912], [5250, 2.59243], [5500, 2.59238], [5750, 2.5557], [6000, 2.56843], [6250, 2.58219], [6500, 2.53765], [6750, 2.5265], [7000, 2.54806], [7250, 2.49194], [7500, 2.52751], [7750, 2.51025], [8000, 2.52634], [8250, 2.48194], [8500, 2.4749], [8750, 2.48858], [9000, 2.47162], [9250, 2.49151], [9500, 2.47392], [9750, 2.47577], [10000, 2.48461]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `dedup-top2` starts at 4.140 (step 0) and reaches its minimum of 2.472 at step 9,000; the last logged value is 2.485 at step 10,000. Most of the change happens by step 4,250."
+  }
+ ]
+}

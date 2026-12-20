@@ -1,0 +1,140 @@
+{
+ "id": "12c1cc4dc0b3",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00226",
+  "project": "dedup-ablate",
+  "template": "run_config",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-2",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `dedup-ablate`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "What learning rate and batch size did `seed-0` use, and did it finish?"
+  },
+  {
+   "role": "assistant",
+   "content": "I'll look up the run `seed-0`.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "seed-0"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"name\": \"seed-0\", \"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"candidate\", \"debug\", \"wd-sweep\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 6e-05, \"warmup_steps\": 500, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.1, \"seed\": 0, \"optimizer\": \"lion\", \"scheduler\": \"linear\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 12, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"books\": 0.155, \"web\": 0.258, \"forums\": 0.372, \"legal\": 0.361, \"wiki\": 0.154, \"dialog\": 0.272, \"papers\": 0.263, \"math\": 0.205, \"news\": 0.09}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 1, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"1521ef1\", \"launcher\": \"slurm\", \"nodes\": 1, \"eval_tasks\": [\"lambada\", \"piqa\"]}, \"created_at\": \"2024-07-12T23:43:50Z\", \"updated_at\": \"2024-07-12T23:43:50Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "`seed-0` used a learning rate of 0.0006 with batch size 256. It finished all 60,000 steps."
+  }
+ ]
+}

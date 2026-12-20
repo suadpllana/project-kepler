@@ -1,0 +1,153 @@
+{
+ "id": "0c6058941260",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00248",
+  "project": "distill-1b",
+  "template": "config_diff",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-2",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `distill-1b`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Diff the configs of `seed-1` and `distill-clip-0.2` for me."
+  },
+  {
+   "role": "assistant",
+   "content": "Pulling `seed-1` and `distill-clip-0.2`.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "seed-1"
+     }
+    },
+    {
+     "id": "call_2",
+     "name": "get_run",
+     "arguments": {
+      "run": "distill-clip-0.2"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"name\": \"seed-1\", \"state\": \"finished\", \"step\": 5000, \"total_steps\": 5000, \"tags\": [\"wd-sweep\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 0.0, \"warmup_steps\": 2000, \"batch_size\": 1024, \"seq_len\": 2048, \"weight_decay\": 0.0, \"seed\": 1, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 16, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"legal\": 0.139, \"math\": 0.204, \"papers\": 0.317, \"code\": 0.242, \"forums\": 0.263, \"dialog\": 0.378, \"news\": 0.296, \"books\": 0.133, \"wiki\": 0.177}, \"eval_every\": 500, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 1, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"90e5f8b\", \"launcher\": \"slurm\", \"nodes\": 8, \"eval_tasks\": [\"arc-e\", \"race\", \"mmlu-5shot\"]}, \"created_at\": \"2024-08-22T02:57:24Z\", \"updated_at\": \"2024-08-22T02:57:24Z\"}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_run",
+   "content": "{\"name\": \"distill-clip-0.2\", \"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"lr-sweep\", \"repro\", \"seeds\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 0.0, \"warmup_steps\": 2000, \"batch_size\": 256, \"seq_len\": 4096, \"weight_decay\": 0.0, \"seed\": 1228, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 12, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"dialog\": 0.032, \"news\": 0.327, \"papers\": 0.106, \"code\": 0.095, \"legal\": 0.38, \"math\": 0.022, \"books\": 0.058, \"wiki\": 0.364}, \"eval_every\": 500, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 1, \"activation_checkpointing\": false, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"59cf0df\", \"launcher\": \"torchrun\", \"nodes\": 4, \"output_dir\": \"s3://ml-ckpt/distill-clip-0.2-a76f87/\", \"eval_tasks\": [\"triviaqa\", \"bbh-3shot\"]}, \"created_at\": \"2024-09-25T19:56:30Z\", \"updated_at\": \"2024-09-25T19:56:30Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Going from `seed-1` to `distill-clip-0.2`, 17 config values change: `activation_checkpointing`: True -> False; `batch_size`: 1024 -> 256; `data_mix`: {'legal': 0.139, 'math': 0.204, 'papers': 0.317, 'code': 0.242, 'forums': 0.263, 'dialog': 0.378, 'news': 0.296, 'books': 0.133, 'wiki': 0.177} -> {'dialog': 0.032, 'news': 0.327, 'papers': 0.106, 'code': 0.095, 'legal': 0.38, 'math': 0.022, 'books': 0.058, 'wiki': 0.364}; `dataset`: web-hq-v5 -> mix-2024q3; `eval_tasks`: ['arc-e', 'race', 'mmlu-5shot'] -> ['triviaqa', 'bbh-3shot']; `git_sha`: 90e5f8b -> 59cf0df; `grad_clip`: 0.5 -> 1.0; `launcher`: slurm -> torchrun (and 9 more)."
+  }
+ ]
+}

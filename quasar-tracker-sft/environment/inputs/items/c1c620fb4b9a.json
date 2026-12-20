@@ -1,0 +1,153 @@
+{
+ "id": "c1c620fb4b9a",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00319",
+  "project": "grpo-math",
+  "template": "config_diff",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-2",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `grpo-math`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "What's different between the configs of `grad-clip-0.5` and `seed-2`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Pulling `grad-clip-0.5` and `seed-2`.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "grad-clip-0.5"
+     }
+    },
+    {
+     "id": "call_2",
+     "name": "get_run",
+     "arguments": {
+      "run": "seed-2"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"name\": \"grad-clip-0.5\", \"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"seeds\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 0.0, \"warmup_steps\": 2000, \"batch_size\": 256, \"seq_len\": 4096, \"weight_decay\": 0.1, \"seed\": 8889, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 0.5, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 768, \"n_layers\": 24, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"papers\": 0.301, \"dialog\": 0.378, \"forums\": 0.073, \"news\": 0.36, \"math\": 0.279, \"wiki\": 0.101, \"legal\": 0.099}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 2, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": false, \"git_sha\": \"0ae69d8\", \"launcher\": \"slurm\", \"nodes\": 1, \"eval_tasks\": [\"mbpp\", \"ifeval\", \"boolq\", \"mmlu-5shot\", \"nq-open\"]}, \"created_at\": \"2024-07-21T18:44:50Z\", \"updated_at\": \"2024-07-21T18:44:50Z\"}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_run",
+   "content": "{\"name\": \"seed-2\", \"state\": \"finished\", \"step\": 10000, \"total_steps\": 10000, \"tags\": [\"repro\", \"sweep\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 1e-05, \"warmup_steps\": 1000, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.01, \"seed\": 2, \"optimizer\": \"lion\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 768, \"n_layers\": 8, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"legal\": 0.206, \"dialog\": 0.347, \"books\": 0.205, \"papers\": 0.052, \"wiki\": 0.343, \"forums\": 0.234, \"news\": 0.072, \"math\": 0.1, \"web\": 0.086}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 1, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"0826373\", \"launcher\": \"slurm\", \"nodes\": 4, \"eval_tasks\": [\"boolq\", \"math-4shot\", \"humaneval\"]}, \"created_at\": \"2024-08-25T02:23:46Z\", \"updated_at\": \"2024-08-25T02:23:46Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Going from `grad-clip-0.5` to `seed-2`, 20 config values change: `beta2`: 0.999 -> 0.95; `data_mix`: {'papers': 0.301, 'dialog': 0.378, 'forums': 0.073, 'news': 0.36, 'math': 0.279, 'wiki': 0.101, 'legal': 0.099} -> {'legal': 0.206, 'dialog': 0.347, 'books': 0.205, 'papers': 0.052, 'wiki': 0.343, 'forums': 0.234, 'news': 0.072, 'math': 0.1, 'web': 0.086}; `dataset`: mix-2024q3 -> mix-2024q2; `dropout`: 0.0 -> 0.1; `eval_tasks`: ['mbpp', 'ifeval', 'boolq', 'mmlu-5shot', 'nq-open'] -> ['boolq', 'math-4shot', 'humaneval']; `git_sha`: 0ae69d8 -> 0826373; `grad_accum`: 2 -> 1; `grad_clip`: 0.5 -> 1.0 (and 12 more)."
+  }
+ ]
+}

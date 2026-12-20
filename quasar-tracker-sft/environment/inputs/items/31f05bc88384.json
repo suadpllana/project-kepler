@@ -1,0 +1,180 @@
+{
+ "id": "31f05bc88384",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00164",
+  "project": "data-mix-q3",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-2",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `data-mix-q3`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Can you summarize how train_loss evolved for `data-alibi`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Checking `data-alibi` first.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "data-alibi"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"name\": \"data-alibi\", \"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"debug\", \"lr-sweep\", \"wd-sweep\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 3e-05, \"warmup_steps\": 1000, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.1, \"seed\": 7969, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 24, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"papers\": 0.241, \"dialog\": 0.196, \"forums\": 0.132, \"news\": 0.159, \"wiki\": 0.09, \"books\": 0.294, \"math\": 0.066, \"code\": 0.363}, \"eval_every\": 500, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 8, \"activation_checkpointing\": false, \"zero_stage\": 3, \"compile\": true, \"git_sha\": \"50af391\", \"launcher\": \"slurm\", \"nodes\": 1, \"output_dir\": \"s3://ml-ckpt/data-alibi-9be86b/\", \"eval_tasks\": [\"bbh-3shot\", \"triviaqa\", \"hellaswag\"]}, \"created_at\": \"2024-09-27T19:20:18Z\", \"updated_at\": \"2024-09-27T19:20:18Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Fetching the logged train_loss series.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "data-alibi",
+      "key": "train_loss",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"key\": \"train_loss\", \"every\": 1000, \"points\": [[0, 4.34072], [1000, 3.05184], [2000, 2.63514], [3000, 2.49074], [4000, 2.34834], [5000, 2.3063], [6000, 2.23535], [7000, 2.20586], [8000, 2.18919], [9000, 2.15608], [10000, 2.11744], [11000, 2.11221], [12000, 2.08279], [13000, 2.05609], [14000, 2.04321], [15000, 2.04722], [16000, 2.01309], [17000, 2.04352], [18000, 2.04753], [19000, 2.01282], [20000, 2.00691], [21000, 1.97444], [22000, 1.9801], [23000, 2.01097], [24000, 2.00273], [25000, 2.00594], [26000, 1.98759], [27000, 1.95527], [28000, 1.97732], [29000, 1.93854], [30000, 1.94042], [31000, 1.98854], [32000, 1.95109], [33000, 1.95935], [34000, 1.93697], [35000, 1.91884], [36000, 1.95281], [37000, 1.9378], [38000, 1.91173], [39000, 1.94263], [40000, 1.92085], [41000, 1.92894], [42000, 1.95717], [43000, 1.93885], [44000, 1.913], [45000, 1.91857], [46000, 1.88634], [47000, 1.91625], [48000, 1.88835], [49000, 1.89707], [50000, 1.90652], [51000, 1.92751], [52000, 1.89147], [53000, 1.9029], [54000, 1.90015], [55000, 1.89254], [56000, 1.92496], [57000, 1.87048], [58000, 1.88821], [59000, 1.88257], [60000, 1.89638]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Quick re-check of `data-alibi` so the state I report is current.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "data-alibi"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"name\": \"data-alibi\", \"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"debug\", \"lr-sweep\", \"wd-sweep\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 3e-05, \"warmup_steps\": 1000, \"batch_size\": 256, \"seq_len\": 2048, \"weight_decay\": 0.1, \"seed\": 7969, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 24, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"papers\": 0.241, \"dialog\": 0.196, \"forums\": 0.132, \"news\": 0.159, \"wiki\": 0.09, \"books\": 0.294, \"math\": 0.066, \"code\": 0.363}, \"eval_every\": 500, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 8, \"activation_checkpointing\": false, \"zero_stage\": 3, \"compile\": true, \"git_sha\": \"50af391\", \"launcher\": \"slurm\", \"nodes\": 1, \"output_dir\": \"s3://ml-ckpt/data-alibi-9be86b/\", \"eval_tasks\": [\"bbh-3shot\", \"triviaqa\", \"hellaswag\"]}, \"created_at\": \"2024-09-27T19:20:18Z\", \"updated_at\": \"2024-09-27T19:20:18Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `data-alibi` starts at 4.341 (step 0) and reaches its minimum of 1.870 at step 57,000; the last logged value is 1.896 at step 60,000. Most of the change happens by step 10,000."
+  }
+ ]
+}

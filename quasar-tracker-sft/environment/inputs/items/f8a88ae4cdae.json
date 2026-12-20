@@ -1,0 +1,161 @@
+{
+ "id": "f8a88ae4cdae",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00133",
+  "project": "pretrain-350m",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-2",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `pretrain-350m`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Around which step did train_loss stop improving in `pretrain-kl-0.05`?"
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `pretrain-kl-0.05` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "pretrain-kl-0.05"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"name\": \"pretrain-kl-0.05\", \"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"long\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 3e-05, \"warmup_steps\": 2000, \"batch_size\": 512, \"seq_len\": 4096, \"weight_decay\": 0.01, \"seed\": 8632, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 16, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"books\": 0.395, \"wiki\": 0.306, \"code\": 0.082, \"papers\": 0.214, \"legal\": 0.035, \"forums\": 0.186, \"dialog\": 0.33, \"news\": 0.093, \"web\": 0.288}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 2, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"77ee893\", \"launcher\": \"slurm\", \"nodes\": 4, \"output_dir\": \"s3://ml-ckpt/pretrain-kl-0.05-f57b65/\", \"eval_tasks\": [\"hellaswag\", \"humaneval\", \"ifeval\"]}, \"created_at\": \"2024-08-16T07:43:02Z\", \"updated_at\": \"2024-08-16T07:43:02Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "pretrain-kl-0.05",
+      "key": "train_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"key\": \"train_loss\", \"every\": 500, \"points\": [[0, 5.78772], [500, 5.38481], [1000, 5.12666], [1500, 4.93099], [2000, 4.77947], [2500, 4.67413], [3000, 4.56669], [3500, 4.48105], [4000, 4.40278], [4500, 4.34405], [5000, 4.29539], [5500, 4.22895], [6000, 4.18672], [6500, 4.12646], [7000, 4.10387], [7500, 4.07345], [8000, 4.04286], [8500, 4.01588], [9000, 3.96769], [9500, 3.94035], [10000, 3.91758], [10500, 3.8871], [11000, 3.87503], [11500, 3.85485], [12000, 3.82464], [12500, 3.81743], [13000, 3.8007], [13500, 3.79366], [14000, 3.7591], [14500, 3.74364], [15000, 3.72552], [15500, 3.72596], [16000, 3.71025], [16500, 3.70576], [17000, 3.67714], [17500, 3.66547], [18000, 3.64777], [18500, 3.64109], [19000, 3.62991], [19500, 3.6284], [20000, 3.60962], [20500, 3.60916], [21000, 3.59456], [21500, 3.56535], [22000, 3.58113], [22500, 3.56602], [23000, 3.55303], [23500, 3.53899], [24000, 3.53808], [24500, 3.52651], [25000, 3.52417], [25500, 3.51431], [26000, 3.49983], [26500, 3.48495], [27000, 3.47773], [27500, 3.47989], [28000, 3.45854], [28500, 3.46195], [29000, 3.46062], [29500, 3.46977], [30000, 3.46088], [30500, 3.4456], [31000, 3.44044], [31500, 3.43842], [32000, 3.42491], [32500, 3.43624], [33000, 3.42207], [33500, 3.41011], [34000, 3.4239], [34500, 3.39409], [35000, 3.38752], [35500, 3.38667], [36000, 3.39791], [36500, 3.37569], [37000, 3.37375], [37500, 3.3707], [38000, 3.34706], [38500, 3.36062], [39000, 3.36702], [39500, 3.3482], [40000, 3.34479]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "The train_loss curve for `pretrain-kl-0.05` flattens out at about step 35,000 (best 3.345)."
+  }
+ ]
+}

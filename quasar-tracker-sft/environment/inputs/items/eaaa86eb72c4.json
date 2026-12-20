@@ -1,0 +1,180 @@
+{
+ "id": "eaaa86eb72c4",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00020",
+  "project": "tokenizer-bpe",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-2",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `tokenizer-bpe`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Give me a quick description of the val_acc curve of `tokenizer-alibi`."
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "tokenizer-alibi"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"name\": \"tokenizer-alibi\", \"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"candidate\", \"debug\", \"seeds\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0001, \"warmup_steps\": 2000, \"batch_size\": 1024, \"seq_len\": 2048, \"weight_decay\": 0.0, \"seed\": 7039, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 24, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"books\": 0.279, \"papers\": 0.241, \"dialog\": 0.107, \"code\": 0.104, \"web\": 0.233, \"forums\": 0.271, \"wiki\": 0.273, \"legal\": 0.292, \"news\": 0.371}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"6b355ba\", \"launcher\": \"slurm\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/tokenizer-alibi-9a2b73/\", \"eval_tasks\": [\"race\", \"nq-open\", \"arc-c\"]}, \"created_at\": \"2024-06-25T12:15:13Z\", \"updated_at\": \"2024-06-25T12:15:13Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the val_acc history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "tokenizer-alibi",
+      "key": "val_acc",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"key\": \"val_acc\", \"every\": 1000, \"points\": [[0, 0.10982], [1000, 0.27445], [2000, 0.33203], [3000, 0.35973], [4000, 0.36772], [5000, 0.39309], [6000, 0.39868], [7000, 0.40476], [8000, 0.41677], [9000, 0.42497], [10000, 0.43302], [11000, 0.44387], [12000, 0.43933], [13000, 0.44655], [14000, 0.45284], [15000, 0.4578], [16000, 0.46585], [17000, 0.46399], [18000, 0.4648], [19000, 0.45465], [20000, 0.46868], [21000, 0.47], [22000, 0.47376], [23000, 0.47667], [24000, 0.48342], [25000, 0.482], [26000, 0.47466], [27000, 0.48543], [28000, 0.4753], [29000, 0.48794], [30000, 0.49438], [31000, 0.48487], [32000, 0.49257], [33000, 0.50347], [34000, 0.49083], [35000, 0.49187], [36000, 0.49469], [37000, 0.48804], [38000, 0.49313], [39000, 0.49502], [40000, 0.49304]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Before answering, let me re-check the state of `tokenizer-alibi`.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "tokenizer-alibi"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"name\": \"tokenizer-alibi\", \"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"candidate\", \"debug\", \"seeds\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0001, \"warmup_steps\": 2000, \"batch_size\": 1024, \"seq_len\": 2048, \"weight_decay\": 0.0, \"seed\": 7039, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 24, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"books\": 0.279, \"papers\": 0.241, \"dialog\": 0.107, \"code\": 0.104, \"web\": 0.233, \"forums\": 0.271, \"wiki\": 0.273, \"legal\": 0.292, \"news\": 0.371}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"6b355ba\", \"launcher\": \"slurm\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/tokenizer-alibi-9a2b73/\", \"eval_tasks\": [\"race\", \"nq-open\", \"arc-c\"]}, \"created_at\": \"2024-06-25T12:15:13Z\", \"updated_at\": \"2024-06-25T12:15:13Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_acc for `tokenizer-alibi` starts at 0.1098 (step 0) and reaches its maximum of 0.5035 at step 33,000; the last logged value is 0.4930 at step 40,000. Most of the change happens by step 16,000."
+  }
+ ]
+}

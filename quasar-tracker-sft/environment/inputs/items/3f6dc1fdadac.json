@@ -1,0 +1,180 @@
+{
+ "id": "3f6dc1fdadac",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00214",
+  "project": "kv-quant",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-2",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `kv-quant`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Give me a quick description of the val_loss curve of `kv-top2`."
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `kv-top2` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "kv-top2"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"name\": \"kv-top2\", \"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"candidate\", \"debug\", \"seeds\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 3e-05, \"warmup_steps\": 2000, \"batch_size\": 1024, \"seq_len\": 4096, \"weight_decay\": 0.1, \"seed\": 5440, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"fp32\", \"d_model\": 768, \"n_layers\": 24, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"math\": 0.198, \"papers\": 0.052, \"news\": 0.132, \"forums\": 0.291, \"legal\": 0.036, \"web\": 0.346, \"books\": 0.294}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 1, \"activation_checkpointing\": true, \"zero_stage\": 3, \"compile\": true, \"git_sha\": \"ab1be52\", \"launcher\": \"slurm\", \"nodes\": 4, \"output_dir\": \"s3://ml-ckpt/kv-top2-3a0a38/\", \"eval_tasks\": [\"bbh-3shot\", \"arc-e\", \"ifeval\", \"race\", \"mmlu-5shot\", \"arc-c\", \"triviaqa\"]}, \"created_at\": \"2024-07-26T17:35:07Z\", \"updated_at\": \"2024-07-26T17:35:07Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Now the val_loss curve.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "kv-top2",
+      "key": "val_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"key\": \"val_loss\", \"every\": 500, \"points\": [[0, 5.38756], [500, 5.02739], [1000, 4.74064], [1500, 4.58918], [2000, 4.45272], [2500, 4.34221], [3000, 4.24284], [3500, 4.15943], [4000, 4.09674], [4500, 4.02913], [5000, 3.98034], [5500, 3.93792], [6000, 3.89438], [6500, 3.84986], [7000, 3.81264], [7500, 3.77827], [8000, 3.74673], [8500, 3.72156], [9000, 3.70733], [9500, 3.67438], [10000, 3.66214], [10500, 3.62706], [11000, 3.60923], [11500, 3.58152], [12000, 3.56688], [12500, 3.55433], [13000, 3.53324], [13500, 3.51434], [14000, 3.49883], [14500, 3.47991], [15000, 3.47462], [15500, 3.46549], [16000, 3.44573], [16500, 3.43762], [17000, 3.43179], [17500, 3.40509], [18000, 3.40101], [18500, 3.40296], [19000, 3.39141], [19500, 3.37704], [20000, 3.36704]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Quick re-check of `kv-top2` so the state I report is current.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "kv-top2"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"name\": \"kv-top2\", \"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"candidate\", \"debug\", \"seeds\"], \"config\": {\"lr\": 0.0003, \"min_lr\": 3e-05, \"warmup_steps\": 2000, \"batch_size\": 1024, \"seq_len\": 4096, \"weight_decay\": 0.1, \"seed\": 5440, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"fp32\", \"d_model\": 768, \"n_layers\": 24, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"math\": 0.198, \"papers\": 0.052, \"news\": 0.132, \"forums\": 0.291, \"legal\": 0.036, \"web\": 0.346, \"books\": 0.294}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 1, \"activation_checkpointing\": true, \"zero_stage\": 3, \"compile\": true, \"git_sha\": \"ab1be52\", \"launcher\": \"slurm\", \"nodes\": 4, \"output_dir\": \"s3://ml-ckpt/kv-top2-3a0a38/\", \"eval_tasks\": [\"bbh-3shot\", \"arc-e\", \"ifeval\", \"race\", \"mmlu-5shot\", \"arc-c\", \"triviaqa\"]}, \"created_at\": \"2024-07-26T17:35:07Z\", \"updated_at\": \"2024-07-26T17:35:07Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `kv-top2` starts at 5.388 (step 0) and reaches its minimum of 3.367 at step 20,000; the last logged value is 3.367 at step 20,000. Most of the change happens by step 12,000."
+  }
+ ]
+}

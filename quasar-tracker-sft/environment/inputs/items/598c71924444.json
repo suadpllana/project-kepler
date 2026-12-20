@@ -1,0 +1,180 @@
+{
+ "id": "598c71924444",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00421",
+  "project": "qat-int8",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-2",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `qat-int8`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did val_loss look over training for `ema`?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "ema"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"name\": \"ema\", \"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"ablation\", \"debug\", \"repro\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 0.0, \"warmup_steps\": 500, \"batch_size\": 512, \"seq_len\": 4096, \"weight_decay\": 0.0, \"seed\": 3064, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"fp32\", \"d_model\": 768, \"n_layers\": 24, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"sp-64k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"news\": 0.277, \"books\": 0.365, \"dialog\": 0.197, \"forums\": 0.211, \"math\": 0.35, \"code\": 0.043, \"web\": 0.046, \"papers\": 0.372}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 3, \"compile\": false, \"git_sha\": \"aacb3a6\", \"launcher\": \"slurm\", \"nodes\": 4}, \"created_at\": \"2024-07-27T13:08:26Z\", \"updated_at\": \"2024-07-27T13:08:26Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the val_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "ema",
+      "key": "val_loss",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"key\": \"val_loss\", \"every\": 1000, \"points\": [[0, 4.33543], [1000, 3.32568], [2000, 3.05871], [3000, 2.92271], [4000, 2.85097], [5000, 2.79273], [6000, 2.75326], [7000, 2.73961], [8000, 2.70384], [9000, 2.68775], [10000, 2.67555], [11000, 2.65331], [12000, 2.64244], [13000, 2.63609], [14000, 2.63199], [15000, 2.61267], [16000, 2.60491], [17000, 2.61016], [18000, 2.5959], [19000, 2.59649], [20000, 2.5961], [21000, 2.58109], [22000, 2.58506], [23000, 2.57159], [24000, 2.58313], [25000, 2.57323], [26000, 2.5709], [27000, 2.56796], [28000, 2.57675], [29000, 2.57218], [30000, 2.58023], [31000, 2.56732], [32000, 2.57537], [33000, 2.56476], [34000, 2.55448], [35000, 2.5758], [36000, 2.5593], [37000, 2.56759], [38000, 2.55535], [39000, 2.56676], [40000, 2.55991], [41000, 2.56961], [42000, 2.57215], [43000, 2.58429], [44000, 2.56773], [45000, 2.58237], [46000, 2.56702], [47000, 2.56929], [48000, 2.59139], [49000, 2.58351], [50000, 2.57463], [51000, 2.57886], [52000, 2.58849], [53000, 2.59082], [54000, 2.57783], [55000, 2.58831], [56000, 2.58703], [57000, 2.60482], [58000, 2.60255], [59000, 2.60288], [60000, 2.60806]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Quick re-check of `ema` so the state I report is current.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "ema"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"name\": \"ema\", \"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"ablation\", \"debug\", \"repro\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 0.0, \"warmup_steps\": 500, \"batch_size\": 512, \"seq_len\": 4096, \"weight_decay\": 0.0, \"seed\": 3064, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"fp32\", \"d_model\": 768, \"n_layers\": 24, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"ema_decay\": 0.999, \"tokenizer\": \"sp-64k\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"news\": 0.277, \"books\": 0.365, \"dialog\": 0.197, \"forums\": 0.211, \"math\": 0.35, \"code\": 0.043, \"web\": 0.046, \"papers\": 0.372}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 3, \"compile\": false, \"git_sha\": \"aacb3a6\", \"launcher\": \"slurm\", \"nodes\": 4}, \"created_at\": \"2024-07-27T13:08:26Z\", \"updated_at\": \"2024-07-27T13:08:26Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `ema` starts at 4.335 (step 0) and reaches its minimum of 2.554 at step 34,000; the last logged value is 2.608 at step 60,000. Most of the change happens by step 8,000."
+  }
+ ]
+}

@@ -1,0 +1,161 @@
+{
+ "id": "371c4e8d3c7a",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00197",
+  "project": "moe-routing",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-2",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `moe-routing`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Can you summarize how train_loss evolved for `warmup-500`?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "warmup-500"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"name\": \"warmup-500\", \"state\": \"finished\", \"step\": 60000, \"total_steps\": 60000, \"tags\": [\"candidate\", \"lr-sweep\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 1e-05, \"warmup_steps\": 500, \"batch_size\": 512, \"seq_len\": 4096, \"weight_decay\": 0.0, \"seed\": 3123, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 0.5, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 2048, \"n_layers\": 8, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"dialog\": 0.049, \"code\": 0.201, \"forums\": 0.177, \"legal\": 0.362, \"books\": 0.063, \"wiki\": 0.281, \"math\": 0.087, \"web\": 0.037}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"265010d\", \"launcher\": \"slurm\", \"nodes\": 8, \"eval_tasks\": [\"arc-e\", \"bbh-3shot\", \"mmlu-5shot\"]}, \"created_at\": \"2024-09-19T02:29:43Z\", \"updated_at\": \"2024-09-19T02:29:43Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Now the train_loss curve.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "warmup-500",
+      "key": "train_loss",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"key\": \"train_loss\", \"every\": 1000, \"points\": [[0, 5.42277], [1000, 3.34776], [2000, 2.99528], [3000, 2.86481], [4000, 2.71165], [5000, 2.65792], [6000, 2.5982], [7000, 2.53772], [8000, 2.5015], [9000, 2.51325], [10000, 2.46871], [11000, 2.47413], [12000, 2.43811], [13000, 2.4292], [14000, 2.41143], [15000, 2.42239], [16000, 2.39833], [17000, 2.41242], [18000, 2.43428], [19000, 2.39286], [20000, 2.36881], [21000, 2.39256], [22000, 2.38986], [23000, 2.3475], [24000, 2.33906], [25000, 2.37922], [26000, 2.35027], [27000, 2.3602], [28000, 2.34073], [29000, 2.33126], [30000, 2.35417], [31000, 2.33878], [32000, 2.30815], [33000, 2.34474], [34000, 2.34185], [35000, 2.34177], [36000, 2.32221], [37000, 2.34438], [38000, 2.32223], [39000, 2.32783], [40000, 2.3049], [41000, 2.309], [42000, 2.3141], [43000, 2.33332], [44000, 2.31566], [45000, 2.32265], [46000, 2.3128], [47000, 2.2914], [48000, 2.29729], [49000, 2.34052], [50000, 2.29635], [51000, 2.33842], [52000, 2.26125], [53000, 2.28588], [54000, 2.29767], [55000, 2.28261], [56000, 2.2855], [57000, 2.30909], [58000, 2.29907], [59000, 2.28044], [60000, 2.27114]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `warmup-500` starts at 5.423 (step 0) and reaches its minimum of 2.261 at step 52,000; the last logged value is 2.271 at step 60,000. Most of the change happens by step 7,000."
+  }
+ ]
+}

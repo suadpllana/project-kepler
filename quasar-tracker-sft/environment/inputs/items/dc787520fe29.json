@@ -1,0 +1,161 @@
+{
+ "id": "dc787520fe29",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00094",
+  "project": "moe-routing",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-2",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `moe-routing`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Can you summarize how val_loss evolved for `moe-dedup-strict`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Checking `moe-dedup-strict` first.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "moe-dedup-strict"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"name\": \"moe-dedup-strict\", \"state\": \"crashed\", \"step\": 46650, \"total_steps\": 60000, \"tags\": [\"debug\", \"sweep\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 0.0, \"warmup_steps\": 1000, \"batch_size\": 512, \"seq_len\": 4096, \"weight_decay\": 0.01, \"seed\": 4209, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 0.5, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 8, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"wiki\": 0.163, \"web\": 0.151, \"news\": 0.182, \"books\": 0.12, \"dialog\": 0.183, \"legal\": 0.168, \"math\": 0.221, \"papers\": 0.051, \"forums\": 0.245}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 1, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"6a6d18d\", \"launcher\": \"torchrun\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/moe-dedup-strict-ca20c8/\", \"eval_tasks\": [\"boolq\", \"piqa\", \"nq-open\"]}, \"created_at\": \"2024-06-19T00:56:52Z\", \"updated_at\": \"2024-06-19T00:56:52Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the val_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "moe-dedup-strict",
+      "key": "val_loss",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"key\": \"val_loss\", \"every\": 1000, \"points\": [[0, 4.13242], [1000, 3.5393], [2000, 3.26444], [3000, 3.14788], [4000, 3.06743], [5000, 2.99026], [6000, 2.96017], [7000, 2.92871], [8000, 2.87708], [9000, 2.85946], [10000, 2.85431], [11000, 2.82875], [12000, 2.80666], [13000, 2.79851], [14000, 2.78502], [15000, 2.76968], [16000, 2.76372], [17000, 2.75631], [18000, 2.74344], [19000, 2.74564], [20000, 2.73055], [21000, 2.72988], [22000, 2.72051], [23000, 2.71988], [24000, 2.71448], [25000, 2.72552], [26000, 2.70277], [27000, 2.69432], [28000, 2.69887], [29000, 2.69476], [30000, 2.69126], [31000, 2.70021], [32000, 2.70105], [33000, 2.68851], [34000, 2.68142], [35000, 2.69069], [36000, 2.68995], [37000, 2.67537], [38000, 2.69217], [39000, 2.67703], [40000, 2.68892], [41000, 2.68664], [42000, 2.68935], [43000, 2.67947], [44000, 2.69472], [45000, 2.69742], [46000, 2.69122]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `moe-dedup-strict` starts at 4.132 (step 0) and reaches its minimum of 2.675 at step 37,000; the last logged value is 2.691 at step 46,000. Most of the change happens by step 12,000."
+  }
+ ]
+}

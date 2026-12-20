@@ -1,0 +1,161 @@
+{
+ "id": "89ce89c6e986",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00124",
+  "project": "distill-1b",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-2",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `distill-1b`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did grad_norm look over training for `distill-curr-rev`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Checking `distill-curr-rev` first.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "distill-curr-rev"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"name\": \"distill-curr-rev\", \"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"debug\", \"sweep\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 1e-05, \"warmup_steps\": 1000, \"batch_size\": 1024, \"seq_len\": 1024, \"weight_decay\": 0.01, \"seed\": 7834, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 12, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"web\": 0.17, \"legal\": 0.369, \"papers\": 0.331, \"wiki\": 0.072, \"forums\": 0.056, \"code\": 0.142}, \"eval_every\": 500, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 4, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"f9f7152\", \"launcher\": \"slurm\", \"nodes\": 4, \"output_dir\": \"s3://ml-ckpt/distill-curr-rev-61e11d/\", \"eval_tasks\": [\"arc-c\", \"bbh-3shot\", \"hellaswag\", \"nq-open\", \"arc-e\", \"gsm8k\", \"mmlu-5shot\"]}, \"created_at\": \"2024-08-20T01:54:09Z\", \"updated_at\": \"2024-08-20T01:54:09Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the grad_norm history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "distill-curr-rev",
+      "key": "grad_norm",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"key\": \"grad_norm\", \"every\": 1000, \"points\": [[0, 2.41171], [1000, 2.09878], [2000, 1.85319], [3000, 1.63882], [4000, 1.25504], [5000, 1.32402], [6000, 1.14438], [7000, 1.13518], [8000, 1.26419], [9000, 1.31393], [10000, 1.06445], [11000, 1.14387], [12000, 1.17679], [13000, 1.11007], [14000, 1.09592], [15000, 0.94418], [16000, 1.06774], [17000, 1.15137], [18000, 0.90437], [19000, 0.99506], [20000, 0.85355], [21000, 0.80825], [22000, 0.87808], [23000, 0.83434], [24000, 0.82836], [25000, 1.00801], [26000, 0.82216], [27000, 0.95417], [28000, 0.85577], [29000, 0.95593], [30000, 0.79636], [31000, 0.93169], [32000, 0.863], [33000, 1.08723], [34000, 0.98041], [35000, 0.89958], [36000, 0.77282], [37000, 0.73987], [38000, 0.67279], [39000, 0.81986], [40000, 0.70512]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "grad_norm for `distill-curr-rev` starts at 2.412 (step 0) and reaches its minimum of 0.6728 at step 38,000; the last logged value is 0.7051 at step 40,000. Most of the change happens by step 21,000."
+  }
+ ]
+}

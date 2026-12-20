@@ -1,0 +1,396 @@
+{"id": "cb46b357166e", "session": "qa-00001", "project": "asr-conformer", "template": "metric_at_step", "hits": 1, "retried": 0, "results": 3, "wrong": []}
+{"id": "951faee57c49", "session": "qa-00002", "project": "asr-conformer", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "7f08fe243cc7", "session": "qa-00003", "project": "asr-conformer", "template": "plateau", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "81f1f2c91194", "session": "qa-00004", "project": "asr-conformer", "template": "compare_two", "hits": 1, "retried": 2, "results": 4, "wrong": [{"rid": "qa-00004.5", "url": "http://127.0.0.1:8080/tracker/v2/runs/seed-1/metrics/val_loss?agg=min", "status": 200, "data_project": "nightly-code", "sent_project": "nightly-code", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "3d2249afa848", "session": "qa-00005", "project": "mup-transfer", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
+{"id": "702a80a7999d", "session": "qa-00006", "project": "mup-transfer", "template": "config_diff", "hits": 2, "retried": 1, "results": 3, "wrong": []}
+{"id": "7fa901696df3", "session": "qa-00007", "project": "mup-transfer", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "612b43547343", "session": "qa-00008", "project": "mup-transfer", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
+{"id": "4eaa6b030e08", "session": "qa-00009", "project": "agent-sft", "template": "metric_at_step", "hits": 0, "retried": 2, "results": 3, "wrong": [{"rid": "qa-00009.5", "url": "http://127.0.0.1:8080/tracker/v2/runs/lr-1e-4", "status": 200, "data_project": "rc-rm-1-0", "sent_project": "rc-rm-1-0", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "f74ed6651278", "session": "qa-00010", "project": "agent-sft", "template": "compare_two", "hits": 0, "retried": 1, "results": 4, "wrong": []}
+{"id": "17561abec371", "session": "qa-00011", "project": "agent-sft", "template": "metric_at_step", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "31da2e0141ac", "session": "qa-00012", "project": "agent-sft", "template": "curve_summary", "hits": 0, "retried": 3, "results": 2, "wrong": [{"rid": "qa-00012.5", "url": "http://127.0.0.1:8080/tracker/v2/runs/lr-1e-4/history/val_loss?every=250", "status": 200, "data_project": "long-sft", "sent_project": "long-sft", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "3ab27b0b22de", "session": "qa-00013", "project": "long-sft", "template": "curve_summary", "hits": 1, "retried": 0, "results": 3, "wrong": []}
+{"id": "81bce8c0cf91", "session": "qa-00014", "project": "long-sft", "template": "compare_two", "hits": 0, "retried": 1, "results": 2, "wrong": [{"rid": "qa-00014.3", "url": "http://127.0.0.1:8080/tracker/v2/runs/long-ctx-8k", "status": 404, "data_project": "rc-rm-1-0", "sent_project": "rc-rm-1-0", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "7a3ce19cea15", "session": "qa-00015", "project": "long-sft", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "04d560cf4b63", "session": "qa-00016", "project": "long-sft", "template": "curve_summary", "hits": 1, "retried": 1, "results": 3, "wrong": []}
+{"id": "2bb216af3137", "session": "qa-00017", "project": "tokenizer-bpe", "template": "compare_two", "hits": 0, "retried": 1, "results": 4, "wrong": []}
+{"id": "f0900620ca03", "session": "qa-00018", "project": "tokenizer-bpe", "template": "curve_summary", "hits": 2, "retried": 0, "results": 3, "wrong": []}
+{"id": "d51b737792e2", "session": "qa-00019", "project": "tokenizer-bpe", "template": "best_of_tag", "hits": 0, "retried": 4, "results": 5, "wrong": []}
+{"id": "eaaa86eb72c4", "session": "qa-00020", "project": "tokenizer-bpe", "template": "curve_summary", "hits": 1, "retried": 2, "results": 3, "wrong": []}
+{"id": "3852f27e35d6", "session": "qa-00021", "project": "sparse-attn", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "b1333a5ac256", "session": "qa-00022", "project": "sparse-attn", "template": "curve_summary", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "cf2f92699a75", "session": "qa-00023", "project": "sparse-attn", "template": "compare_two", "hits": 0, "retried": 2, "results": 4, "wrong": []}
+{"id": "34a6bc2d5278", "session": "qa-00024", "project": "sparse-attn", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "ba0589527cc6", "session": "qa-00025", "project": "longctx-rope", "template": "curve_summary", "hits": 1, "retried": 0, "results": 3, "wrong": []}
+{"id": "194b3e7868bc", "session": "qa-00026", "project": "longctx-rope", "template": "config_diff", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "8291eb04c6f3", "session": "qa-00027", "project": "longctx-rope", "template": "run_config", "hits": 1, "retried": 0, "results": 1, "wrong": []}
+{"id": "8ff8a9d7107b", "session": "qa-00028", "project": "longctx-rope", "template": "metric_at_step", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "58c22247a367", "session": "qa-00029", "project": "spec-decode", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
+{"id": "82ed79901fec", "session": "qa-00030", "project": "spec-decode", "template": "config_diff", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "c87f4d825ce2", "session": "qa-00031", "project": "spec-decode", "template": "config_diff", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "bcf752c9e176", "session": "qa-00032", "project": "spec-decode", "template": "curve_summary", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "42bac27782a2", "session": "qa-00033", "project": "pretrain-350m", "template": "plateau", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "f46436b74ac0", "session": "qa-00034", "project": "pretrain-350m", "template": "plateau", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "98d9d97f72e3", "session": "qa-00035", "project": "pretrain-350m", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "0814704d5b79", "session": "qa-00036", "project": "pretrain-350m", "template": "compare_two", "hits": 1, "retried": 3, "results": 2, "wrong": [{"rid": "qa-00036.5", "url": "http://127.0.0.1:8080/tracker/v2/runs/cosine", "status": 404, "data_project": "regress-safety", "sent_project": "regress-safety", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "42f11bffffe6", "session": "qa-00037", "project": "code-sft-v3", "template": "run_config", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "d7354d608a82", "session": "qa-00038", "project": "code-sft-v3", "template": "plateau", "hits": 0, "retried": 1, "results": 1, "wrong": [{"rid": "qa-00038.2", "url": "http://127.0.0.1:8080/tracker/v2/runs/code-rope-500k", "status": 404, "data_project": "rc-retrieval", "sent_project": "rc-retrieval", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "a291d67e2abd", "session": "qa-00039", "project": "code-sft-v3", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "3980174fb242", "session": "qa-00040", "project": "code-sft-v3", "template": "curve_summary", "hits": 0, "retried": 1, "results": 1, "wrong": []}
+{"id": "957d54bd316b", "session": "qa-00041", "project": "nightly-small", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
+{"id": "5383e95e26c8", "session": "qa-00042", "project": "nightly-small", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "30d73d135fcb", "session": "qa-00043", "project": "nightly-small", "template": "config_diff", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "54206deae46e", "session": "qa-00044", "project": "nightly-small", "template": "compare_two", "hits": 0, "retried": 2, "results": 4, "wrong": []}
+{"id": "42a665af3eb3", "session": "qa-00045", "project": "code-sft-v3", "template": "best_of_tag", "hits": 0, "retried": 2, "results": 4, "wrong": []}
+{"id": "39bc0830a5f6", "session": "qa-00046", "project": "code-sft-v3", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
+{"id": "e3e4465d5b51", "session": "qa-00047", "project": "code-sft-v3", "template": "best_of_tag", "hits": 0, "retried": 0, "results": 3, "wrong": []}
+{"id": "8492e2f9461c", "session": "qa-00048", "project": "code-sft-v3", "template": "curve_summary", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "c36cdf8396c5", "session": "qa-00049", "project": "optim-lion", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "259495780c29", "session": "qa-00050", "project": "optim-lion", "template": "curve_summary", "hits": 0, "retried": 2, "results": 2, "wrong": []}
+{"id": "4380dc24d265", "session": "qa-00051", "project": "optim-lion", "template": "compare_two", "hits": 0, "retried": 1, "results": 2, "wrong": [{"rid": "qa-00051.3", "url": "http://127.0.0.1:8080/tracker/v2/runs/optim-filter-hq", "status": 404, "data_project": "rc-rm-1-0", "sent_project": "rc-rm-1-0", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "d9cfd9c4e667", "session": "qa-00052", "project": "optim-lion", "template": "metric_at_step", "hits": 1, "retried": 1, "results": 3, "wrong": []}
+{"id": "7c81d04b291b", "session": "qa-00053", "project": "embed-contrastive", "template": "config_diff", "hits": 0, "retried": 2, "results": 2, "wrong": [{"rid": "qa-00053.4", "url": "http://127.0.0.1:8080/tracker/v2/runs/lr-1e-4", "status": 404, "data_project": "regress-safety", "sent_project": "regress-safety", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "cb3d32ac217e", "session": "qa-00054", "project": "embed-contrastive", "template": "config_diff", "hits": 1, "retried": 0, "results": 3, "wrong": []}
+{"id": "0470688704b4", "session": "qa-00055", "project": "embed-contrastive", "template": "curve_summary", "hits": 1, "retried": 2, "results": 3, "wrong": []}
+{"id": "e2059275db57", "session": "qa-00056", "project": "embed-contrastive", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "44a602c6471e", "session": "qa-00057", "project": "embed-contrastive", "template": "curve_summary", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "f85bd7e21c69", "session": "qa-00058", "project": "embed-contrastive", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
+{"id": "e25d8a85b1b1", "session": "qa-00059", "project": "embed-contrastive", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 3, "wrong": []}
+{"id": "0108f008205a", "session": "qa-00060", "project": "embed-contrastive", "template": "run_config", "hits": 0, "retried": 1, "results": 1, "wrong": []}
+{"id": "3f87cf383b1c", "session": "qa-00061", "project": "data-mix-q3", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "092446a53b42", "session": "qa-00062", "project": "data-mix-q3", "template": "curve_summary", "hits": 1, "retried": 0, "results": 3, "wrong": []}
+{"id": "e52c435bf2a6", "session": "qa-00063", "project": "data-mix-q3", "template": "metric_at_step", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "10f60cd39329", "session": "qa-00064", "project": "data-mix-q3", "template": "curve_summary", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "44b199a68aeb", "session": "qa-00065", "project": "retrieval-ft", "template": "curve_summary", "hits": 1, "retried": 1, "results": 3, "wrong": []}
+{"id": "6cceecd96b39", "session": "qa-00066", "project": "retrieval-ft", "template": "plateau", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "14ea2a9cea5f", "session": "qa-00067", "project": "retrieval-ft", "template": "compare_two", "hits": 0, "retried": 4, "results": 4, "wrong": []}
+{"id": "e9914d43ddca", "session": "qa-00068", "project": "retrieval-ft", "template": "compare_two", "hits": 1, "retried": 2, "results": 4, "wrong": [{"rid": "qa-00068.1", "url": "http://127.0.0.1:8080/tracker/v2/runs/retrieval-mlp-4x", "status": 200, "data_project": "regress-safety", "sent_project": "retrieval-ft", "hit": true, "origin_rid": "eb-00087.1", "how": "cache"}]}
+{"id": "bb1beae18b51", "session": "qa-00069", "project": "optim-lion", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
+{"id": "c9deec23edcc", "session": "qa-00070", "project": "optim-lion", "template": "plateau", "hits": 0, "retried": 1, "results": 1, "wrong": []}
+{"id": "f935a79a18c8", "session": "qa-00071", "project": "optim-lion", "template": "config_diff", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "2fa6d27420ab", "session": "qa-00072", "project": "optim-lion", "template": "best_of_tag", "hits": 0, "retried": 0, "results": 4, "wrong": []}
+{"id": "4c5b61949158", "session": "qa-00073", "project": "embed-contrastive", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "d59645bf3f02", "session": "qa-00074", "project": "embed-contrastive", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "fa4a3370cff5", "session": "qa-00075", "project": "embed-contrastive", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "c5ed88d24398", "session": "qa-00076", "project": "embed-contrastive", "template": "config_diff", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "e8c7f076f6c4", "session": "qa-00077", "project": "multilingual-mt", "template": "plateau", "hits": 0, "retried": 0, "results": 3, "wrong": []}
+{"id": "05741ea05e8f", "session": "qa-00078", "project": "multilingual-mt", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "44b99f917ccb", "session": "qa-00079", "project": "multilingual-mt", "template": "curve_summary", "hits": 2, "retried": 0, "results": 3, "wrong": []}
+{"id": "358397c3dedf", "session": "qa-00080", "project": "multilingual-mt", "template": "run_config", "hits": 1, "retried": 0, "results": 1, "wrong": []}
+{"id": "53022399290e", "session": "qa-00081", "project": "moe-routing", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "c0aec24171e6", "session": "qa-00082", "project": "moe-routing", "template": "config_diff", "hits": 0, "retried": 1, "results": 3, "wrong": [{"rid": "qa-00082.4", "url": "http://127.0.0.1:8080/tracker/v2/runs/seed-1", "status": 200, "data_project": "nightly-code", "sent_project": "nightly-code", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "03112dc346de", "session": "qa-00083", "project": "moe-routing", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "d9974fccbe33", "session": "qa-00084", "project": "moe-routing", "template": "config_diff", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "72fba1ecc474", "session": "qa-00085", "project": "longctx-rope", "template": "compare_two", "hits": 0, "retried": 2, "results": 4, "wrong": []}
+{"id": "a159d6d7672e", "session": "qa-00086", "project": "longctx-rope", "template": "best_of_tag", "hits": 0, "retried": 1, "results": 3, "wrong": []}
+{"id": "820fee101a11", "session": "qa-00087", "project": "longctx-rope", "template": "compare_two", "hits": 0, "retried": 2, "results": 4, "wrong": []}
+{"id": "3b821a4f58a1", "session": "qa-00088", "project": "longctx-rope", "template": "run_config", "hits": 2, "retried": 0, "results": 2, "wrong": []}
+{"id": "85e14dd582b3", "session": "qa-00089", "project": "dpo-sweep", "template": "curve_summary", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "5d5052187377", "session": "qa-00090", "project": "dpo-sweep", "template": "best_of_tag", "hits": 0, "retried": 2, "results": 6, "wrong": [{"rid": "qa-00090.3", "url": "http://127.0.0.1:8080/tracker/v2/runs/wd-0.1/metrics/val_loss?agg=last", "status": 200, "data_project": "rc-code-1-1", "sent_project": "rc-code-1-1", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "136c6e3ea63b", "session": "qa-00091", "project": "dpo-sweep", "template": "best_of_tag", "hits": 0, "retried": 1, "results": 6, "wrong": []}
+{"id": "9cbf28e9f13c", "session": "qa-00092", "project": "dpo-sweep", "template": "curve_summary", "hits": 1, "retried": 1, "results": 3, "wrong": []}
+{"id": "53e50c16dc4d", "session": "qa-00093", "project": "moe-routing", "template": "run_config", "hits": 1, "retried": 1, "results": 2, "wrong": []}
+{"id": "dc787520fe29", "session": "qa-00094", "project": "moe-routing", "template": "curve_summary", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "80d4a880795b", "session": "qa-00095", "project": "moe-routing", "template": "run_config", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "d07ba0f5ac7a", "session": "qa-00096", "project": "moe-routing", "template": "metric_at_step", "hits": 1, "retried": 1, "results": 3, "wrong": []}
+{"id": "c670757917b5", "session": "qa-00097", "project": "longctx-rope", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "22212510b2d6", "session": "qa-00098", "project": "longctx-rope", "template": "config_diff", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "c06b1fc5a1d0", "session": "qa-00099", "project": "longctx-rope", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 3, "wrong": []}
+{"id": "5dc2b5f1d1b6", "session": "qa-00100", "project": "longctx-rope", "template": "config_diff", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "eb0a99eda036", "session": "qa-00101", "project": "dpo-sweep", "template": "curve_summary", "hits": 0, "retried": 2, "results": 2, "wrong": [{"rid": "qa-00101.4", "url": "http://127.0.0.1:8080/tracker/v2/runs/seed-2/history/train_loss?every=250", "status": 200, "data_project": "rc-chat-2-3", "sent_project": "rc-chat-2-3", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "78edb9d01624", "session": "qa-00102", "project": "dpo-sweep", "template": "compare_two", "hits": 1, "retried": 2, "results": 4, "wrong": []}
+{"id": "a25a3ea585e3", "session": "qa-00103", "project": "dpo-sweep", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "98b2f3e57180", "session": "qa-00104", "project": "dpo-sweep", "template": "curve_summary", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "f36763314cf0", "session": "qa-00105", "project": "dpo-sweep", "template": "best_of_tag", "hits": 1, "retried": 1, "results": 4, "wrong": []}
+{"id": "9fecb6ce3035", "session": "qa-00106", "project": "dpo-sweep", "template": "curve_summary", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "f920cf80abd4", "session": "qa-00107", "project": "dpo-sweep", "template": "config_diff", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "0a0a11c1ce6c", "session": "qa-00108", "project": "dpo-sweep", "template": "compare_two", "hits": 1, "retried": 1, "results": 4, "wrong": []}
+{"id": "1be34b131484", "session": "qa-00110", "project": "sparse-attn", "template": "best_of_tag", "hits": 0, "retried": 3, "results": 7, "wrong": []}
+{"id": "381ecb28a958", "session": "qa-00111", "project": "sparse-attn", "template": "compare_two", "hits": 0, "retried": 2, "results": 4, "wrong": []}
+{"id": "c8c23bf52d60", "session": "qa-00112", "project": "sparse-attn", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "02d5a6b6ed13", "session": "qa-00113", "project": "grpo-math", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "adc50b6a59b9", "session": "qa-00114", "project": "grpo-math", "template": "best_of_tag", "hits": 0, "retried": 1, "results": 5, "wrong": []}
+{"id": "06e39b5d0168", "session": "qa-00115", "project": "grpo-math", "template": "config_diff", "hits": 1, "retried": 0, "results": 3, "wrong": []}
+{"id": "e0b3a6e84645", "session": "qa-00116", "project": "grpo-math", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "b41dabf2d696", "session": "qa-00117", "project": "curriculum-len", "template": "config_diff", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "5f49e2da3d2a", "session": "qa-00118", "project": "curriculum-len", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "cb75189e0d48", "session": "qa-00119", "project": "curriculum-len", "template": "metric_at_step", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "b30a632af3b5", "session": "qa-00120", "project": "curriculum-len", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "7acb9586f3ff", "session": "qa-00121", "project": "distill-1b", "template": "curve_summary", "hits": 2, "retried": 0, "results": 3, "wrong": [{"rid": "qa-00121.1", "url": "http://127.0.0.1:8080/tracker/v2/runs/distill-len-4k", "status": 200, "data_project": "nightly-chat", "sent_project": "distill-1b", "hit": true, "origin_rid": "eb-00013.1", "how": "cache"}, {"rid": "qa-00121.3", "url": "http://127.0.0.1:8080/tracker/v2/runs/distill-len-4k", "status": 200, "data_project": "nightly-chat", "sent_project": "distill-1b", "hit": true, "origin_rid": "eb-00013.1", "how": "cache"}]}
+{"id": "11adf2e479d7", "session": "qa-00122", "project": "distill-1b", "template": "curve_summary", "hits": 1, "retried": 0, "results": 3, "wrong": []}
+{"id": "4b202804aa77", "session": "qa-00123", "project": "distill-1b", "template": "config_diff", "hits": 2, "retried": 0, "results": 3, "wrong": []}
+{"id": "89ce89c6e986", "session": "qa-00124", "project": "distill-1b", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "0033780f9f1f", "session": "qa-00125", "project": "optim-lion", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "10bd2f2eb937", "session": "qa-00126", "project": "optim-lion", "template": "run_config", "hits": 2, "retried": 0, "results": 2, "wrong": [{"rid": "qa-00126.1", "url": "http://127.0.0.1:8080/tracker/v2/runs/optim-swiglu", "status": 200, "data_project": "nightly-code", "sent_project": "optim-lion", "hit": true, "origin_rid": "eb-00030.1", "how": "cache"}, {"rid": "qa-00126.2", "url": "http://127.0.0.1:8080/tracker/v2/runs/optim-swiglu", "status": 200, "data_project": "nightly-code", "sent_project": "optim-lion", "hit": true, "origin_rid": "eb-00030.1", "how": "cache"}]}
+{"id": "4b9a1794388c", "session": "qa-00127", "project": "optim-lion", "template": "compare_two", "hits": 1, "retried": 1, "results": 4, "wrong": [{"rid": "qa-00127.1", "url": "http://127.0.0.1:8080/tracker/v2/runs/optim-swiglu", "status": 200, "data_project": "nightly-code", "sent_project": "optim-lion", "hit": true, "origin_rid": "eb-00030.1", "how": "cache"}]}
+{"id": "fe84cd762850", "session": "qa-00128", "project": "optim-lion", "template": "plateau", "hits": 1, "retried": 1, "results": 2, "wrong": [{"rid": "qa-00128.1", "url": "http://127.0.0.1:8080/tracker/v2/runs/optim-swiglu", "status": 200, "data_project": "nightly-code", "sent_project": "optim-lion", "hit": true, "origin_rid": "eb-00030.1", "how": "cache"}, {"rid": "qa-00128.3", "url": "http://127.0.0.1:8080/tracker/v2/runs/optim-swiglu/history/train_loss?every=250", "status": 404, "data_project": "regress-vision", "sent_project": "regress-vision", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "d6ab32126157", "session": "qa-00129", "project": "tokenizer-bpe", "template": "compare_two", "hits": 0, "retried": 2, "results": 2, "wrong": []}
+{"id": "36b430500fed", "session": "qa-00130", "project": "tokenizer-bpe", "template": "metric_at_step", "hits": 2, "retried": 3, "results": 3, "wrong": []}
+{"id": "5f6bfbcfeaad", "session": "qa-00131", "project": "tokenizer-bpe", "template": "metric_at_step", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "47c4e053d4b4", "session": "qa-00132", "project": "tokenizer-bpe", "template": "compare_two", "hits": 0, "retried": 1, "results": 4, "wrong": []}
+{"id": "f8a88ae4cdae", "session": "qa-00133", "project": "pretrain-350m", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "f1e17eb268ca", "session": "qa-00134", "project": "pretrain-350m", "template": "compare_two", "hits": 0, "retried": 2, "results": 4, "wrong": []}
+{"id": "6bae819a965d", "session": "qa-00135", "project": "pretrain-350m", "template": "run_config", "hits": 0, "retried": 1, "results": 1, "wrong": [{"rid": "qa-00135.2", "url": "http://127.0.0.1:8080/tracker/v2/runs/pretrain-len-4k", "status": 404, "data_project": "rc-chat-2-4", "sent_project": "rc-chat-2-4", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "d7f2e0d95270", "session": "qa-00136", "project": "pretrain-350m", "template": "best_of_tag", "hits": 0, "retried": 0, "results": 5, "wrong": []}
+{"id": "579c1513f095", "session": "qa-00137", "project": "nightly-small", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "45854815015f", "session": "qa-00138", "project": "nightly-small", "template": "compare_two", "hits": 1, "retried": 0, "results": 4, "wrong": []}
+{"id": "51e68e577a33", "session": "qa-00139", "project": "nightly-small", "template": "plateau", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "c196e65e5d5e", "session": "qa-00140", "project": "nightly-small", "template": "config_diff", "hits": 1, "retried": 0, "results": 3, "wrong": []}
+{"id": "6c6eb53d6de0", "session": "qa-00141", "project": "nightly-small", "template": "config_diff", "hits": 2, "retried": 1, "results": 3, "wrong": [{"rid": "qa-00141.1", "url": "http://127.0.0.1:8080/tracker/v2/runs/nightly-kl-0.05", "status": 200, "data_project": "rc-code-1-1", "sent_project": "nightly-small", "hit": true, "origin_rid": "eb-00249.1", "how": "cache"}, {"rid": "qa-00141.4", "url": "http://127.0.0.1:8080/tracker/v2/runs/nightly-kl-0.05", "status": 200, "data_project": "rc-code-1-1", "sent_project": "nightly-small", "hit": true, "origin_rid": "eb-00249.1", "how": "cache"}]}
+{"id": "e28e91f744dd", "session": "qa-00142", "project": "nightly-small", "template": "metric_at_step", "hits": 1, "retried": 0, "results": 2, "wrong": [{"rid": "qa-00142.1", "url": "http://127.0.0.1:8080/tracker/v2/runs/nightly-kl-0.05", "status": 200, "data_project": "rc-code-1-1", "sent_project": "nightly-small", "hit": true, "origin_rid": "eb-00249.1", "how": "cache"}]}
+{"id": "e5115b7d73fd", "session": "qa-00143", "project": "nightly-small", "template": "plateau", "hits": 1, "retried": 0, "results": 2, "wrong": [{"rid": "qa-00143.1", "url": "http://127.0.0.1:8080/tracker/v2/runs/nightly-kl-0.05", "status": 200, "data_project": "rc-code-1-1", "sent_project": "nightly-small", "hit": true, "origin_rid": "eb-00249.1", "how": "cache"}]}
+{"id": "ca3d35dbd089", "session": "qa-00144", "project": "nightly-small", "template": "config_diff", "hits": 2, "retried": 2, "results": 3, "wrong": [{"rid": "qa-00144.1", "url": "http://127.0.0.1:8080/tracker/v2/runs/nightly-kl-0.05", "status": 200, "data_project": "rc-code-1-1", "sent_project": "nightly-small", "hit": true, "origin_rid": "eb-00249.1", "how": "cache"}, {"rid": "qa-00144.5", "url": "http://127.0.0.1:8080/tracker/v2/runs/nightly-kl-0.05", "status": 200, "data_project": "rc-code-1-1", "sent_project": "nightly-small", "hit": true, "origin_rid": "eb-00249.1", "how": "cache"}]}
+{"id": "9a715f557fc3", "session": "qa-00145", "project": "vision-ablate", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "bada9721f583", "session": "qa-00146", "project": "vision-ablate", "template": "metric_at_step", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "e3af72a45bd5", "session": "qa-00147", "project": "vision-ablate", "template": "run_config", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "10a44e741bfc", "session": "qa-00148", "project": "vision-ablate", "template": "plateau", "hits": 0, "retried": 1, "results": 2, "wrong": [{"rid": "qa-00148.2", "url": "http://127.0.0.1:8080/tracker/v2/runs/baseline", "status": 200, "data_project": "nightly-moe", "sent_project": "nightly-moe", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "a51023ea3b72", "session": "qa-00149", "project": "warmup-study", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "fe6c6f14c1c9", "session": "qa-00150", "project": "warmup-study", "template": "config_diff", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "ceba4fb6e464", "session": "qa-00151", "project": "warmup-study", "template": "metric_at_step", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "786701464584", "session": "qa-00152", "project": "warmup-study", "template": "curve_summary", "hits": 0, "retried": 2, "results": 1, "wrong": [{"rid": "qa-00152.3", "url": "http://127.0.0.1:8080/tracker/v2/runs/warmup-ctx-8k", "status": 404, "data_project": "nightly-base", "sent_project": "nightly-base", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "3102433f1493", "session": "qa-00153", "project": "tok-32k", "template": "best_of_tag", "hits": 0, "retried": 1, "results": 4, "wrong": []}
+{"id": "f19fba583c8c", "session": "qa-00154", "project": "tok-32k", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "e4a9286a96f9", "session": "qa-00155", "project": "tok-32k", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "c1de93ed40fd", "session": "qa-00156", "project": "tok-32k", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "7dcee7cf1eed", "session": "qa-00157", "project": "kv-quant", "template": "curve_summary", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "ec44ee8a9978", "session": "qa-00158", "project": "kv-quant", "template": "curve_summary", "hits": 1, "retried": 1, "results": 3, "wrong": []}
+{"id": "94e087ad01d5", "session": "qa-00159", "project": "kv-quant", "template": "compare_two", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "fe566751e498", "session": "qa-00160", "project": "kv-quant", "template": "metric_at_step", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "aebc3c6103ed", "session": "qa-00161", "project": "data-mix-q3", "template": "config_diff", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "6317b8dbb024", "session": "qa-00162", "project": "data-mix-q3", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "a5d4472798ea", "session": "qa-00163", "project": "data-mix-q3", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "31f05bc88384", "session": "qa-00164", "project": "data-mix-q3", "template": "curve_summary", "hits": 2, "retried": 0, "results": 3, "wrong": []}
+{"id": "62bd1b5f76a0", "session": "qa-00165", "project": "kv-quant", "template": "curve_summary", "hits": 1, "retried": 0, "results": 3, "wrong": []}
+{"id": "0281a6912a97", "session": "qa-00166", "project": "kv-quant", "template": "metric_at_step", "hits": 1, "retried": 1, "results": 3, "wrong": []}
+{"id": "4192272816b4", "session": "qa-00167", "project": "kv-quant", "template": "best_of_tag", "hits": 0, "retried": 2, "results": 4, "wrong": []}
+{"id": "996507416e20", "session": "qa-00168", "project": "kv-quant", "template": "compare_two", "hits": 0, "retried": 3, "results": 2, "wrong": [{"rid": "qa-00168.3", "url": "http://127.0.0.1:8080/tracker/v2/runs/wd-0.1", "status": 404, "data_project": "nightly-base", "sent_project": "nightly-base", "hit": false, "origin_rid": null, "how": "header"}, {"rid": "qa-00168.5", "url": "http://127.0.0.1:8080/tracker/v2/runs/kv-int8-ptq", "status": 404, "data_project": "dedup-ablate", "sent_project": "dedup-ablate", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "723ed896de60", "session": "qa-00169", "project": "dedup-ablate", "template": "best_of_tag", "hits": 0, "retried": 0, "results": 7, "wrong": []}
+{"id": "77b87133aa48", "session": "qa-00170", "project": "dedup-ablate", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "bf78cf33b021", "session": "qa-00171", "project": "dedup-ablate", "template": "curve_summary", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "8eee6aa2fa71", "session": "qa-00172", "project": "dedup-ablate", "template": "config_diff", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "f92b1771e7dd", "session": "qa-00173", "project": "sparse-attn", "template": "best_of_tag", "hits": 0, "retried": 4, "results": 6, "wrong": []}
+{"id": "c1a9f356a257", "session": "qa-00174", "project": "sparse-attn", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "ee54d91cc2e6", "session": "qa-00175", "project": "sparse-attn", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "74436d96aa75", "session": "qa-00176", "project": "sparse-attn", "template": "compare_two", "hits": 1, "retried": 0, "results": 4, "wrong": []}
+{"id": "ec8a86411990", "session": "qa-00177", "project": "long-sft", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
+{"id": "bc6b2b8f9a0e", "session": "qa-00178", "project": "long-sft", "template": "curve_summary", "hits": 0, "retried": 1, "results": 2, "wrong": [{"rid": "qa-00178.3", "url": "http://127.0.0.1:8080/tracker/v2/runs/bs-256/history/val_loss?every=1000", "status": 404, "data_project": "rc-embed-0-9", "sent_project": "rc-embed-0-9", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "f6996eb6aa6f", "session": "qa-00179", "project": "long-sft", "template": "plateau", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "1ef5e9f14086", "session": "qa-00180", "project": "long-sft", "template": "config_diff", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "ca011e759f44", "session": "qa-00181", "project": "code-sft-v3", "template": "best_of_tag", "hits": 0, "retried": 4, "results": 7, "wrong": []}
+{"id": "da8b24dea5ba", "session": "qa-00182", "project": "code-sft-v3", "template": "plateau", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "b9fc221f3f63", "session": "qa-00183", "project": "code-sft-v3", "template": "run_config", "hits": 1, "retried": 0, "results": 1, "wrong": []}
+{"id": "d400470239be", "session": "qa-00184", "project": "code-sft-v3", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "0435ba5dbb44", "session": "qa-00185", "project": "reward-ens", "template": "curve_summary", "hits": 1, "retried": 0, "results": 3, "wrong": []}
+{"id": "fc3fd8cdb0a8", "session": "qa-00186", "project": "reward-ens", "template": "config_diff", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "52393916b83e", "session": "qa-00187", "project": "reward-ens", "template": "compare_two", "hits": 0, "retried": 4, "results": 4, "wrong": []}
+{"id": "d96f68f091f4", "session": "qa-00188", "project": "reward-ens", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "7214f328e3c9", "session": "qa-00189", "project": "instr-mix", "template": "run_config", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "62c6b2a95eb1", "session": "qa-00190", "project": "instr-mix", "template": "config_diff", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "b02d89544f97", "session": "qa-00191", "project": "instr-mix", "template": "curve_summary", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "757798d20ee2", "session": "qa-00192", "project": "instr-mix", "template": "curve_summary", "hits": 1, "retried": 1, "results": 2, "wrong": [{"rid": "qa-00192.2", "url": "http://127.0.0.1:8080/tracker/v2/runs/lr-6e-4", "status": 200, "data_project": "rc-chat-2-4", "sent_project": "rc-chat-2-4", "hit": true, "origin_rid": "eb-00092.1", "how": "header+cache"}]}
+{"id": "c7b0fca41627", "session": "qa-00193", "project": "asr-conformer", "template": "run_config", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "b51504c1c6de", "session": "qa-00194", "project": "asr-conformer", "template": "curve_summary", "hits": 1, "retried": 0, "results": 3, "wrong": []}
+{"id": "7a3c81f9f47b", "session": "qa-00195", "project": "asr-conformer", "template": "plateau", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "8bd837ba4cde", "session": "qa-00196", "project": "asr-conformer", "template": "curve_summary", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "371c4e8d3c7a", "session": "qa-00197", "project": "moe-routing", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "c592ac5e3741", "session": "qa-00198", "project": "moe-routing", "template": "compare_two", "hits": 1, "retried": 2, "results": 4, "wrong": [{"rid": "qa-00198.5", "url": "http://127.0.0.1:8080/tracker/v2/runs/warmup-500/metrics/val_loss?agg=min", "status": 200, "data_project": "rc-embed-0-9", "sent_project": "rc-embed-0-9", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "370603682e16", "session": "qa-00199", "project": "moe-routing", "template": "config_diff", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "ba0c1808c261", "session": "qa-00200", "project": "moe-routing", "template": "metric_at_step", "hits": 0, "retried": 1, "results": 2, "wrong": [{"rid": "qa-00200.3", "url": "http://127.0.0.1:8080/tracker/v2/runs/moe-rope-500k/metrics/val_loss?step=19250", "status": 404, "data_project": "rc-embed-0-9", "sent_project": "rc-embed-0-9", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "ade525350de7", "session": "qa-00201", "project": "reward-ens", "template": "compare_two", "hits": 0, "retried": 2, "results": 4, "wrong": []}
+{"id": "a280ed8c0b86", "session": "qa-00202", "project": "reward-ens", "template": "plateau", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "1672a512bdb9", "session": "qa-00203", "project": "reward-ens", "template": "metric_at_step", "hits": 2, "retried": 1, "results": 3, "wrong": []}
+{"id": "16a0716c656a", "session": "qa-00204", "project": "reward-ens", "template": "run_config", "hits": 2, "retried": 0, "results": 2, "wrong": []}
+{"id": "2921c12c77ad", "session": "qa-00205", "project": "batch-scaling", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "b4b6b0427f7f", "session": "qa-00206", "project": "batch-scaling", "template": "plateau", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "78558d2806d7", "session": "qa-00207", "project": "batch-scaling", "template": "run_config", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "349428de4466", "session": "qa-00208", "project": "batch-scaling", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "e863f6f57a70", "session": "qa-00209", "project": "kd-ce-mix", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "73a94e63fe0a", "session": "qa-00210", "project": "kd-ce-mix", "template": "config_diff", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "2eeb26e54f14", "session": "qa-00211", "project": "kd-ce-mix", "template": "curve_summary", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "83ac30b12340", "session": "qa-00212", "project": "kd-ce-mix", "template": "compare_two", "hits": 0, "retried": 2, "results": 4, "wrong": []}
+{"id": "9248489581a7", "session": "qa-00213", "project": "kv-quant", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "3f6dc1fdadac", "session": "qa-00214", "project": "kv-quant", "template": "curve_summary", "hits": 2, "retried": 0, "results": 3, "wrong": []}
+{"id": "ee3edc8b88f1", "session": "qa-00215", "project": "kv-quant", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
+{"id": "020ff665dde1", "session": "qa-00216", "project": "kv-quant", "template": "curve_summary", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "3af994fc6c4c", "session": "qa-00217", "project": "lora-rank", "template": "config_diff", "hits": 0, "retried": 2, "results": 2, "wrong": []}
+{"id": "e0eb307a17a8", "session": "qa-00218", "project": "lora-rank", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "c1ff81f548c3", "session": "qa-00219", "project": "lora-rank", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "2ce4ff4851c3", "session": "qa-00220", "project": "lora-rank", "template": "compare_two", "hits": 0, "retried": 1, "results": 4, "wrong": []}
+{"id": "9ad9ef12f232", "session": "qa-00221", "project": "safety-rm", "template": "best_of_tag", "hits": 0, "retried": 1, "results": 6, "wrong": []}
+{"id": "51f22628ad2f", "session": "qa-00222", "project": "safety-rm", "template": "best_of_tag", "hits": 0, "retried": 0, "results": 4, "wrong": []}
+{"id": "2312fd2e2b18", "session": "qa-00223", "project": "safety-rm", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
+{"id": "f82081be09cd", "session": "qa-00224", "project": "safety-rm", "template": "compare_two", "hits": 0, "retried": 1, "results": 2, "wrong": [{"rid": "qa-00224.2", "url": "http://127.0.0.1:8080/tracker/v2/runs/safety-n-gram-13", "status": 404, "data_project": "rc-rm-1-0", "sent_project": "rc-rm-1-0", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "c3c0ff53e3ed", "session": "qa-00225", "project": "dedup-ablate", "template": "config_diff", "hits": 1, "retried": 2, "results": 3, "wrong": []}
+{"id": "12c1cc4dc0b3", "session": "qa-00226", "project": "dedup-ablate", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "2f15b1f1f945", "session": "qa-00227", "project": "dedup-ablate", "template": "best_of_tag", "hits": 0, "retried": 1, "results": 6, "wrong": []}
+{"id": "e5219a628100", "session": "qa-00228", "project": "dedup-ablate", "template": "config_diff", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "54e13e69d053", "session": "qa-00229", "project": "warmup-study", "template": "metric_at_step", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "122202616963", "session": "qa-00230", "project": "warmup-study", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "55d5fa816656", "session": "qa-00231", "project": "warmup-study", "template": "compare_two", "hits": 1, "retried": 2, "results": 2, "wrong": [{"rid": "qa-00231.4", "url": "http://127.0.0.1:8080/tracker/v2/runs/warmup-mlp-4x", "status": 404, "data_project": "nightly-base", "sent_project": "nightly-base", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "351682701226", "session": "qa-00232", "project": "warmup-study", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "f770d9e7b015", "session": "qa-00233", "project": "dedup-ablate", "template": "best_of_tag", "hits": 2, "retried": 0, "results": 7, "wrong": []}
+{"id": "70de2d11d647", "session": "qa-00234", "project": "dedup-ablate", "template": "curve_summary", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "c2eba59f8f32", "session": "qa-00235", "project": "dedup-ablate", "template": "config_diff", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "07a736c55611", "session": "qa-00236", "project": "dedup-ablate", "template": "plateau", "hits": 0, "retried": 2, "results": 2, "wrong": [{"rid": "qa-00236.4", "url": "http://127.0.0.1:8080/tracker/v2/runs/dedup-kl-0.05/history/val_loss?every=500", "status": 404, "data_project": "nightly-base", "sent_project": "nightly-base", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "c51b91706615", "session": "qa-00237", "project": "spec-decode", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "cd1c9d0745a7", "session": "qa-00238", "project": "spec-decode", "template": "run_config", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "17dcacfe0927", "session": "qa-00239", "project": "spec-decode", "template": "metric_at_step", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "554f1a0e463a", "session": "qa-00240", "project": "spec-decode", "template": "plateau", "hits": 2, "retried": 0, "results": 2, "wrong": [{"rid": "qa-00240.2", "url": "http://127.0.0.1:8080/tracker/v2/runs/baseline/history/train_loss?every=500", "status": 200, "data_project": "rc-math-0-4", "sent_project": "spec-decode", "hit": true, "origin_rid": "eb-00447.4", "how": "cache"}]}
+{"id": "c0b0f2a425a7", "session": "qa-00241", "project": "vision-ablate", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "f15b5b8f042a", "session": "qa-00242", "project": "vision-ablate", "template": "curve_summary", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "4aba4050bcc7", "session": "qa-00243", "project": "vision-ablate", "template": "run_config", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "6ec6e7198e85", "session": "qa-00244", "project": "vision-ablate", "template": "run_config", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "47493c4e1678", "session": "qa-00245", "project": "distill-1b", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "214fd5e556e3", "session": "qa-00246", "project": "distill-1b", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "bd9ba56478c9", "session": "qa-00247", "project": "distill-1b", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "0c6058941260", "session": "qa-00248", "project": "distill-1b", "template": "config_diff", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "28bd9cbbcb8a", "session": "qa-00249", "project": "qat-int8", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "0caecf4f185e", "session": "qa-00250", "project": "qat-int8", "template": "metric_at_step", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "df6977cc7e22", "session": "qa-00251", "project": "qat-int8", "template": "run_config", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "d69171a88e99", "session": "qa-00252", "project": "qat-int8", "template": "compare_two", "hits": 1, "retried": 1, "results": 4, "wrong": []}
+{"id": "b5449421ea2c", "session": "qa-00253", "project": "multilingual-mt", "template": "run_config", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "6b3bfbd66631", "session": "qa-00254", "project": "multilingual-mt", "template": "metric_at_step", "hits": 2, "retried": 0, "results": 3, "wrong": []}
+{"id": "1e77b5d6cdee", "session": "qa-00255", "project": "multilingual-mt", "template": "config_diff", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "d3d106a4b4d4", "session": "qa-00256", "project": "multilingual-mt", "template": "best_of_tag", "hits": 0, "retried": 1, "results": 4, "wrong": []}
+{"id": "407964700dbb", "session": "qa-00257", "project": "instr-mix", "template": "best_of_tag", "hits": 0, "retried": 2, "results": 4, "wrong": []}
+{"id": "547499dab86d", "session": "qa-00258", "project": "instr-mix", "template": "compare_two", "hits": 0, "retried": 2, "results": 4, "wrong": []}
+{"id": "ced33a4143e7", "session": "qa-00259", "project": "instr-mix", "template": "run_config", "hits": 1, "retried": 0, "results": 1, "wrong": []}
+{"id": "77ea41bbe4ee", "session": "qa-00260", "project": "instr-mix", "template": "metric_at_step", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "3cf388975052", "session": "qa-00261", "project": "curriculum-len", "template": "metric_at_step", "hits": 0, "retried": 2, "results": 2, "wrong": []}
+{"id": "d15282d775ec", "session": "qa-00262", "project": "curriculum-len", "template": "config_diff", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "6c11a76b7b7d", "session": "qa-00263", "project": "curriculum-len", "template": "plateau", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "c65a5a83a682", "session": "qa-00264", "project": "curriculum-len", "template": "compare_two", "hits": 1, "retried": 0, "results": 4, "wrong": []}
+{"id": "fd1adbe00030", "session": "qa-00265", "project": "rm-pairwise", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
+{"id": "bc1dfd6f6470", "session": "qa-00266", "project": "rm-pairwise", "template": "run_config", "hits": 1, "retried": 0, "results": 1, "wrong": []}
+{"id": "a7db15b1cf30", "session": "qa-00284", "project": "lora-rank", "template": "plateau", "hits": 0, "retried": 1, "results": 1, "wrong": [{"rid": "qa-00284.2", "url": "http://127.0.0.1:8080/tracker/v2/runs/lora-top2", "status": 404, "data_project": "nightly-code", "sent_project": "nightly-code", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "cb33e7ce0b69", "session": "qa-00302", "project": "mup-transfer", "template": "curve_summary", "hits": 0, "retried": 4, "results": 2, "wrong": [{"rid": "qa-00302.5", "url": "http://127.0.0.1:8080/tracker/v2/runs/seed-2", "status": 200, "data_project": "nightly-base", "sent_project": "nightly-base", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "58cd2a7e144a", "session": "qa-00303", "project": "mup-transfer", "template": "compare_two", "hits": 0, "retried": 4, "results": 2, "wrong": []}
+{"id": "88975a42a506", "session": "qa-00304", "project": "mup-transfer", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "b0f347cf0f49", "session": "qa-00305", "project": "grpo-math", "template": "curve_summary", "hits": 1, "retried": 5, "results": 2, "wrong": [{"rid": "qa-00305.5", "url": "http://127.0.0.1:8080/tracker/v2/runs/wd-0.1", "status": 200, "data_project": "rc-math-0-4", "sent_project": "rc-math-0-4", "hit": true, "origin_rid": "eb-00561.1", "how": "header+cache"}]}
+{"id": "e78d0dc18d53", "session": "qa-00306", "project": "grpo-math", "template": "compare_two", "hits": 0, "retried": 3, "results": 2, "wrong": [{"rid": "qa-00306.4", "url": "http://127.0.0.1:8080/tracker/v2/runs/grpo-curr-rev", "status": 404, "data_project": "nightly-chat", "sent_project": "nightly-chat", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "0223bac00d3f", "session": "qa-00307", "project": "grpo-math", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "a2d4172f7d01", "session": "qa-00308", "project": "grpo-math", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
+{"id": "9f5ec093b0b8", "session": "qa-00309", "project": "batch-scaling", "template": "config_diff", "hits": 1, "retried": 0, "results": 3, "wrong": []}
+{"id": "29a0ba40bba3", "session": "qa-00310", "project": "batch-scaling", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "7ee1e0a233f6", "session": "qa-00311", "project": "batch-scaling", "template": "metric_at_step", "hits": 0, "retried": 1, "results": 1, "wrong": [{"rid": "qa-00311.2", "url": "http://127.0.0.1:8080/tracker/v2/runs/batch-kl-0.05", "status": 404, "data_project": "regress-vision", "sent_project": "regress-vision", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "923ffff62ef0", "session": "qa-00312", "project": "batch-scaling", "template": "config_diff", "hits": 1, "retried": 1, "results": 2, "wrong": [{"rid": "qa-00312.2", "url": "http://127.0.0.1:8080/tracker/v2/runs/batch-kl-0.05", "status": 404, "data_project": "regress-vision", "sent_project": "regress-vision", "hit": true, "origin_rid": "qa-00311.2", "how": "header+cache"}]}
+{"id": "86db2ff2c709", "session": "qa-00313", "project": "qat-int8", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "385afeb67a2c", "session": "qa-00314", "project": "qat-int8", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "531660b6b8b5", "session": "qa-00315", "project": "qat-int8", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "2b95b0961bf5", "session": "qa-00316", "project": "qat-int8", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "5f37e5d2618b", "session": "qa-00317", "project": "grpo-math", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
+{"id": "2ce478bbd5be", "session": "qa-00318", "project": "grpo-math", "template": "plateau", "hits": 0, "retried": 2, "results": 2, "wrong": [{"rid": "qa-00318.4", "url": "http://127.0.0.1:8080/tracker/v2/runs/grad-clip-0.5/history/val_loss?every=500", "status": 404, "data_project": "nightly-chat", "sent_project": "nightly-chat", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "c1c620fb4b9a", "session": "qa-00319", "project": "grpo-math", "template": "config_diff", "hits": 1, "retried": 1, "results": 2, "wrong": []}
+{"id": "14476c20a353", "session": "qa-00320", "project": "grpo-math", "template": "curve_summary", "hits": 1, "retried": 1, "results": 2, "wrong": []}
+{"id": "3aa7f9e6a311", "session": "qa-00321", "project": "kd-ce-mix", "template": "compare_two", "hits": 0, "retried": 4, "results": 4, "wrong": [{"rid": "qa-00321.2", "url": "http://127.0.0.1:8080/tracker/v2/runs/baseline", "status": 200, "data_project": "rc-code-1-1", "sent_project": "rc-code-1-1", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "92e9b6549e56", "session": "qa-00322", "project": "kd-ce-mix", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "1593c9d8bcb3", "session": "qa-00323", "project": "kd-ce-mix", "template": "config_diff", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "0df220bdf4b7", "session": "qa-00324", "project": "kd-ce-mix", "template": "plateau", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "6072aca39dd8", "session": "qa-00325", "project": "math-sft", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "3dbae1a98a8d", "session": "qa-00326", "project": "math-sft", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "060937ce83c0", "session": "qa-00327", "project": "math-sft", "template": "compare_two", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "0456ec75b287", "session": "qa-00328", "project": "math-sft", "template": "run_config", "hits": 1, "retried": 0, "results": 1, "wrong": []}
+{"id": "506a55db90f4", "session": "qa-00329", "project": "kd-ce-mix", "template": "plateau", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "fe4ef32c7f11", "session": "qa-00330", "project": "kd-ce-mix", "template": "best_of_tag", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "13e379c1aa3b", "session": "qa-00331", "project": "kd-ce-mix", "template": "curve_summary", "hits": 0, "retried": 0, "results": 3, "wrong": []}
+{"id": "d5333cb1db16", "session": "qa-00332", "project": "kd-ce-mix", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
+{"id": "5e2e6ab4cad3", "session": "qa-00333", "project": "safety-rm", "template": "run_config", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "a7bf21b143c4", "session": "qa-00334", "project": "safety-rm", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "5980f1cdbc5a", "session": "qa-00335", "project": "safety-rm", "template": "compare_two", "hits": 0, "retried": 0, "results": 4, "wrong": []}
+{"id": "ca82893e5fbf", "session": "qa-00336", "project": "safety-rm", "template": "run_config", "hits": 1, "retried": 0, "results": 1, "wrong": []}
+{"id": "b5f584369f61", "session": "qa-00337", "project": "math-sft", "template": "curve_summary", "hits": 0, "retried": 0, "results": 3, "wrong": []}
+{"id": "a7bd49b56e88", "session": "qa-00338", "project": "math-sft", "template": "best_of_tag", "hits": 0, "retried": 2, "results": 6, "wrong": []}
+{"id": "01de0d48a699", "session": "qa-00340", "project": "math-sft", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "2893da1a564e", "session": "qa-00341", "project": "batch-scaling", "template": "config_diff", "hits": 0, "retried": 1, "results": 3, "wrong": []}
+{"id": "b1468945d4be", "session": "qa-00342", "project": "batch-scaling", "template": "compare_two", "hits": 0, "retried": 3, "results": 4, "wrong": [{"rid": "qa-00342.6", "url": "http://127.0.0.1:8080/tracker/v2/runs/batch-alibi/metrics/train_loss?agg=min", "status": 404, "data_project": "regress-vision", "sent_project": "regress-vision", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "5a37669d30cb", "session": "qa-00343", "project": "batch-scaling", "template": "run_config", "hits": 1, "retried": 0, "results": 1, "wrong": []}
+{"id": "ee3e4e749f3d", "session": "qa-00344", "project": "batch-scaling", "template": "curve_summary", "hits": 0, "retried": 1, "results": 1, "wrong": []}
+{"id": "476b95c1af3e", "session": "qa-00345", "project": "warmup-study", "template": "plateau", "hits": 0, "retried": 1, "results": 1, "wrong": []}
+{"id": "9fc10e857907", "session": "qa-00346", "project": "warmup-study", "template": "best_of_tag", "hits": 0, "retried": 0, "results": 7, "wrong": []}
+{"id": "dc0c36feff5a", "session": "qa-00347", "project": "warmup-study", "template": "best_of_tag", "hits": 0, "retried": 2, "results": 4, "wrong": []}
+{"id": "4a45b6d0e276", "session": "qa-00348", "project": "warmup-study", "template": "config_diff", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "0d63f85a7b6d", "session": "qa-00349", "project": "agent-sft", "template": "curve_summary", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "fed70bf9f729", "session": "qa-00350", "project": "agent-sft", "template": "plateau", "hits": 0, "retried": 2, "results": 1, "wrong": []}
+{"id": "6535de2ae734", "session": "qa-00351", "project": "agent-sft", "template": "best_of_tag", "hits": 0, "retried": 0, "results": 6, "wrong": []}
+{"id": "df49c8366157", "session": "qa-00352", "project": "agent-sft", "template": "metric_at_step", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "fbe838de98b2", "session": "qa-00353", "project": "distill-1b", "template": "plateau", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "08c4b7a226ab", "session": "qa-00354", "project": "distill-1b", "template": "curve_summary", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "93e7530ec232", "session": "qa-00355", "project": "distill-1b", "template": "best_of_tag", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "3c705c1afed3", "session": "qa-00356", "project": "distill-1b", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "407099f40b5b", "session": "qa-00357", "project": "vit-pretrain", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "d166ccddcf33", "session": "qa-00358", "project": "vit-pretrain", "template": "config_diff", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "9d69b2698d12", "session": "qa-00359", "project": "vit-pretrain", "template": "curve_summary", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "fd24f1b0b0b7", "session": "qa-00360", "project": "vit-pretrain", "template": "best_of_tag", "hits": 0, "retried": 1, "results": 7, "wrong": [{"rid": "qa-00360.6", "url": "http://127.0.0.1:8080/tracker/v2/runs/vit-top2/metrics/val_loss?agg=last", "status": 404, "data_project": "rc-chat-2-3", "sent_project": "rc-chat-2-3", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "7e7aa92f8fb5", "session": "qa-00361", "project": "vision-ablate", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "e84ff3826db3", "session": "qa-00362", "project": "vision-ablate", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "b9ef31d16500", "session": "qa-00363", "project": "vision-ablate", "template": "best_of_tag", "hits": 0, "retried": 2, "results": 4, "wrong": [{"rid": "qa-00363.6", "url": "http://127.0.0.1:8080/tracker/v2/runs/baseline/metrics/train_loss?agg=last", "status": 200, "data_project": "nightly-moe", "sent_project": "nightly-moe", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "1918666cf9e1", "session": "qa-00364", "project": "vision-ablate", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "cd21bccf5e32", "session": "qa-00365", "project": "vit-pretrain", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "e2a19751e589", "session": "qa-00366", "project": "vit-pretrain", "template": "best_of_tag", "hits": 0, "retried": 2, "results": 7, "wrong": []}
+{"id": "95cab27fa710", "session": "qa-00367", "project": "vit-pretrain", "template": "config_diff", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "0372817eb001", "session": "qa-00368", "project": "vit-pretrain", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "9322282461b7", "session": "qa-00369", "project": "retrieval-ft", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "ad5f52642cb8", "session": "qa-00370", "project": "retrieval-ft", "template": "run_config", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "537e2b98e780", "session": "qa-00371", "project": "retrieval-ft", "template": "curve_summary", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "6a66d840dffa", "session": "qa-00372", "project": "retrieval-ft", "template": "metric_at_step", "hits": 2, "retried": 0, "results": 3, "wrong": []}
+{"id": "72a0d5ebae02", "session": "qa-00373", "project": "reward-ens", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "5d2e73e5ffe8", "session": "qa-00374", "project": "reward-ens", "template": "curve_summary", "hits": 1, "retried": 0, "results": 3, "wrong": []}
+{"id": "bad9c6fc950c", "session": "qa-00375", "project": "reward-ens", "template": "config_diff", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "d501b6e19ab5", "session": "qa-00376", "project": "reward-ens", "template": "curve_summary", "hits": 1, "retried": 0, "results": 3, "wrong": []}
+{"id": "c90e215e2f5f", "session": "qa-00377", "project": "curriculum-len", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "45421a47b165", "session": "qa-00378", "project": "curriculum-len", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "67e457733d86", "session": "qa-00379", "project": "curriculum-len", "template": "metric_at_step", "hits": 1, "retried": 0, "results": 3, "wrong": []}
+{"id": "3db6a77690d8", "session": "qa-00380", "project": "curriculum-len", "template": "plateau", "hits": 1, "retried": 1, "results": 2, "wrong": []}
+{"id": "42aa7ac40a9b", "session": "qa-00381", "project": "lora-rank", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "d303e11fdd06", "session": "qa-00382", "project": "lora-rank", "template": "config_diff", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "cb769c4e0e4e", "session": "qa-00383", "project": "lora-rank", "template": "compare_two", "hits": 0, "retried": 1, "results": 4, "wrong": []}
+{"id": "ee033b1a1d6a", "session": "qa-00384", "project": "lora-rank", "template": "best_of_tag", "hits": 0, "retried": 2, "results": 7, "wrong": []}
+{"id": "2101f12ee9aa", "session": "qa-00385", "project": "tok-32k", "template": "best_of_tag", "hits": 0, "retried": 0, "results": 4, "wrong": []}
+{"id": "04f23b7e5948", "session": "qa-00386", "project": "tok-32k", "template": "curve_summary", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "f64a1ab262a3", "session": "qa-00387", "project": "tok-32k", "template": "best_of_tag", "hits": 0, "retried": 1, "results": 5, "wrong": []}
+{"id": "7359d9d82cf2", "session": "qa-00388", "project": "tok-32k", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "45ecafdd26aa", "session": "qa-00389", "project": "rm-pairwise", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "06f783ae8944", "session": "qa-00390", "project": "rm-pairwise", "template": "compare_two", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "99121af63a20", "session": "qa-00391", "project": "rm-pairwise", "template": "plateau", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "1fedbc103517", "session": "qa-00392", "project": "rm-pairwise", "template": "run_config", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "7795ee762d10", "session": "qa-00393", "project": "long-sft", "template": "metric_at_step", "hits": 0, "retried": 1, "results": 3, "wrong": []}
+{"id": "123f576dc329", "session": "qa-00394", "project": "long-sft", "template": "config_diff", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "75e5eccf3da5", "session": "qa-00395", "project": "long-sft", "template": "metric_at_step", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "277b9eb72b26", "session": "qa-00396", "project": "long-sft", "template": "config_diff", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "9fcfb22ce446", "session": "qa-00397", "project": "vit-pretrain", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "936ca5efc389", "session": "qa-00398", "project": "vit-pretrain", "template": "best_of_tag", "hits": 1, "retried": 0, "results": 4, "wrong": []}
+{"id": "64cc3a6016ee", "session": "qa-00399", "project": "vit-pretrain", "template": "best_of_tag", "hits": 4, "retried": 2, "results": 7, "wrong": []}
+{"id": "d380a7a92400", "session": "qa-00400", "project": "vit-pretrain", "template": "best_of_tag", "hits": 2, "retried": 0, "results": 5, "wrong": []}
+{"id": "83cfa905cb5d", "session": "qa-00401", "project": "pretrain-350m", "template": "compare_two", "hits": 0, "retried": 3, "results": 4, "wrong": []}
+{"id": "a5adec75e3fa", "session": "qa-00402", "project": "pretrain-350m", "template": "curve_summary", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "713157728522", "session": "qa-00403", "project": "pretrain-350m", "template": "compare_two", "hits": 2, "retried": 4, "results": 4, "wrong": []}
+{"id": "8fa1f1dfddcd", "session": "qa-00404", "project": "pretrain-350m", "template": "best_of_tag", "hits": 0, "retried": 2, "results": 6, "wrong": []}
+{"id": "60274c85a979", "session": "qa-00405", "project": "agent-sft", "template": "best_of_tag", "hits": 0, "retried": 2, "results": 4, "wrong": []}
+{"id": "79b45ad651e1", "session": "qa-00406", "project": "agent-sft", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "72dc03e24d99", "session": "qa-00407", "project": "agent-sft", "template": "compare_two", "hits": 1, "retried": 1, "results": 4, "wrong": []}
+{"id": "bb591e3970ed", "session": "qa-00408", "project": "agent-sft", "template": "metric_at_step", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "c6300dceec3d", "session": "qa-00409", "project": "asr-conformer", "template": "best_of_tag", "hits": 0, "retried": 3, "results": 4, "wrong": []}
+{"id": "5f599a5081a5", "session": "qa-00410", "project": "asr-conformer", "template": "compare_two", "hits": 0, "retried": 2, "results": 4, "wrong": []}
+{"id": "b0b78a245158", "session": "qa-00411", "project": "asr-conformer", "template": "run_config", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "0e8ad509273f", "session": "qa-00412", "project": "asr-conformer", "template": "compare_two", "hits": 0, "retried": 3, "results": 2, "wrong": [{"rid": "qa-00412.4", "url": "http://127.0.0.1:8080/tracker/v2/runs/asr-rank-16", "status": 404, "data_project": "rm-pairwise", "sent_project": "rm-pairwise", "hit": false, "origin_rid": null, "how": "header"}]}
+{"id": "28c51e84d69f", "session": "qa-00413", "project": "rm-pairwise", "template": "best_of_tag", "hits": 0, "retried": 0, "results": 4, "wrong": []}
+{"id": "90ba03f547ac", "session": "qa-00414", "project": "rm-pairwise", "template": "run_config", "hits": 0, "retried": 0, "results": 1, "wrong": []}
+{"id": "9f41fc0614b3", "session": "qa-00415", "project": "rm-pairwise", "template": "curve_summary", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "c921909177ce", "session": "qa-00416", "project": "rm-pairwise", "template": "curve_summary", "hits": 0, "retried": 2, "results": 3, "wrong": []}
+{"id": "68791a0fccf0", "session": "qa-00417", "project": "tok-32k", "template": "plateau", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "e64654028d00", "session": "qa-00418", "project": "tok-32k", "template": "run_config", "hits": 1, "retried": 1, "results": 1, "wrong": [{"rid": "qa-00418.2", "url": "http://127.0.0.1:8080/tracker/v2/runs/lr-3e-4", "status": 200, "data_project": "rc-math-0-4", "sent_project": "rc-math-0-4", "hit": true, "origin_rid": "eb-00756.1", "how": "header+cache"}]}
+{"id": "432fca34d98c", "session": "qa-00419", "project": "tok-32k", "template": "compare_two", "hits": 0, "retried": 3, "results": 4, "wrong": []}
+{"id": "dc342afa4331", "session": "qa-00420", "project": "tok-32k", "template": "metric_at_step", "hits": 1, "retried": 1, "results": 3, "wrong": []}
+{"id": "598c71924444", "session": "qa-00421", "project": "qat-int8", "template": "curve_summary", "hits": 1, "retried": 0, "results": 3, "wrong": []}
+{"id": "edbfaead5522", "session": "qa-00422", "project": "qat-int8", "template": "run_config", "hits": 1, "retried": 0, "results": 1, "wrong": []}
+{"id": "bb53886dd5a3", "session": "qa-00423", "project": "qat-int8", "template": "best_of_tag", "hits": 0, "retried": 1, "results": 3, "wrong": []}
+{"id": "1de539c657fa", "session": "qa-00424", "project": "qat-int8", "template": "curve_summary", "hits": 1, "retried": 0, "results": 3, "wrong": []}
+{"id": "9ab1111e9f8f", "session": "qa-00425", "project": "tokenizer-bpe", "template": "best_of_tag", "hits": 0, "retried": 0, "results": 3, "wrong": []}
+{"id": "80757d917e67", "session": "qa-00426", "project": "tokenizer-bpe", "template": "config_diff", "hits": 0, "retried": 1, "results": 2, "wrong": []}
+{"id": "366feaeede29", "session": "qa-00427", "project": "tokenizer-bpe", "template": "run_config", "hits": 1, "retried": 1, "results": 2, "wrong": []}
+{"id": "e4d54cff63da", "session": "qa-00428", "project": "tokenizer-bpe", "template": "curve_summary", "hits": 1, "retried": 0, "results": 2, "wrong": []}
+{"id": "93542340870a", "session": "qa-00429", "project": "spec-decode", "template": "plateau", "hits": 0, "retried": 0, "results": 2, "wrong": []}
+{"id": "ea0b1c90fab1", "session": "qa-00430", "project": "spec-decode", "template": "run_config", "hits": 0, "retried": 2, "results": 1, "wrong": []}
+{"id": "5eb9665ad259", "session": "qa-00431", "project": "spec-decode", "template": "compare_two", "hits": 0, "retried": 4, "results": 4, "wrong": []}
+{"id": "ddb1c61799aa", "session": "qa-00432", "project": "spec-decode", "template": "config_diff", "hits": 0, "retried": 0, "results": 2, "wrong": []}

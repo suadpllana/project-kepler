@@ -1,0 +1,153 @@
+{
+ "id": "d166ccddcf33",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00358",
+  "project": "vit-pretrain",
+  "template": "config_diff",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-2",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `vit-pretrain`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "What's different between the configs of `vit-rope-500k` and `vit-pack-off`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Pulling `vit-rope-500k` and `vit-pack-off`.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "vit-rope-500k"
+     }
+    },
+    {
+     "id": "call_2",
+     "name": "get_run",
+     "arguments": {
+      "run": "vit-pack-off"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"name\": \"vit-rope-500k\", \"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"ablation\", \"repro\", \"wd-sweep\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 0.0, \"warmup_steps\": 500, \"batch_size\": 1024, \"seq_len\": 1024, \"weight_decay\": 0.1, \"seed\": 6124, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 12, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"legal\": 0.188, \"papers\": 0.377, \"dialog\": 0.214, \"math\": 0.368, \"books\": 0.15, \"web\": 0.245, \"forums\": 0.206}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 8, \"activation_checkpointing\": false, \"zero_stage\": 3, \"compile\": false, \"git_sha\": \"87fadff\", \"launcher\": \"torchrun\", \"nodes\": 1, \"output_dir\": \"s3://ml-ckpt/vit-rope-500k-26c41f/\", \"eval_tasks\": [\"bbh-3shot\", \"mmlu-5shot\", \"winogrande\"]}, \"created_at\": \"2024-09-17T06:55:36Z\", \"updated_at\": \"2024-09-17T06:55:36Z\"}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_run",
+   "content": "{\"name\": \"vit-pack-off\", \"state\": \"running\", \"step\": 2550, \"total_steps\": 5000, \"tags\": [\"baseline\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 2e-05, \"warmup_steps\": 1000, \"batch_size\": 512, \"seq_len\": 1024, \"weight_decay\": 0.1, \"seed\": 6726, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"fp32\", \"d_model\": 2048, \"n_layers\": 12, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"news\": 0.312, \"math\": 0.182, \"papers\": 0.258, \"legal\": 0.136, \"wiki\": 0.118, \"forums\": 0.292, \"books\": 0.184, \"code\": 0.376, \"web\": 0.213}, \"eval_every\": 250, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 4, \"activation_checkpointing\": true, \"zero_stage\": 3, \"compile\": true, \"git_sha\": \"1b81d8d\", \"launcher\": \"slurm\", \"nodes\": 4, \"output_dir\": \"s3://ml-ckpt/vit-pack-off-06bc13/\", \"eval_tasks\": [\"hellaswag\", \"humaneval\", \"boolq\", \"triviaqa\"]}, \"created_at\": \"2024-08-17T12:51:07Z\", \"updated_at\": \"2026-12-20T02:00:47Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Going from `vit-rope-500k` to `vit-pack-off`, 24 config values change: `activation_checkpointing`: False -> True; `batch_size`: 1024 -> 512; `beta2`: 0.98 -> 0.95; `compile`: False -> True; `d_model`: 512 -> 2048; `data_mix`: {'legal': 0.188, 'papers': 0.377, 'dialog': 0.214, 'math': 0.368, 'books': 0.15, 'web': 0.245, 'forums': 0.206} -> {'news': 0.312, 'math': 0.182, 'papers': 0.258, 'legal': 0.136, 'wiki': 0.118, 'forums': 0.292, 'books': 0.184, 'code': 0.376, 'web': 0.213}; `dataset`: mix-2024q3 -> mix-2024q2; `dropout`: 0.1 -> 0.0 (and 16 more)."
+  }
+ ]
+}

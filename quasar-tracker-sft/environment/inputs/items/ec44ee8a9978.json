@@ -1,0 +1,180 @@
+{
+ "id": "ec44ee8a9978",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00158",
+  "project": "kv-quant",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-2",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `kv-quant`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Can you summarize how val_acc evolved for `kv-tau-0.05`?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "kv-tau-0.05"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"name\": \"kv-tau-0.05\", \"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"ablation\", \"candidate\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 6e-05, \"warmup_steps\": 2000, \"batch_size\": 512, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 4356, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 16, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"web\": 0.298, \"wiki\": 0.368, \"forums\": 0.124, \"legal\": 0.348, \"books\": 0.148}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 8, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"d0e9e0e\", \"launcher\": \"slurm\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/kv-tau-0.05-6a1a44/\", \"eval_tasks\": [\"boolq\", \"mbpp\", \"arc-c\", \"winogrande\", \"nq-open\", \"race\", \"math-4shot\", \"arc-e\"]}, \"created_at\": \"2024-09-17T00:22:19Z\", \"updated_at\": \"2024-09-17T00:22:19Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Now the val_acc curve.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "kv-tau-0.05",
+      "key": "val_acc",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"key\": \"val_acc\", \"every\": 500, \"points\": [[0, 0.24023], [500, 0.40211], [1000, 0.45849], [1500, 0.48832], [2000, 0.5128], [2500, 0.52353], [3000, 0.53462], [3500, 0.55461], [4000, 0.54908], [4500, 0.55071], [5000, 0.55807], [5500, 0.56859], [6000, 0.5737], [6500, 0.57359], [7000, 0.57814], [7500, 0.57078], [8000, 0.59239], [8500, 0.59258], [9000, 0.59376], [9500, 0.60715], [10000, 0.59792], [10500, 0.59441], [11000, 0.60915], [11500, 0.59716], [12000, 0.60556], [12500, 0.61328], [13000, 0.61466], [13500, 0.60919], [14000, 0.60774], [14500, 0.62008], [15000, 0.61452], [15500, 0.61959], [16000, 0.6229], [16500, 0.61114], [17000, 0.6212], [17500, 0.62973], [18000, 0.62996], [18500, 0.61527], [19000, 0.62241], [19500, 0.62875], [20000, 0.61838]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Before answering, let me re-check the state of `kv-tau-0.05`.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "kv-tau-0.05"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"name\": \"kv-tau-0.05\", \"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"ablation\", \"candidate\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 6e-05, \"warmup_steps\": 2000, \"batch_size\": 512, \"seq_len\": 1024, \"weight_decay\": 0.0, \"seed\": 4356, \"optimizer\": \"adamw\", \"scheduler\": \"cosine\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 16, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-50k\", \"dataset\": \"mix-2024q2\", \"data_mix\": {\"web\": 0.298, \"wiki\": 0.368, \"forums\": 0.124, \"legal\": 0.348, \"books\": 0.148}, \"eval_every\": 500, \"save_every\": 5000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 8, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"d0e9e0e\", \"launcher\": \"slurm\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/kv-tau-0.05-6a1a44/\", \"eval_tasks\": [\"boolq\", \"mbpp\", \"arc-c\", \"winogrande\", \"nq-open\", \"race\", \"math-4shot\", \"arc-e\"]}, \"created_at\": \"2024-09-17T00:22:19Z\", \"updated_at\": \"2024-09-17T00:22:19Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_acc for `kv-tau-0.05` starts at 0.2402 (step 0) and reaches its maximum of 0.6300 at step 18,000; the last logged value is 0.6184 at step 20,000. Most of the change happens by step 8,000."
+  }
+ ]
+}

@@ -1,0 +1,192 @@
+{
+ "id": "dc0c36feff5a",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00347",
+  "project": "warmup-study",
+  "template": "best_of_tag",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-2",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `warmup-study`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Out of the `long` runs, who wins on final val_acc?"
+  },
+  {
+   "role": "assistant",
+   "content": "Listing runs tagged `long`.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "list_runs",
+     "arguments": {
+      "tag": "long",
+      "limit": 50
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "list_runs",
+   "content": "{\"runs\": [{\"name\": \"warmup-rope-500k\", \"state\": \"finished\", \"tags\": [\"debug\", \"long\"], \"updated_at\": \"2024-08-26T17:59:45Z\"}, {\"name\": \"warmup-2k\", \"state\": \"finished\", \"tags\": [\"candidate\", \"long\", \"wd-sweep\"], \"updated_at\": \"2024-06-17T18:39:15Z\"}, {\"name\": \"lr-1e-4\", \"state\": \"finished\", \"tags\": [\"candidate\", \"long\"], \"updated_at\": \"2024-06-14T06:20:08Z\"}]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Getting the final val_acc for each of the 3 runs.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_metric",
+     "arguments": {
+      "run": "warmup-rope-500k",
+      "key": "val_acc",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_3",
+     "name": "get_metric",
+     "arguments": {
+      "run": "warmup-2k",
+      "key": "val_acc",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_4",
+     "name": "get_metric",
+     "arguments": {
+      "run": "lr-1e-4",
+      "key": "val_acc",
+      "agg": "last"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_metric",
+   "content": "{\"key\": \"val_acc\", \"agg\": \"last\", \"step\": 40000, \"value\": 0.66873}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_metric",
+   "content": "{\"key\": \"val_acc\", \"agg\": \"last\", \"step\": 10000, \"value\": 0.68316}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_4",
+   "name": "get_metric",
+   "content": "{\"key\": \"val_acc\", \"agg\": \"last\", \"step\": 10000, \"value\": 0.46681}"
+  },
+  {
+   "role": "assistant",
+   "content": "Among runs tagged `long`, `lr-1e-4` has the best final val_acc: 0.4668. Next: `warmup-rope-500k` 0.6687, `warmup-2k` 0.6832."
+  }
+ ]
+}

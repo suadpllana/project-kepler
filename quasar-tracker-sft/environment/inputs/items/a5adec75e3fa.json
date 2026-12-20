@@ -1,0 +1,161 @@
+{
+ "id": "a5adec75e3fa",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00402",
+  "project": "pretrain-350m",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-2",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `pretrain-350m`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Give me a quick description of the train_loss curve of `pretrain-alibi`."
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `pretrain-alibi` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "pretrain-alibi"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"name\": \"pretrain-alibi\", \"state\": \"finished\", \"step\": 10000, \"total_steps\": 10000, \"tags\": [\"ablation\", \"baseline\", \"sweep\"], \"config\": {\"lr\": 0.0006, \"min_lr\": 6e-05, \"warmup_steps\": 500, \"batch_size\": 512, \"seq_len\": 2048, \"weight_decay\": 0.1, \"seed\": 5717, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.0, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 16, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"math\": 0.032, \"web\": 0.314, \"wiki\": 0.107, \"papers\": 0.323, \"news\": 0.178, \"dialog\": 0.336, \"legal\": 0.057, \"books\": 0.279, \"code\": 0.314}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 8, \"grad_accum\": 8, \"activation_checkpointing\": true, \"zero_stage\": 3, \"compile\": false, \"git_sha\": \"7c0fc28\", \"launcher\": \"slurm\", \"nodes\": 8, \"output_dir\": \"s3://ml-ckpt/pretrain-alibi-d4961e/\", \"eval_tasks\": [\"arc-e\", \"race\"]}, \"created_at\": \"2024-09-22T04:26:43Z\", \"updated_at\": \"2024-09-22T04:26:43Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Now the train_loss curve.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "pretrain-alibi",
+      "key": "train_loss",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"key\": \"train_loss\", \"every\": 250, \"points\": [[0, 5.73876], [250, 5.07023], [500, 4.70084], [750, 4.44425], [1000, 4.22705], [1250, 4.09002], [1500, 3.94111], [1750, 3.86093], [2000, 3.77416], [2250, 3.7191], [2500, 3.64253], [2750, 3.57849], [3000, 3.55902], [3250, 3.50085], [3500, 3.47638], [3750, 3.42721], [4000, 3.42733], [4250, 3.36738], [4500, 3.35685], [4750, 3.29598], [5000, 3.28379], [5250, 3.25065], [5500, 3.26197], [5750, 3.28716], [6000, 3.23319], [6250, 3.22274], [6500, 3.18563], [6750, 3.15981], [7000, 3.14938], [7250, 3.1493], [7500, 3.14247], [7750, 3.13276], [8000, 3.14774], [8250, 3.09766], [8500, 3.10258], [8750, 3.08393], [9000, 3.06689], [9250, 3.06829], [9500, 3.04774], [9750, 3.05567], [10000, 3.06215]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "train_loss for `pretrain-alibi` starts at 5.739 (step 0) and reaches its minimum of 3.048 at step 9,500; the last logged value is 3.062 at step 10,000. Most of the change happens by step 4,750."
+  }
+ ]
+}

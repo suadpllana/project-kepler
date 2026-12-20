@@ -1,0 +1,222 @@
+{
+ "id": "5d5052187377",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00090",
+  "project": "dpo-sweep",
+  "template": "best_of_tag",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-2",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `dpo-sweep`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "Out of the `sweep` runs, who wins on final val_loss?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me find the runs with tag `sweep`.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "list_runs",
+     "arguments": {
+      "tag": "sweep",
+      "limit": 50
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "list_runs",
+   "content": "{\"runs\": [{\"name\": \"wd-0.1\", \"state\": \"finished\", \"tags\": [\"ablation\", \"sweep\", \"wd-sweep\"], \"updated_at\": \"2024-09-16T15:22:06Z\"}, {\"name\": \"dpo-len-4k\", \"state\": \"crashed\", \"tags\": [\"lr-sweep\", \"sweep\", \"wd-sweep\"], \"updated_at\": \"2024-09-12T11:41:10Z\"}, {\"name\": \"dpo-curr-rev\", \"state\": \"finished\", \"tags\": [\"ablation\", \"candidate\", \"sweep\"], \"updated_at\": \"2024-08-27T14:43:38Z\"}, {\"name\": \"baseline\", \"state\": \"running\", \"tags\": [\"baseline\", \"debug\", \"sweep\", \"wd-sweep\"], \"updated_at\": \"2026-12-20T01:53:00Z\"}, {\"name\": \"dpo-clip-0.2\", \"state\": \"crashed\", \"tags\": [\"sweep\", \"wd-sweep\"], \"updated_at\": \"2024-08-13T22:43:26Z\"}, {\"name\": \"dpo-shard-v2\", \"state\": \"running\", \"tags\": [\"sweep\"], \"updated_at\": \"2026-12-20T01:53:00Z\"}, {\"name\": \"dpo-ctx-8k\", \"state\": \"finished\", \"tags\": [\"ablation\", \"long\", \"sweep\"], \"updated_at\": \"2024-06-21T21:16:03Z\"}]}"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_metric",
+     "arguments": {
+      "run": "wd-0.1",
+      "key": "val_loss",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_3",
+     "name": "get_metric",
+     "arguments": {
+      "run": "dpo-curr-rev",
+      "key": "val_loss",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_4",
+     "name": "get_metric",
+     "arguments": {
+      "run": "baseline",
+      "key": "val_loss",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_5",
+     "name": "get_metric",
+     "arguments": {
+      "run": "dpo-shard-v2",
+      "key": "val_loss",
+      "agg": "last"
+     }
+    },
+    {
+     "id": "call_6",
+     "name": "get_metric",
+     "arguments": {
+      "run": "dpo-ctx-8k",
+      "key": "val_loss",
+      "agg": "last"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_metric",
+   "content": "{\"key\": \"val_loss\", \"agg\": \"last\", \"step\": 20000, \"value\": 2.71239}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_metric",
+   "content": "{\"key\": \"val_loss\", \"agg\": \"last\", \"step\": 20000, \"value\": 2.55246}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_4",
+   "name": "get_metric",
+   "content": "{\"key\": \"val_loss\", \"agg\": \"last\", \"step\": 12000, \"value\": 3.03898}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_5",
+   "name": "get_metric",
+   "content": "{\"key\": \"val_loss\", \"agg\": \"last\", \"step\": 18500, \"value\": 2.30547}"
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_6",
+   "name": "get_metric",
+   "content": "{\"key\": \"val_loss\", \"agg\": \"last\", \"step\": 20000, \"value\": 2.79485}"
+  },
+  {
+   "role": "assistant",
+   "content": "`dpo-shard-v2` comes out on top for final val_loss among the `sweep` runs, at 2.305 (still running, so this may change). Next: `dpo-curr-rev` 2.552, `wd-0.1` 2.712, `dpo-ctx-8k` 2.795."
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+# Collection box: one process per worker, all jobs share the pool.
+workers: 6
+sessions_per_worker: 3
+log_dir: ${RUN_ROOT}/logs/runner
+stats_every_s: 30
+routing: project      # sticky lanes: a project's sessions stay on one worker
+lane_depth: 12
+http:
+  timeout_s: 10
+  connect_timeout_s: 2
+  max_connections: 8
+  max_retries: 4
+  backoff_base_s: 0.5
+  backoff_max_s: 8
+  rate_limit_per_s: 6
+  rate_limit_burst: 10
+  token: ${TRACKER_TOKEN}
+  cache:
+    enabled: true
+    max_entries: 512

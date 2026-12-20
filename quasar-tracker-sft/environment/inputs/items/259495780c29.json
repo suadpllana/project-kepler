@@ -1,0 +1,161 @@
+{
+ "id": "259495780c29",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00050",
+  "project": "optim-lion",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-2",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `optim-lion`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did grad_norm look over training for `optim-beta-0.1`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me check the state of `optim-beta-0.1` before reading its metrics.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "optim-beta-0.1"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"name\": \"optim-beta-0.1\", \"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"baseline\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 2e-05, \"warmup_steps\": 1000, \"batch_size\": 512, \"seq_len\": 4096, \"weight_decay\": 0.0, \"seed\": 2112, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 0.5, \"dropout\": 0.0, \"precision\": \"fp32\", \"d_model\": 512, \"n_layers\": 12, \"n_heads\": 12, \"beta1\": 0.9, \"beta2\": 0.98, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"web\": 0.332, \"code\": 0.263, \"dialog\": 0.128, \"wiki\": 0.076, \"news\": 0.294, \"legal\": 0.064, \"math\": 0.083, \"forums\": 0.154}, \"eval_every\": 500, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 4, \"activation_checkpointing\": true, \"zero_stage\": 3, \"compile\": false, \"git_sha\": \"a74f5fc\", \"launcher\": \"slurm\", \"nodes\": 2, \"output_dir\": \"s3://ml-ckpt/optim-beta-0.1-9e0d1b/\", \"eval_tasks\": [\"lambada\", \"winogrande\", \"drop\", \"mmlu-5shot\", \"piqa\", \"arc-e\", \"arc-c\", \"ifeval\"]}, \"created_at\": \"2024-08-15T14:27:47Z\", \"updated_at\": \"2024-08-15T14:27:47Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Fetching the logged grad_norm series.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "optim-beta-0.1",
+      "key": "grad_norm",
+      "every": 1000
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"key\": \"grad_norm\", \"every\": 1000, \"points\": [[0, 2.36395], [1000, 1.68218], [2000, 1.54431], [3000, 1.3581], [4000, 1.28017], [5000, 1.46999], [6000, 1.12532], [7000, 1.24991], [8000, 1.41714], [9000, 1.00409], [10000, 1.01997], [11000, 1.04716], [12000, 1.18227], [13000, 1.17409], [14000, 0.97694], [15000, 0.83826], [16000, 1.22441], [17000, 1.0931], [18000, 0.88063], [19000, 0.88547], [20000, 0.93785], [21000, 0.79971], [22000, 0.90334], [23000, 0.96357], [24000, 0.86197], [25000, 1.07146], [26000, 0.94146], [27000, 0.70328], [28000, 0.82319], [29000, 0.97669], [30000, 0.73478], [31000, 0.89161], [32000, 0.73305], [33000, 0.73845], [34000, 0.69772], [35000, 0.88609], [36000, 0.72333], [37000, 0.8968], [38000, 0.76167], [39000, 0.68292], [40000, 0.70692]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "grad_norm for `optim-beta-0.1` starts at 2.364 (step 0) and reaches its minimum of 0.6829 at step 39,000; the last logged value is 0.7069 at step 40,000. Most of the change happens by step 15,000."
+  }
+ ]
+}

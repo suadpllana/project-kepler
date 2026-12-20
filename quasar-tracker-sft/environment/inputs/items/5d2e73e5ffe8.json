@@ -1,0 +1,180 @@
+{
+ "id": "5d2e73e5ffe8",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00374",
+  "project": "reward-ens",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-2",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `reward-ens`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did grad_norm look over training for `reward-int8-ptq`?"
+  },
+  {
+   "role": "assistant",
+   "content": "Checking `reward-int8-ptq` first.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "reward-int8-ptq"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"name\": \"reward-int8-ptq\", \"state\": \"finished\", \"step\": 10000, \"total_steps\": 10000, \"tags\": [\"sweep\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 0.0, \"warmup_steps\": 2000, \"batch_size\": 256, \"seq_len\": 1024, \"weight_decay\": 0.01, \"seed\": 5935, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 768, \"n_layers\": 8, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"code\": 0.259, \"forums\": 0.339, \"books\": 0.299, \"wiki\": 0.392, \"legal\": 0.125, \"papers\": 0.282, \"news\": 0.159}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"a949853\", \"launcher\": \"slurm\", \"nodes\": 4, \"output_dir\": \"s3://ml-ckpt/reward-int8-ptq-cc6816/\", \"eval_tasks\": [\"humaneval\", \"drop\", \"mmlu-5shot\", \"nq-open\", \"mbpp\", \"boolq\", \"race\", \"gsm8k\"]}, \"created_at\": \"2024-06-23T23:25:04Z\", \"updated_at\": \"2024-06-23T23:25:04Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Now the grad_norm curve.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "reward-int8-ptq",
+      "key": "grad_norm",
+      "every": 250
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"key\": \"grad_norm\", \"every\": 250, \"points\": [[0, 4.59262], [250, 4.41412], [500, 3.90916], [750, 3.77638], [1000, 3.54271], [1250, 3.40618], [1500, 3.37537], [1750, 3.20236], [2000, 3.19082], [2250, 3.02539], [2500, 3.17657], [2750, 3.04806], [3000, 2.9845], [3250, 2.79699], [3500, 2.81762], [3750, 2.70872], [4000, 2.62994], [4250, 2.85926], [4500, 2.55927], [4750, 2.58998], [5000, 2.60367], [5250, 2.50485], [5500, 2.53677], [5750, 2.6462], [6000, 2.37301], [6250, 2.41076], [6500, 2.48666], [6750, 2.37515], [7000, 2.31142], [7250, 2.32318], [7500, 2.27161], [7750, 2.25519], [8000, 2.28084], [8250, 2.19187], [8500, 2.16526], [8750, 2.23312], [9000, 2.12618], [9250, 2.1361], [9500, 2.15828], [9750, 2.08645], [10000, 2.10273]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "Confirming `reward-int8-ptq`'s status again.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "name": "get_run",
+     "arguments": {
+      "run": "reward-int8-ptq"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "name": "get_run",
+   "content": "{\"name\": \"reward-int8-ptq\", \"state\": \"finished\", \"step\": 10000, \"total_steps\": 10000, \"tags\": [\"sweep\"], \"config\": {\"lr\": 0.0001, \"min_lr\": 0.0, \"warmup_steps\": 2000, \"batch_size\": 256, \"seq_len\": 1024, \"weight_decay\": 0.01, \"seed\": 5935, \"optimizer\": \"adamw\", \"scheduler\": \"wsd\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 768, \"n_layers\": 8, \"n_heads\": 16, \"beta1\": 0.9, \"beta2\": 0.95, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"mix-2024q3\", \"data_mix\": {\"code\": 0.259, \"forums\": 0.339, \"books\": 0.299, \"wiki\": 0.392, \"legal\": 0.125, \"papers\": 0.282, \"news\": 0.159}, \"eval_every\": 250, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 32, \"grad_accum\": 4, \"activation_checkpointing\": false, \"zero_stage\": 2, \"compile\": true, \"git_sha\": \"a949853\", \"launcher\": \"slurm\", \"nodes\": 4, \"output_dir\": \"s3://ml-ckpt/reward-int8-ptq-cc6816/\", \"eval_tasks\": [\"humaneval\", \"drop\", \"mmlu-5shot\", \"nq-open\", \"mbpp\", \"boolq\", \"race\", \"gsm8k\"]}, \"created_at\": \"2024-06-23T23:25:04Z\", \"updated_at\": \"2024-06-23T23:25:04Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "grad_norm for `reward-int8-ptq` starts at 4.593 (step 0) and reaches its minimum of 2.086 at step 9,750; the last logged value is 2.103 at step 10,000. Most of the change happens by step 7,000."
+  }
+ ]
+}

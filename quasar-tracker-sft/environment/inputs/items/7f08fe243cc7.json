@@ -1,0 +1,161 @@
+{
+ "id": "7f08fe243cc7",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00003",
+  "project": "asr-conformer",
+  "template": "plateau",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-2",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `asr-conformer`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "When does train_loss plateau for `seed-1`?"
+  },
+  {
+   "role": "assistant",
+   "content": "First I'll check that `seed-1` exists and how far it got.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "seed-1"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"name\": \"seed-1\", \"state\": \"finished\", \"step\": 40000, \"total_steps\": 40000, \"tags\": [\"long\", \"repro\", \"wd-sweep\"], \"config\": {\"lr\": 0.0002, \"min_lr\": 0.0, \"warmup_steps\": 500, \"batch_size\": 1024, \"seq_len\": 2048, \"weight_decay\": 0.01, \"seed\": 1, \"optimizer\": \"adamw\", \"scheduler\": \"linear\", \"grad_clip\": 0.5, \"dropout\": 0.1, \"precision\": \"fp32\", \"d_model\": 768, \"n_layers\": 12, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"bpe-32k-v2\", \"dataset\": \"code-mix-v3\", \"data_mix\": {\"forums\": 0.303, \"books\": 0.12, \"dialog\": 0.085, \"legal\": 0.063, \"papers\": 0.279, \"wiki\": 0.051, \"code\": 0.308, \"news\": 0.277}, \"eval_every\": 500, \"save_every\": 1000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 8, \"activation_checkpointing\": true, \"zero_stage\": 1, \"compile\": true, \"git_sha\": \"9089fb5\", \"launcher\": \"slurm\", \"nodes\": 8, \"eval_tasks\": [\"mmlu-5shot\"]}, \"created_at\": \"2024-08-11T23:02:01Z\", \"updated_at\": \"2024-08-11T23:02:01Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the train_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "seed-1",
+      "key": "train_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"key\": \"train_loss\", \"every\": 500, \"points\": [[0, 5.39186], [500, 4.59213], [1000, 4.24073], [1500, 4.01683], [2000, 3.86815], [2500, 3.75622], [3000, 3.66038], [3500, 3.58463], [4000, 3.53023], [4500, 3.49065], [5000, 3.43689], [5500, 3.40022], [6000, 3.37345], [6500, 3.33807], [7000, 3.31374], [7500, 3.29531], [8000, 3.26644], [8500, 3.24055], [9000, 3.21408], [9500, 3.21417], [10000, 3.19312], [10500, 3.17617], [11000, 3.16054], [11500, 3.16032], [12000, 3.13], [12500, 3.12557], [13000, 3.11454], [13500, 3.10596], [14000, 3.09488], [14500, 3.08787], [15000, 3.06763], [15500, 3.07186], [16000, 3.0709], [16500, 3.04308], [17000, 3.04397], [17500, 3.03134], [18000, 3.01606], [18500, 3.03028], [19000, 3.01925], [19500, 3.00416], [20000, 3.00516], [20500, 2.99045], [21000, 2.99132], [21500, 2.97938], [22000, 2.97935], [22500, 2.97377], [23000, 2.97116], [23500, 2.96627], [24000, 2.95653], [24500, 2.95758], [25000, 2.95491], [25500, 2.954], [26000, 2.93671], [26500, 2.93849], [27000, 2.94993], [27500, 2.94025], [28000, 2.92861], [28500, 2.91743], [29000, 2.91946], [29500, 2.91893], [30000, 2.92351], [30500, 2.91487], [31000, 2.90832], [31500, 2.90257], [32000, 2.90503], [32500, 2.89822], [33000, 2.8992], [33500, 2.8903], [34000, 2.8919], [34500, 2.88918], [35000, 2.8772], [35500, 2.87951], [36000, 2.87852], [36500, 2.86633], [37000, 2.86809], [37500, 2.86911], [38000, 2.8701], [38500, 2.85418], [39000, 2.8647], [39500, 2.86013], [40000, 2.85004]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "The train_loss curve for `seed-1` flattens out at about step 32,500 (best 2.850)."
+  }
+ ]
+}

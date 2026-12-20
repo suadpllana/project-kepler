@@ -1,0 +1,10 @@
+listen: 127.0.0.1:8080
+upstream_timeout_s: 30
+access_log: ${RUN_ROOT}/logs/egress/access.log
+upstreams:
+  tracker: http://127.0.0.1:9300
+compression:
+  enabled: true
+  min_length: 1024
+  level: 5
+  types: [application/json]

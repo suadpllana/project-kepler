@@ -1,0 +1,161 @@
+{
+ "id": "0372817eb001",
+ "source": {
+  "job": "tracker-qa",
+  "session": "qa-00368",
+  "project": "vit-pretrain",
+  "template": "curve_summary",
+  "teacher": "planner-v3"
+ },
+ "toolset": "tracker-tools-2",
+ "tools": [
+  {
+   "name": "list_runs",
+   "description": "List runs in the current project, newest first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tag": {
+      "type": "string",
+      "description": "Only runs carrying this tag."
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "crashed"
+      ]
+     },
+     "limit": {
+      "type": "integer",
+      "default": 50
+     }
+    }
+   }
+  },
+  {
+   "name": "get_run",
+   "description": "Config, state, tags and progress of one run in the current project.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "run"
+    ]
+   }
+  },
+  {
+   "name": "get_metric",
+   "description": "One value of a logged metric: at a given step, or aggregated over the run (last, min, max).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "agg": {
+      "type": "string",
+      "enum": [
+       "last",
+       "min",
+       "max"
+      ],
+      "default": "last"
+     },
+     "step": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  },
+  {
+   "name": "get_history",
+   "description": "The logged series of a metric, sampled every N steps.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "run": {
+      "type": "string"
+     },
+     "key": {
+      "type": "string"
+     },
+     "every": {
+      "type": "integer",
+      "default": 500
+     }
+    },
+    "required": [
+     "run",
+     "key"
+    ]
+   }
+  }
+ ],
+ "messages": [
+  {
+   "role": "system",
+   "content": "You help ML researchers answer questions about their experiments using the experiment tracker. The current project is `vit-pretrain`; run names refer to runs in that project. Look values up with the tools instead of guessing, and say so when a run is still in progress."
+  },
+  {
+   "role": "user",
+   "content": "How did val_loss look over training for `seed-1`?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "name": "get_run",
+     "arguments": {
+      "run": "seed-1"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "name": "get_run",
+   "content": "{\"name\": \"seed-1\", \"state\": \"finished\", \"step\": 20000, \"total_steps\": 20000, \"tags\": [\"debug\", \"long\", \"sweep\"], \"config\": {\"lr\": 0.001, \"min_lr\": 0.0001, \"warmup_steps\": 1000, \"batch_size\": 256, \"seq_len\": 4096, \"weight_decay\": 0.01, \"seed\": 1, \"optimizer\": \"lion\", \"scheduler\": \"wsd\", \"grad_clip\": 1.0, \"dropout\": 0.1, \"precision\": \"bf16\", \"d_model\": 512, \"n_layers\": 12, \"n_heads\": 8, \"beta1\": 0.9, \"beta2\": 0.999, \"eps\": 1e-08, \"tokenizer\": \"sp-64k\", \"dataset\": \"web-hq-v5\", \"data_mix\": {\"papers\": 0.041, \"dialog\": 0.23, \"legal\": 0.294, \"code\": 0.227, \"books\": 0.256, \"math\": 0.03}, \"eval_every\": 250, \"save_every\": 2000, \"log_every\": 50, \"micro_batch_size\": 16, \"grad_accum\": 1, \"activation_checkpointing\": true, \"zero_stage\": 2, \"compile\": false, \"git_sha\": \"be3f662\", \"launcher\": \"slurm\", \"nodes\": 2, \"eval_tasks\": [\"winogrande\", \"hellaswag\", \"bbh-3shot\", \"nq-open\", \"humaneval\", \"drop\"]}, \"created_at\": \"2024-08-15T04:13:18Z\", \"updated_at\": \"2024-08-15T04:13:18Z\"}"
+  },
+  {
+   "role": "assistant",
+   "content": "Let me get the val_loss history.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "name": "get_history",
+     "arguments": {
+      "run": "seed-1",
+      "key": "val_loss",
+      "every": 500
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "name": "get_history",
+   "content": "{\"key\": \"val_loss\", \"every\": 500, \"points\": [[0, 4.48128], [500, 3.41795], [1000, 2.98985], [1500, 2.75382], [2000, 2.59935], [2500, 2.4896], [3000, 2.4032], [3500, 2.34412], [4000, 2.28482], [4500, 2.25101], [5000, 2.21234], [5500, 2.18417], [6000, 2.14431], [6500, 2.12402], [7000, 2.10894], [7500, 2.0737], [8000, 2.06716], [8500, 2.05675], [9000, 2.03378], [9500, 2.0153], [10000, 2.01121], [10500, 1.99692], [11000, 1.99367], [11500, 1.98286], [12000, 1.97357], [12500, 1.95303], [13000, 1.95436], [13500, 1.95146], [14000, 1.93201], [14500, 1.93047], [15000, 1.92586], [15500, 1.91677], [16000, 1.91833], [16500, 1.90664], [17000, 1.90914], [17500, 1.89744], [18000, 1.90271], [18500, 1.89267], [19000, 1.87914], [19500, 1.87708], [20000, 1.88471]]}"
+  },
+  {
+   "role": "assistant",
+   "content": "val_loss for `seed-1` starts at 4.481 (step 0) and reaches its minimum of 1.877 at step 19,500; the last logged value is 1.885 at step 20,000. Most of the change happens by step 6,500."
+  }
+ ]
+}
