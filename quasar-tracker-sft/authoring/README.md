@@ -12,6 +12,7 @@ in `tests/key.json`.
 | `harness.py` | runs the stand-in tracker, the shipped egress proxy and the shipped worker pool for real, with the shipped configs; patches a recorder onto `ConnectionPool.request` and the response cache that writes, for every attempt, the request id it sent next to the request id of the response it actually read (the tracker's echo), or for a cache hit the request id of the stored response (`<run>/private/attempts-*.jsonl`, never shipped) |
 | `build_export.py` | applies the shipped exporter's filter, dedup and format to the tracker-qa sessions, writes `environment/inputs/items/`, copies the runner and egress logs as written, and writes `tests/key.json` from the recorder (`build_private.jsonl` keeps, per bad item, which call read whose response and how) |
 | `make_notes.py` | `environment/inputs/notes/collection.md`, with times and counts read from the run's logs and configs |
+| `make_summary.py` | `environment/inputs/logs/egress_minutes.csv`, the egress log's per-minute status mix and latency (the shipped `egress.logtool --minutes` view as a table) |
 | `analyze.py` | Matthews correlation of the lazy controls and of partial analyses (see `../README.md`) |
 | `sim.py` | calibration only |
 
@@ -24,9 +25,10 @@ Reproduce (Python 3.13 with the packages pinned in `environment/Dockerfile`):
 python authoring/world.py --seed 20241 --out authoring/world.json
 python authoring/harness.py --run-root /tmp/collect --maint-start 1500 --maint-len 100 \
     --compact-start 90 --compact-len 60 --compact-every 240 --compact-mult 9 \
-    --qa-per-project 42 --evalbot 36000
-python authoring/build_export.py --run-root /tmp/collect --task-dir .
+    --qa-per-project 44 --evalbot 38000
+python authoring/build_export.py --run-root /tmp/collect --task-dir . --world authoring/world.json
 python authoring/make_notes.py /tmp/collect . authoring/world.json
+python authoring/make_summary.py .
 python solution/derive_labels.py --workspace environment/inputs --out solution/reference/labels.json
 python authoring/analyze.py --task-dir .
 ```

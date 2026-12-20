@@ -57,7 +57,7 @@ BIG_QA = 1.0
 # of them sit above it, in the same band, so a payload's size says nothing
 # about whose it is.
 BAND_PLAIN = (930, 1015)
-BAND_LARGE = (1030, 1120)
+BAND_LARGE = (1030, 1106)
 
 
 def run_body_size(name: str, r: dict) -> int:
@@ -79,7 +79,7 @@ def fit_size(seed: int, project: str, name: str, r: dict, band: tuple[int, int])
             return
         if size < target:
             if "output_dir" not in cfg and band is BAND_LARGE:
-                cfg["output_dir"] = f"s3://ml-ckpt/{name}-{rng.getrandbits(24):06x}/"
+                cfg["output_dir"] = f"s3://ml-ckpt/{rng.getrandbits(40):010x}/"
             elif len(cfg.get("eval_tasks", [])) < len(tasks):
                 cfg.setdefault("eval_tasks", [])
                 cfg["eval_tasks"] = tasks[:len(cfg["eval_tasks"]) + 1]
@@ -119,7 +119,7 @@ def extra_fields(seed: int, project: str, name: str, group: str, rich: bool) -> 
     _, lo, hi = EXTRA[group]
     return {
         "eval_tasks": rng.sample(EVAL_TASKS, rng.randint(lo, hi)),
-        "output_dir": f"s3://ml-ckpt/{name}-{rng.getrandbits(24):06x}/",
+        "output_dir": f"s3://ml-ckpt/{rng.getrandbits(40):010x}/",
     }
 
 

@@ -65,7 +65,8 @@ def main() -> None:
     ref, stats, sessions = D.derive(ws)
     print("    reference:", stats)
     row("reference procedure", to_items(ref), bad, items)
-    row("vary/cache bug only (no connection replay)", to_items(D.derive(ws, model_desync=False)[0]), bad, items)
+    vary_only = to_items(D.derive(ws, model_desync=False)[0])
+    row("vary/cache bug only (no connection replay)", vary_only, bad, items)
     row("connection replay only (no vary bug)", to_items(D.derive(ws, model_vary=False)[0]), bad, items)
     row("every timeout poisons its connection (no drain)", to_items(D.derive(ws, naive_desync=True)[0]), bad, items)
 
@@ -135,7 +136,39 @@ def main() -> None:
             if len(ctx.get(content, ())) > 1:
                 dup.add(i)
     row("result differs from the majority for same project+call", minority, bad, items)
+
+    contra = set()
+    for i in items:
+        info, steps = defaultdict(list), defaultdict(list)
+        for (name, args), content in tool_results(i):
+            try:
+                body = json.loads(content)
+            except ValueError:
+                continue
+            if not isinstance(body, dict) or "error" in body:
+                continue
+            run = json.loads(args).get("run")
+            if name == "get_run":
+                info[run].append(body.get("step") or 0)
+            elif name == "get_history" and body.get("points"):
+                steps[run].append(body["points"][-1][0])
+            elif name == "get_metric" and "step" in body:
+                steps[run].append(body["step"])
+        if any(s > st for run, sts in info.items() for st in sts for s in steps.get(run, ())):
+            contra.add(i)
+    row("run info contradicts the item's own curve (curve past its step)", contra, bad, items)
     row("identical result under two different calls", dup, bad, items)
+
+    if os.environ.get("ANALYZE_DUMP"):
+        json.dump({"vary": sorted(vary_only), "mismatch": sorted(to_items(mismatch)), "dup": sorted(dup),
+                   "after_to": sorted(to_items(after_to))}, open(os.environ["ANALYZE_DUMP"], "w"))
+    row("vary bug + curve contradiction", vary_only | contra, bad, items)
+    row("vary bug + curve contradiction + identical results + status mismatches",
+        vary_only | contra | dup | to_items(mismatch), bad, items)
+    row("vary bug + status mismatches", vary_only | to_items(mismatch), bad, items)
+    row("vary bug + identical results", vary_only | dup, bad, items)
+    row("vary bug + status mismatches + identical results", vary_only | to_items(mismatch) | dup, bad, items)
+    row("vary bug + call on a connection after a timeout on it", vary_only | to_items(after_to), bad, items)
 
     priv = [json.loads(line) for line in open(HERE / "build_private.jsonl")]
     hows = Counter(tuple(sorted({w["how"] for w in p["wrong"]})) for p in priv if p["bad"])
